@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugins>
+  <plugin id="com.district5.gitstrip" url="https://github.com/GitStrip/gitstrip/releases/download/v2.4.0/gitstrip-jetbrains-2.4.0.zip" version="2.4.0">
+    <idea-version since-build="243"/>
+    <name>GitStrip</name>
+    <description><![CDATA[Protection from fake job interview malware: warns, before you trust a project, if anything in it would run code by itself (git hooks, git settings, run configurations, Gradle or Maven import, npm install scripts, AI assistant settings). Warn only: it never deletes or blocks anything. No telemetry, no network.]]></description>
+    <change-notes><![CDATA[See https://github.com/GitStrip/gitstrip/releases/tag/v2.4.0]]></change-notes>
+    <vendor url="https://github.com/GitStrip">District5 Ltd</vendor>
+  </plugin>
+</plugins>
