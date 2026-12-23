@@ -39,6 +39,15 @@ schema: faq
   <p>清理过不等于可以安全运行：项目自身的代码仍可能是恶意的。GitStrip 的沙盒会在一台看不到你的文件、密钥、密码或钱包的 Linux 虚拟机中运行它。在 macOS 26 或更高版本上它是内置的；在更早的版本上，它使用 Docker、Podman 或 Apple 的 container 工具。</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">GitStrip 会给你看什么</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip 显示一个恶意的笔试项目：压缩包已被移到隔离区，隐藏的 git 钩子及其行为被列出。"><figcaption>一个带有隐藏 git 钩子的笔试项目。GitStrip 把压缩包移开，以纯文本显示钩子，并标出它会做什么，例如读取密码和钱包。</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip 警告：仓库的另一个分支包含 git 钩子、编辑器任务和一个隐藏仓库，尽管给你看的分支是干净的。"><figcaption>“现在运行 git checkout docs”骗局。给你看的分支是干净的，所以 GitStrip 会检查其他分支，并在你切换之前提醒你。</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">截图中是无害的测试文件，只是做得像真实骗局。</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip 检查什么</h2></div>
   <div class="checks">

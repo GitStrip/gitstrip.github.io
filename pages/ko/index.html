@@ -39,6 +39,15 @@ schema: faq
   <p>정리되었다고 해서 실행해도 안전한 것은 아닙니다. 프로젝트 자체의 코드가 여전히 악성일 수 있습니다. GitStrip의 샌드박스는 사용자의 파일, 키, 암호 또는 지갑을 볼 수 없는 Linux 가상 머신에서 프로젝트를 실행합니다. macOS 26 이상에서는 내장되어 있으며, 이전 버전에서는 Docker, Podman 또는 Apple의 container 도구를 사용합니다.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">GitStrip이 보여 주는 것</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="악성 과제를 보여 주는 GitStrip: 압축 파일은 보관 영역으로 옮겨졌고, 숨겨진 git 훅이 하는 일과 함께 표시됩니다."><figcaption>숨겨진 git 훅이 든 과제. GitStrip은 압축 파일을 치우고, 훅을 일반 텍스트로 보여 주며, 비밀번호와 지갑을 읽는 것처럼 무엇을 하는지 표시합니다.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="보여 준 브랜치는 깨끗하지만, 저장소의 다른 브랜치에 git 훅, 편집기 작업, 숨겨진 저장소가 있다고 GitStrip이 경고합니다."><figcaption>“이제 git checkout docs를 실행하세요” 사기. 보여 준 브랜치는 깨끗하므로 GitStrip이 다른 브랜치를 검사하고, 바꾸기 전에 경고합니다.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">스크린샷은 실제 사기처럼 보이게 만든 무해한 테스트 파일입니다.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip이 찾는 것</h2></div>
   <div class="checks">

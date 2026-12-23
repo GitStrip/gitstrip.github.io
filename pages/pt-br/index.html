@@ -39,6 +39,15 @@ schema: faq
   <p>Limpo não é o mesmo que seguro para executar: o próprio código do projeto ainda pode ser malicioso. A sandbox do GitStrip o executa em uma máquina virtual Linux que não enxerga seus arquivos, chaves, senhas nem carteiras. No macOS 26 ou posterior ela é integrada; em versões anteriores, usa Docker, Podman ou a ferramenta container da Apple.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">O que o GitStrip mostra</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip mostrando um teste técnico malicioso: o arquivo vai para a área de retenção e um hook do git escondido aparece com o que ele faz."><figcaption>Um teste técnico com um hook do git escondido. O GitStrip tira o arquivo do caminho, mostra o hook como texto e marca o que ele faz, como ler senhas e carteiras.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip avisando que outro branch de um repositório tem um hook do git, uma tarefa do editor e um repositório escondido, embora o branch que mostraram esteja limpo."><figcaption>O golpe do “agora rode git checkout docs”. O branch que mostraram está limpo, então o GitStrip verifica os outros e avisa antes de você trocar.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">As capturas mostram arquivos de teste inofensivos, feitos para parecer golpes reais.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">O que o GitStrip procura</h2></div>
   <div class="checks">

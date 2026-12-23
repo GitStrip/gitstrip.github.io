@@ -39,6 +39,15 @@ schema: faq
   <p>クリーンにしても、実行して安全とは限りません：プロジェクト自体のコードが悪意のあるものである可能性は残ります。GitStrip のサンドボックスは、あなたのファイル、鍵、パスワード、ウォレットにアクセスできない Linux 仮想マシンの中でそれを実行します。macOS 26 以降では内蔵されており、それより前のバージョンでは Docker、Podman、または Apple の container ツールを使います。</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">GitStrip が見せてくれるもの</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="悪意のある課題を表示する GitStrip：アーカイブは保留領域に移され、隠れた git フックとその動作が一覧表示されています。"><figcaption>隠れた git フックを含む課題。GitStrip はアーカイブを退避させ、フックをプレーンテキストで表示し、パスワードやウォレットの読み取りなど、何をするかを示します。</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="表示されたブランチはクリーンでも、リポジトリの別のブランチに git フック、エディタのタスク、隠れたリポジトリがあると GitStrip が警告しています。"><figcaption>「では git checkout docs を実行して」という詐欺。見せられたブランチはクリーンなので、GitStrip はほかのブランチもチェックし、切り替える前に警告します。</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">スクリーンショットは、本物の詐欺に見せかけた無害なテスト用ファイルです。</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip が探すもの</h2></div>
   <div class="checks">

@@ -39,6 +39,15 @@ schema: faq
   <p>साफ़ होना चलाने के लिए सुरक्षित होने जैसा नहीं है: प्रोजेक्ट का अपना कोड फिर भी ख़तरनाक हो सकता है। GitStrip का सैंडबॉक्स इसे एक Linux वर्चुअल मशीन में चलाता है जो आपकी फ़ाइलें, keys, पासवर्ड या wallets नहीं देख सकती। macOS 26 या बाद में यह बिल्ट-इन है; पुराने versions पर यह Docker, Podman या Apple का container टूल इस्तेमाल करता है।</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">GitStrip आपको क्या दिखाता है</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip एक नुक़सानदेह टेक-होम टास्क दिखा रहा है: आर्काइव होल्डिंग एरिया में ले जाया गया है और एक छिपा git हुक उसके काम के साथ दिखाया गया है।"><figcaption>छिपे git हुक वाला एक टेक-होम टास्क। GitStrip आर्काइव को हटा देता है, हुक को सादे टेक्स्ट में दिखाता है और बताता है कि वह क्या करता है, जैसे पासवर्ड और वॉलेट पढ़ना।</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip चेतावनी दे रहा है कि रिपॉज़िटरी की दूसरी ब्रांच में git हुक, एडिटर टास्क और एक छिपी रिपॉज़िटरी है, भले ही आपको दिखाई गई ब्रांच साफ़ है।"><figcaption>“अब git checkout docs चलाएँ” वाला घोटाला। आपको दिखाई गई ब्रांच साफ़ है, इसलिए GitStrip बाक़ी ब्रांच जाँचता है और बदलने से पहले चेतावनी देता है।</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">स्क्रीनशॉट में असली घोटालों जैसी दिखने वाली हानिरहित टेस्ट फ़ाइलें हैं।</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip क्या ढूँढता है</h2></div>
   <div class="checks">

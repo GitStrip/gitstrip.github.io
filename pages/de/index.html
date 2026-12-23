@@ -39,6 +39,15 @@ schema: faq
   <p>Bereinigt ist nicht dasselbe wie sicher ausführbar: Der eigene Code des Projekts kann trotzdem bösartig sein. Die Sandbox von GitStrip führt ihn in einer virtuellen Linux-Maschine aus, die deine Dateien, Schlüssel, Passwörter und Wallets nicht sehen kann. Ab macOS 26 ist sie integriert; auf älteren Versionen nutzt sie Docker, Podman oder Apples container-Werkzeug.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">Was GitStrip dir zeigt</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip zeigt eine bösartige Probeaufgabe: Das Archiv wird in die Quarantäne verschoben, ein versteckter Git-Hook wird mit seinem Verhalten aufgelistet."><figcaption>Eine Probeaufgabe mit verstecktem Git-Hook. GitStrip schiebt das Archiv beiseite, zeigt den Hook als reinen Text und markiert, was er tut, etwa Passwörter und Wallets auslesen.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip warnt, dass ein anderer Branch eines Repositorys einen Git-Hook, eine Editor-Aufgabe und ein verstecktes Repository enthält, obwohl der gezeigte Branch sauber ist."><figcaption>Der Betrug „Führ jetzt git checkout docs aus“. Der gezeigte Branch ist sauber, also prüft GitStrip die anderen und warnt dich, bevor du wechselst.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">Die Screenshots zeigen harmlose Testdateien, die wie echte Betrugsversuche aussehen.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">Wonach GitStrip sucht</h2></div>
   <div class="checks">

@@ -39,6 +39,15 @@ schema: faq
   <p>Cleaned is not the same as safe to run: the project's own code can still be malicious. GitStrip's sandbox runs it in a Linux virtual machine that cannot see your files, keys, passwords or wallets. On macOS 26 or later it is built in; on older versions it uses Docker, Podman or Apple's container tool.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">What GitStrip shows you</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip showing a malicious take-home task: the archive is moved to the holding area and a hidden git hook is listed with what it does."><figcaption>A take-home task with a hidden git hook. GitStrip moves the archive out of the way, shows the hook as plain text and marks what it does, such as reading passwords and wallets.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip warning that another branch of a repository holds a git hook, an editor task and a hidden repository, even though the branch you were shown is clean."><figcaption>The “now run git checkout docs” scam. The branch you were shown is clean, so GitStrip checks the others and warns you before you switch.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">The screenshots show harmless test files built to look like real scams.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">What GitStrip looks for</h2></div>
   <div class="checks">

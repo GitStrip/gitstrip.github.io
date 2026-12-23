@@ -39,6 +39,15 @@ schema: faq
   <p>Очищено — не те саме, що безпечно запускати: власний код проєкту все ще може бути шкідливим. Пісочниця GitStrip запускає його у віртуальній машині Linux, яка не бачить ваших файлів, ключів, паролів і гаманців. На macOS 26 і новіших вона вбудована; на старіших версіях використовує Docker, Podman або інструмент container від Apple.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">Що вам показує GitStrip</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip показує шкідливе тестове завдання: архів переміщено в зону ізоляції, а прихований git-хук показано разом із тим, що він робить."><figcaption>Тестове завдання з прихованим git-хуком. GitStrip прибирає архів, показує хук як звичайний текст і позначає, що він робить, наприклад читає паролі й гаманці.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip попереджає, що інша гілка репозиторію містить git-хук, завдання редактора й прихований репозиторій, хоча показана вам гілка чиста."><figcaption>Шахрайство «тепер виконайте git checkout docs». Показана гілка чиста, тож GitStrip перевіряє інші й попереджає вас, перш ніж ви перемкнетеся.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">На знімках — нешкідливі тестові файли, зроблені так, щоб виглядати як справжнє шахрайство.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">Що шукає GitStrip</h2></div>
   <div class="checks">

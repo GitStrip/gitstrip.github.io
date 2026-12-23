@@ -39,6 +39,15 @@ schema: faq
   <p>Nettoyé ne veut pas dire sûr à exécuter : le code du projet lui-même peut encore être malveillant. Le bac à sable de GitStrip l’exécute dans une machine virtuelle Linux qui ne peut voir ni vos fichiers, ni vos clés, ni vos mots de passe, ni vos portefeuilles. Il est intégré à partir de macOS 26 ; sur les versions antérieures, il utilise Docker, Podman ou l’outil container d’Apple.</p>
 </div>
 
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">Ce que GitStrip vous montre</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip affichant un test technique malveillant : l’archive est mise à l’écart et un hook git caché est listé avec ce qu’il fait."><figcaption>Un test technique avec un hook git caché. GitStrip met l’archive à l’écart, affiche le hook en texte brut et signale ce qu’il fait, comme lire des mots de passe et des portefeuilles.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip avertissant qu’une autre branche d’un dépôt contient un hook git, une tâche d’éditeur et un dépôt caché, alors que la branche qu’on vous a montrée est propre."><figcaption>L’arnaque du « lancez maintenant git checkout docs ». La branche montrée est propre, alors GitStrip vérifie les autres et vous avertit avant que vous changiez.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">Les captures montrent des fichiers de test inoffensifs, conçus pour ressembler à de vraies arnaques.</p>
+</section>
+
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">Ce que GitStrip recherche</h2></div>
   <div class="checks">
