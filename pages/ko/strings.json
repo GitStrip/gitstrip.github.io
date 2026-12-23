@@ -1,0 +1,9 @@
+{
+  "nav": [["fake-job-interview-scam", "사기 수법"], ["if-you-ran-it", "이미 실행했다면"], ["download", "다운로드"], ["for-teams", "팀용"]],
+  "nav_label": "주 메뉴",
+  "language": "언어",
+  "skip": "본문으로 건너뛰기",
+  "image_alt": "미끼를 물지 마십시오: GitStrip은 채용 담당자가 보낸 코딩 테스트에서 훅을 잘라 내고, 안전하게 열 수 있는 정리된 사본을 남깁니다.",
+  "footer_left": "GitStrip은 District5 Ltd가 만든 무료 오픈 소스 소프트웨어(MIT 라이선스)입니다. 사용자에 대한 어떤 정보도 어디로든 보내지 않습니다.",
+  "pdf": "2페이지 개요(PDF)"
+}

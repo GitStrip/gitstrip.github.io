@@ -1,0 +1,32 @@
+title: Den Programmiertest eines falschen Recruiters ausgeführt? Was jetzt zu tun ist
+description: Schritt-für-Schritt-Anleitung für Entwickler, die eine bösartige Probeaufgabe oder ein Interviewprojekt ausgeführt haben: was du zuerst änderst, von welchem Gerät aus und wie du deinen Computer prüfst.
+---
+<article class="prose">
+  <h1>Du hast den Programmiertest ausgeführt. Was jetzt?</h1>
+  <p class="lede">Geh davon aus, dass alles auf diesem Computer kopiert wurde. Die meisten dieser Programme laden ihre Funde innerhalb von Sekunden hoch – die Reihenfolge unten ist daher wichtiger als Tempo.</p>
+
+  <div class="panel warn">
+    <p><strong>Verwende ein anderes Gerät</strong> (dein Smartphone oder einen Computer, auf dem das Projekt nie war) für jede Passwort- und Account-Änderung. Falls die Malware eine Backdoor hinterlassen hat, kann alles mitgelesen werden, was du auf dem betroffenen Computer eintippst.</p>
+  </div>
+
+  <h2>In der ersten Stunde</h2>
+  <ol class="steps">
+    <li><strong>Trenne den betroffenen Computer</strong> vom Internet. Schalte das WLAN aus und zieh Netzwerkkabel ab. Lösche ihn noch nicht: Du brauchst ihn vielleicht als Beweis.</li>
+    <li><strong>Bring deine Kryptowährungen in Sicherheit.</strong> Erstelle auf einem sauberen Gerät eine neue Wallet und übertrage das Guthaben aus jeder Wallet, deren Erweiterung, App oder Seed-Phrase auf diesem Computer war. Das Wallet-Passwort zu ändern hilft nicht: Der verschlüsselte Tresor wurde bereits kopiert.</li>
+    <li><strong>Sichere zuerst deine E-Mail</strong>, dann deine Bank, deinen Apple Account oder Google-Account, GitHub, Cloud-Konsolen und deinen Passwortmanager. Ändere die Passwörter und melde alle anderen Sitzungen ab. Mit gestohlenen Browser-Cookies können Angreifer Passwörter und Zwei-Faktor-Codes umgehen, bis diese Sitzungen beendet sind.</li>
+    <li><strong>Widerrufe Schlüssel und Tokens.</strong> SSH-Schlüssel (entferne sie bei GitHub, GitLab und auf Servern), GitHub- und npm-Tokens, Cloud-Zugriffsschlüssel (AWS, Google Cloud, Azure), API-Schlüssel in <code>.env</code>-Dateien und Kubernetes-Konfigurationen. Erstelle neue auf einem sauberen Gerät.</li>
+    <li><strong>Informiere das Sicherheitsteam deines Arbeitgebers</strong>, falls der Computer irgendeinen Zugang zu Arbeitssystemen hatte. Es muss gemeinsam genutzte Geheimnisse austauschen.</li>
+  </ol>
+
+  <h2>Danach</h2>
+  <ol class="steps">
+    <li><strong>Prüfe den Computer.</strong> Auf einem Mac sucht <em>Diesen Mac prüfen</em> in GitStrip nach Dateien, Launch-Agents und Prozessen, die diese Kampagnen hinterlassen (<code>gitstrip-scan --check-mac</code> im Terminal). Es liest nur; es ändert nichts.</li>
+    <li><strong>Bewahre die Beweise auf.</strong> Behalte die Projektdatei, die Nachrichten und das Profil des Recruiters. GitStrip verschiebt einen bösartigen Download in seine Quarantäne und bewahrt ein verschlüsseltes Protokoll auf, das du als PDF exportieren kannst.</li>
+    <li><strong>Melde es</strong> der Plattform, die der Recruiter genutzt hat, der Jobplattform, deiner Bank, falls Geld abgebucht wurde, und der nationalen Meldestelle für Betrug in deinem Land (in Deutschland bei der Polizei, z. B. über die Onlinewache deines Bundeslandes; im Vereinigten Königreich bei Report Fraud; in den USA beim IC3 des FBI).</li>
+    <li><strong>Installiere das Betriebssystem neu</strong>, sobald du alles Nötige hast. Nur so kannst du sicher sein, dass eine Backdoor weg ist. Stelle Dokumente aus einem Backup wieder her, keine Programme oder Einstellungen.</li>
+    <li><strong>Behalte deine Accounts</strong> einige Monate lang im Auge: neue Anmeldungen, neue SSH-Schlüssel oder Tokens, unerwartete Repositorys und Anfragen zur Account-Wiederherstellung.</li>
+  </ol>
+
+  <h2>Warum jeder Schritt zählt</h2>
+  <p>Auf einem Mac sind in Chrome gespeicherte Passwörter durch deinen Schlüsselbund geschützt. Die Malware kopiert sie trotzdem, zusammen mit deiner Schlüsselbunddatei, und manche Versionen zeigen eine gefälschte Passwortabfrage, um ihn zu entsperren. SSH-Schlüssel ohne Passphrase, <code>.env</code>-Dateien, der Shell-Verlauf und Daten von Wallet-Erweiterungen brauchen überhaupt kein Passwort.</p>
+</article>

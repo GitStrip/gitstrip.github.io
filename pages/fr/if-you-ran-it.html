@@ -1,0 +1,32 @@
+title: Vous avez exécuté le test de code d’un faux recruteur ? Que faire maintenant
+description: Guide pas à pas pour les développeurs qui ont exécuté un exercice ou un projet d’entretien malveillant : quoi changer en premier, depuis quel appareil, et comment vérifier votre ordinateur.
+---
+<article class="prose">
+  <h1>Vous avez exécuté le test de code. Et maintenant ?</h1>
+  <p class="lede">Agissez comme si tout ce qui se trouve sur cet ordinateur avait été copié. La plupart de ces programmes envoient ce qu’ils trouvent en quelques secondes : l’ordre des étapes ci-dessous compte donc plus que la vitesse.</p>
+
+  <div class="panel warn">
+    <p><strong>Utilisez un autre appareil</strong> (votre téléphone, ou un ordinateur qui n’a jamais eu le projet) pour chaque changement de mot de passe et de compte. Si le logiciel malveillant a laissé une porte dérobée, tout ce que vous tapez sur l’ordinateur touché peut être vu.</p>
+  </div>
+
+  <h2>Dans la première heure</h2>
+  <ol class="steps">
+    <li><strong>Déconnectez l’ordinateur touché</strong> d’Internet. Désactivez le Wi-Fi et débranchez les câbles réseau. Ne l’effacez pas encore : vous pourriez en avoir besoin comme preuve.</li>
+    <li><strong>Déplacez vos cryptomonnaies.</strong> Depuis un appareil sain, créez un nouveau portefeuille et transférez-y les fonds de tout portefeuille dont l’extension, l’app ou la phrase de récupération se trouvait sur cet ordinateur. Changer le mot de passe du portefeuille ne sert à rien : le coffre chiffré a été copié.</li>
+    <li><strong>Sécurisez d’abord votre messagerie</strong>, puis votre banque, votre identifiant Apple ou compte Google, GitHub, vos consoles cloud et votre gestionnaire de mots de passe. Changez les mots de passe et déconnectez toutes les autres sessions. Les cookies de navigateur volés permettent aux attaquants de se passer des mots de passe et des codes à deux facteurs tant que ces sessions sont ouvertes.</li>
+    <li><strong>Révoquez les clés et les jetons.</strong> Clés SSH (retirez-les de GitHub, GitLab et des serveurs), jetons GitHub et npm, clés d’accès cloud (AWS, Google Cloud, Azure), clés d’API dans les fichiers <code>.env</code> et configurations Kubernetes. Créez-en de nouveaux sur un appareil sain.</li>
+    <li><strong>Prévenez l’équipe de sécurité de votre employeur</strong> si l’ordinateur avait le moindre accès professionnel. Elle doit renouveler les secrets partagés.</li>
+  </ol>
+
+  <h2>Ensuite</h2>
+  <ol class="steps">
+    <li><strong>Vérifiez l’ordinateur.</strong> Sur Mac, la fonction <em>Vérifier ce Mac</em> de GitStrip recherche les fichiers, agents de lancement et processus que ces campagnes laissent derrière elles (<code>gitstrip-scan --check-mac</code> dans Terminal). Elle se contente de lire ; elle ne modifie rien.</li>
+    <li><strong>Conservez les preuves.</strong> Gardez le fichier du projet, les messages et le profil du recruteur. GitStrip déplace un téléchargement malveillant dans sa zone de quarantaine et conserve un dossier chiffré que vous pouvez exporter en PDF.</li>
+    <li><strong>Signalez-le</strong> à la plateforme utilisée par le recruteur, au site d’emploi, à votre banque si de l’argent a été pris, et à votre service national de lutte contre la fraude (en France, la plateforme de plainte en ligne et Cybermalveillance.gouv.fr ; au Royaume-Uni, Report Fraud ; aux États-Unis, l’IC3 du FBI).</li>
+    <li><strong>Réinstallez le système d’exploitation</strong> une fois que vous avez ce dont vous avez besoin. C’est le seul moyen d’être sûr qu’une porte dérobée a disparu. Restaurez vos documents depuis une sauvegarde, mais pas les applications ni les réglages.</li>
+    <li><strong>Surveillez vos comptes</strong> pendant quelques mois : nouvelles connexions, nouvelles clés SSH ou nouveaux jetons, dépôts inattendus et demandes de récupération de compte.</li>
+  </ol>
+
+  <h2>Pourquoi chaque étape compte</h2>
+  <p>Sur Mac, les mots de passe enregistrés dans Chrome sont protégés par votre trousseau. Le logiciel malveillant les copie quand même, avec votre fichier de trousseau, et certaines versions affichent une fausse demande de mot de passe pour le déverrouiller. Les clés SSH sans phrase secrète, les fichiers <code>.env</code>, l’historique du shell et les données des extensions de portefeuille ne nécessitent aucun mot de passe.</p>
+</article>

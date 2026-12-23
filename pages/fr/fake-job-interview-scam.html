@@ -1,0 +1,65 @@
+title: L’arnaque au faux entretien d’embauche qui cible les développeurs
+description: Comment de faux recruteurs utilisent des tests de code, des exercices à faire chez soi et des dépôts GitHub pour installer des logiciels malveillants sur les ordinateurs des développeurs, les signes qui doivent alerter, et comment vérifier un projet en toute sécurité.
+schema: faq
+---
+<article class="prose">
+  <h1>L’arnaque au faux entretien d’embauche qui cible les développeurs</h1>
+  <p class="lede">Un « recruteur » vous propose un poste, vous envoie un test de code, et le test installe un logiciel malveillant. Les chercheurs en sécurité suivent ces campagnes sous des noms comme <em>Contagious Interview</em>. Elles ont touché des milliers de développeurs, et elles fonctionnent parce que chaque étape ressemble à un processus de recrutement normal.</p>
+
+  <h2>Comment ça se déroule</h2>
+  <ol class="steps">
+    <li><strong>La prise de contact.</strong> Un recruteur ou un fondateur vous écrit sur LinkedIn, Telegram, Discord, Slack, X ou par e-mail. Le poste est en télétravail et bien payé, souvent dans la crypto, le web3, la fintech ou l’IA. L’entreprise peut avoir un site web convaincant.</li>
+    <li><strong>La procédure accélérée.</strong> Après un premier appel cordial, on vous demande de réaliser un petit exercice pratique avant de rencontrer le responsable technique.</li>
+    <li><strong>Le projet.</strong> Vous recevez un fichier zip, une invitation à un dépôt privé, ou un lien vers un projet GitHub, GitLab ou Bitbucket. Il ressemble à une vraie application : un tableau de bord de trading, un jeu, un portefeuille, une place de marché NFT.</li>
+    <li><strong>Le déclencheur.</strong> On vous demande de l’ouvrir, de lancer <code>npm install</code> et <code>npm start</code>, de corriger un bug, ou de passer sur une autre branche « pour les notes d’installation ». Parfois pendant un partage d’écran, pour que vous n’ayez pas le temps de regarder de près.</li>
+    <li><strong>Le vol.</strong> Du code caché dans le projet s’exécute avec vos autorisations. Il récupère les clés SSH, les jetons cloud et GitHub, les cookies et mots de passe enregistrés du navigateur, les portefeuilles de cryptomonnaie et des fichiers, les envoie ailleurs, et laisse souvent une porte dérobée.</li>
+  </ol>
+
+  <h2>Où se cache le code malveillant</h2>
+  <p>Le code se trouve rarement dans le fichier qu’on vous demande de modifier. Cachettes courantes :</p>
+  <ul>
+    <li><strong>Des hooks git</strong> dans un dossier <code>.git</code> livré dans un zip. Ils s’exécutent dès votre premier <code>git checkout</code>, <code>git commit</code> ou <code>git pull</code>.</li>
+    <li><strong>Des réglages git</strong> comme <code>core.fsmonitor</code> ou <code>core.hooksPath</code>, qui font exécuter un programme à des commandes ordinaires comme <code>git status</code>. Votre éditeur les lance pour vous à l’ouverture du dossier.</li>
+    <li><strong>Des tâches d’éditeur</strong>, comme un <code>tasks.json</code> de VS Code configuré pour s’exécuter à l’ouverture du dossier, ou des configurations d’exécution JetBrains.</li>
+    <li><strong>Des scripts d’installation</strong> dans <code>package.json</code>, que npm exécute avant tout le reste.</li>
+    <li><strong>Une autre branche</strong>, pour que la branche qu’on vous a montrée paraisse propre.</li>
+    <li><strong>Le code de l’application elle-même</strong> : une ligne dans le fichier de démarrage du serveur, un test, ou un fichier de configuration qui récupère et exécute un script depuis Internet. Souvent obfusqué, ou repoussé loin à droite avec des espaces.</li>
+    <li><strong>Des fichiers qui ne sont pas ce qu’ils prétendent être</strong> : une « police » ou une « image » qui est en réalité un programme ou une archive.</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>Signes d’alerte</h2>
+    <ul>
+      <li>Urgence, flatterie, et un salaire bien au-dessus du marché.</li>
+      <li>Vous devez exécuter le projet avant toute discussion technique.</li>
+      <li>Des consignes pour changer de branche, lancer un script d’installation ou ouvrir le projet dans un éditeur précis.</li>
+      <li>Le projet a besoin d’un fichier <code>.env</code> ou d’une clé d’API que le recruteur envoie séparément.</li>
+      <li>Des profils récents, avec peu de vraies relations, ou utilisant des photos de banque d’images. Une entreprise dont les employés sont introuvables ailleurs.</li>
+      <li>Le projet ne fonctionne qu’après avoir exécuté quelque chose que vous ne pouvez pas lire au préalable.</li>
+    </ul>
+  </div>
+
+  <h2>Comment vérifier un projet en toute sécurité</h2>
+  <ol class="steps">
+    <li><strong>Ne l’extrayez pas, ne l’ouvrez pas et n’exécutez rien pour l’instant.</strong></li>
+    <li><strong>Vérifiez-le avec GitStrip.</strong> Déposez le zip, le dossier ou le lien sur l’app. Elle montre chaque hook, script et réglage qui s’exécuterait, en texte brut, et crée une copie propre.</li>
+    <li><strong>Lisez le code que vous allez exécuter.</strong> Regardez les fichiers de démarrage, les scripts de <code>package.json</code> et tout ce qui télécharge ou décode quelque chose.</li>
+    <li><strong>Si vous devez l’exécuter, utilisez un bac à sable.</strong> La machine virtuelle Linux intégrée à GitStrip voit une copie du projet et rien de votre Mac.</li>
+    <li><strong>En cas de doute, renoncez.</strong> Un vrai employeur ne vous en voudra pas de poser des questions sur son test.</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">Télécharger GitStrip pour Mac</a></p>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Ce risque concerne-t-il uniquement macOS ?</summary>
+    <p>Non. Les mêmes projets ciblent Windows et Linux. L’app GitStrip fonctionne sous macOS ; son analyseur en ligne de commande fonctionne aussi sous Linux, et les extensions d’éditeur fonctionnent partout où VS Code ou les IDE JetBrains fonctionnent.</p>
+  </details>
+  <details>
+    <summary>J’ai seulement cloné le dépôt. Suis-je en sécurité ?</summary>
+    <p>Un clone depuis GitHub ne copie pas les hooks, mais les scripts d’installation et les tâches d’éditeur du projet se trouvent dans les fichiers que vous avez clonés, et d’autres branches peuvent en contenir davantage. Vérifiez-le avant de l’ouvrir ou de l’exécuter.</p>
+  </details>
+  <details>
+    <summary>À qui signaler un faux recruteur ?</summary>
+    <p>À la plateforme sur laquelle il vous a contacté, au site d’emploi et à votre service national de lutte contre la fraude (en France, la plateforme de plainte en ligne et Cybermalveillance.gouv.fr ; au Royaume-Uni, Report Fraud ; aux États-Unis, l’IC3 du FBI). Le dossier de preuves de GitStrip se transforme en un seul PDF que vous pouvez envoyer à tous.</p>
+  </details>
+</article>

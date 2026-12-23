@@ -1,0 +1,9 @@
+{
+  "nav": [["fake-job-interview-scam", "这种骗局"], ["if-you-ran-it", "如果你已经运行了"], ["download", "下载"], ["for-teams", "团队使用"]],
+  "nav_label": "主导航",
+  "language": "语言",
+  "skip": "跳到正文",
+  "image_alt": "别上钩：GitStrip 会剪掉招聘者编程测试中的钩子，留下一份可以安全打开的干净副本。",
+  "footer_left": "GitStrip 是免费的开源软件（MIT 许可证），由 District5 Ltd 制作。它不会把你的任何信息发送到任何地方。",
+  "pdf": "两页概览（PDF）"
+}

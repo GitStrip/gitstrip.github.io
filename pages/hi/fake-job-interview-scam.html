@@ -1,0 +1,65 @@
+title: डेवलपर्स को निशाना बनाने वाला नकली जॉब इंटरव्यू स्कैम
+description: नकली recruiters कैसे कोडिंग टेस्ट, take-home tasks और GitHub repositories से डेवलपर्स के कंप्यूटर पर मैलवेयर इंस्टॉल करते हैं, चेतावनी के संकेत, और किसी प्रोजेक्ट को सुरक्षित रूप से कैसे जाँचें।
+schema: faq
+---
+<article class="prose">
+  <h1>डेवलपर्स को निशाना बनाने वाला नकली जॉब इंटरव्यू स्कैम</h1>
+  <p class="lede">एक “recruiter” आपको नौकरी ऑफ़र करता है, एक कोडिंग टेस्ट भेजता है, और वह टेस्ट मैलवेयर इंस्टॉल कर देता है। Security शोधकर्ता इन अभियानों को <em>Contagious Interview</em> जैसे नामों से ट्रैक करते हैं। इनसे हज़ारों डेवलपर्स प्रभावित हुए हैं, और ये इसलिए काम करते हैं क्योंकि हर कदम एक सामान्य भर्ती प्रक्रिया जैसा दिखता है।</p>
+
+  <h2>यह कैसे आगे बढ़ता है</h2>
+  <ol class="steps">
+    <li><strong>पहला संपर्क।</strong> कोई recruiter या founder आपको LinkedIn, Telegram, Discord, Slack, X या ईमेल पर message करता है। नौकरी remote और अच्छी तनख़्वाह वाली होती है, अक्सर crypto, web3, fintech या AI में। कंपनी की वेबसाइट भरोसेमंद लग सकती है।</li>
+    <li><strong>तेज़ रफ़्तार।</strong> पहली दोस्ताना कॉल के बाद, technical lead से मिलने से पहले आपसे एक छोटा practical task पूरा करने को कहा जाता है।</li>
+    <li><strong>प्रोजेक्ट।</strong> आपको एक zip फ़ाइल, किसी निजी repository का निमंत्रण, या GitHub, GitLab या Bitbucket प्रोजेक्ट का लिंक मिलता है। यह असली ऐप जैसा दिखता है: trading dashboard, गेम, wallet, NFT marketplace।</li>
+    <li><strong>ट्रिगर।</strong> आपसे इसे खोलने, <code>npm install</code> और <code>npm start</code> चलाने, कोई bug ठीक करने, या “setup notes के लिए” दूसरी branch पर जाने को कहा जाता है। कभी-कभी स्क्रीन-शेयर पर, ताकि ध्यान से देखने का समय न मिले।</li>
+    <li><strong>चोरी।</strong> प्रोजेक्ट में छिपा कोड आपकी अनुमतियों के साथ चलता है। यह SSH keys, cloud और GitHub tokens, ब्राउज़र cookies और सेव किए पासवर्ड, crypto wallets और फ़ाइलें इकट्ठा करके बाहर भेज देता है, और अक्सर एक backdoor छोड़ जाता है।</li>
+  </ol>
+
+  <h2>ख़तरनाक कोड कहाँ छिपता है</h2>
+  <p>कोड शायद ही कभी उस फ़ाइल में होता है जिसे बदलने के लिए आपसे कहा जाता है। छिपने की आम जगहें:</p>
+  <ul>
+    <li><strong>Git hooks</strong>, zip में भेजे गए <code>.git</code> फ़ोल्डर के अंदर। ये आपके पहले <code>git checkout</code>, <code>git commit</code> या <code>git pull</code> पर चलते हैं।</li>
+    <li><strong>Git सेटिंग्ज़</strong>, जैसे <code>core.fsmonitor</code> या <code>core.hooksPath</code>, जो <code>git status</code> जैसे आम कमांड से भी कोई प्रोग्राम चलवा देती हैं। फ़ोल्डर खुलते ही आपका एडिटर ये आपके लिए चला देता है।</li>
+    <li><strong>एडिटर tasks</strong>, जैसे फ़ोल्डर खुलते ही चलने के लिए सेट VS Code <code>tasks.json</code>, या JetBrains run configurations।</li>
+    <li><strong>Install scripts</strong>, <code>package.json</code> में, जिन्हें npm बाक़ी सब से पहले चलाता है।</li>
+    <li><strong>दूसरी branch</strong>, ताकि आपको दिखाई गई branch साफ़ लगे।</li>
+    <li><strong>ऐप का अपना कोड</strong>: सर्वर start-up फ़ाइल की एक लाइन, कोई test, या config फ़ाइल जो इंटरनेट से एक script लाकर चलाती है। अक्सर obfuscated, या spaces से बहुत दाईं ओर धकेली हुई।</li>
+    <li><strong>ऐसी फ़ाइलें जो वह नहीं हैं जो होने का दावा करती हैं</strong>: एक “फ़ॉन्ट” या “इमेज” जो असल में प्रोग्राम या आर्काइव है।</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>चेतावनी के संकेत</h2>
+    <ul>
+      <li>जल्दबाज़ी, तारीफ़, और बाज़ार से बहुत ज़्यादा तनख़्वाह।</li>
+      <li>किसी भी technical बातचीत से पहले आपको प्रोजेक्ट चलाना ही होगा।</li>
+      <li>Branch बदलने, setup script चलाने, या प्रोजेक्ट किसी ख़ास एडिटर में खोलने के निर्देश।</li>
+      <li>प्रोजेक्ट को एक <code>.env</code> फ़ाइल या API key चाहिए जो recruiter अलग से भेजता है।</li>
+      <li>ऐसी प्रोफ़ाइल जो नई हैं, जिनके असली connections कम हैं, या जो stock photos इस्तेमाल करती हैं। ऐसी कंपनी जिसके कर्मचारी कहीं और नहीं मिलते।</li>
+      <li>प्रोजेक्ट तभी काम करता है जब आप कुछ ऐसा चलाएँ जिसे आप पहले पढ़ नहीं सकते।</li>
+    </ul>
+  </div>
+
+  <h2>किसी प्रोजेक्ट को सुरक्षित रूप से कैसे जाँचें</h2>
+  <ol class="steps">
+    <li><strong>अभी इसे extract न करें, न खोलें, न कुछ चलाएँ।</strong></li>
+    <li><strong>इसे GitStrip से जाँचें।</strong> zip, फ़ोल्डर या लिंक ऐप पर डालें। यह चलने वाले हर hook, script और सेटिंग को सादे टेक्स्ट में दिखाता है, और एक साफ़ कॉपी बनाता है।</li>
+    <li><strong>जो कोड आप चलाएँगे, उसे पढ़ें।</strong> start-up फ़ाइलें, <code>package.json</code> scripts और कुछ भी डाउनलोड या decode करने वाली चीज़ देखें।</li>
+    <li><strong>अगर इसे चलाना ज़रूरी है, तो सैंडबॉक्स इस्तेमाल करें।</strong> GitStrip की बिल्ट-इन Linux वर्चुअल मशीन प्रोजेक्ट की कॉपी देखती है और आपके Mac का कुछ भी नहीं।</li>
+    <li><strong>शक हो तो पीछे हट जाएँ।</strong> किसी असली employer को इससे कोई आपत्ति नहीं होगी कि आप उनके टेस्ट के बारे में सवाल पूछें।</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">Mac के लिए GitStrip डाउनलोड करें</a></p>
+
+  <h2>सवाल</h2>
+  <details>
+    <summary>क्या यह जोखिम सिर्फ़ macOS पर है?</summary>
+    <p>नहीं। यही प्रोजेक्ट Windows और Linux को भी निशाना बनाते हैं। GitStrip का ऐप macOS पर चलता है; इसका command-line scanner Linux पर भी चलता है, और एडिटर एक्सटेंशन वहाँ चलते हैं जहाँ VS Code या JetBrains IDEs चलते हैं।</p>
+  </details>
+  <details>
+    <summary>मैंने सिर्फ़ repository clone की है। क्या मैं सुरक्षित हूँ?</summary>
+    <p>GitHub से clone करने पर hooks कॉपी नहीं होते, लेकिन प्रोजेक्ट की install scripts और एडिटर tasks आपकी clone की गई फ़ाइलों में होते हैं, और दूसरी branches में और भी हो सकता है। इसे खोलने या चलाने से पहले जाँचें।</p>
+  </details>
+  <details>
+    <summary>नकली recruiter की रिपोर्ट किसे करूँ?</summary>
+    <p>उस प्लेटफ़ॉर्म को जहाँ उन्होंने आपसे संपर्क किया, जॉब साइट को, और अपने देश की धोखाधड़ी सेवा को (UK में Report Fraud; US में FBI का IC3)। GitStrip का सबूत रिकॉर्ड एक PDF बन जाता है जिसे आप इन सभी को भेज सकते हैं।</p>
+  </details>
+</article>

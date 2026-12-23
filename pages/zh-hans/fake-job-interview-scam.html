@@ -1,0 +1,65 @@
+title: 针对开发者的虚假求职面试骗局
+description: 虚假招聘者如何利用编程测试、带回家完成的任务和 GitHub 仓库在开发者的电脑上安装恶意软件，有哪些警示信号，以及如何安全地检查项目。
+schema: faq
+---
+<article class="prose">
+  <h1>针对开发者的虚假求职面试骗局</h1>
+  <p class="lede">一位“招聘者”给你提供一份工作，发来一份编程测试，而这份测试会安装恶意软件。安全研究人员以 <em>Contagious Interview</em> 等名称追踪这类攻击活动。它们已经让数千名开发者中招，之所以奏效，是因为每一步看起来都像正常的招聘流程。</p>
+
+  <h2>骗局如何展开</h2>
+  <ol class="steps">
+    <li><strong>接触。</strong>一位招聘者或创始人通过 LinkedIn、Telegram、Discord、Slack、X 或电子邮件给你发消息。职位是远程的，薪酬优厚，常常在加密货币、Web3、金融科技或 AI 领域。公司可能有一个看起来很可信的网站。</li>
+    <li><strong>快速推进。</strong>在一次友好的初次通话之后，对方要求你在与技术负责人见面之前，先完成一个简短的实操任务。</li>
+    <li><strong>项目。</strong>你收到一个 zip 文件、一个私有仓库的邀请，或一个 GitHub、GitLab 或 Bitbucket 项目的链接。它看起来像一个真实的应用：交易看板、游戏、钱包、NFT 交易市场。</li>
+    <li><strong>触发。</strong>对方要求你打开它，运行 <code>npm install</code> 和 <code>npm start</code>，修复一个 bug，或者切换到另一个分支“查看配置说明”。有时是在共享屏幕时，让你没有时间仔细查看。</li>
+    <li><strong>窃取。</strong>藏在项目中的代码以你的权限运行。它会收集 SSH 密钥、云服务和 GitHub 令牌、浏览器 Cookie 和存储的密码、加密货币钱包以及文件，把它们发送出去，而且常常会留下一个后门。</li>
+  </ol>
+
+  <h2>恶意代码藏在哪里</h2>
+  <p>恶意代码很少在你被要求编辑的那个文件里。常见的藏身之处：</p>
+  <ul>
+    <li><strong>Git 钩子</strong>，藏在随 zip 附带的 <code>.git</code> 文件夹中。它们会在你第一次执行 <code>git checkout</code>、<code>git commit</code> 或 <code>git pull</code> 时运行。</li>
+    <li><strong>Git 设置</strong>，例如 <code>core.fsmonitor</code> 或 <code>core.hooksPath</code>，它们会让 <code>git status</code> 这样的普通命令运行一个程序。你的编辑器会在文件夹打开时替你运行这些命令。</li>
+    <li><strong>编辑器任务</strong>，例如设为在文件夹打开时运行的 VS Code <code>tasks.json</code>，或 JetBrains 运行配置。</li>
+    <li><strong>安装脚本</strong>，位于 <code>package.json</code> 中，npm 会在其他一切之前运行它们。</li>
+    <li><strong>另一个分支</strong>，这样给你看的分支看起来就是干净的。</li>
+    <li><strong>应用自身的代码</strong>：服务器启动文件中的一行、一个测试，或一个从互联网获取并运行脚本的配置文件。常常经过混淆，或者被空格推到很右边。</li>
+    <li><strong>名不副实的文件</strong>：一个实际上是程序或压缩包的“字体”或“图像”。</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>警示信号</h2>
+    <ul>
+      <li>催促、奉承，以及远高于市场水平的薪酬。</li>
+      <li>在任何技术交流之前，你必须先运行项目。</li>
+      <li>要求你切换分支、运行一个配置脚本，或在特定的编辑器中打开项目。</li>
+      <li>项目需要一个由招聘者另外发送的 <code>.env</code> 文件或 API 密钥。</li>
+      <li>个人资料是新建的、几乎没有真实的人脉，或者使用图库照片。公司的员工在其他地方都找不到。</li>
+      <li>项目只有在运行了某个你无法事先阅读的东西之后才能工作。</li>
+    </ul>
+  </div>
+
+  <h2>如何安全地检查项目</h2>
+  <ol class="steps">
+    <li><strong>先不要解压、打开或运行任何东西。</strong></li>
+    <li><strong>用 GitStrip 检查它。</strong>将 zip、文件夹或链接拖到应用上。它会以纯文本显示每一个会运行的钩子、脚本和设置，并生成一份干净的副本。</li>
+    <li><strong>阅读你将要运行的代码。</strong>查看启动文件、<code>package.json</code> 中的脚本，以及任何会下载或解码东西的地方。</li>
+    <li><strong>如果需要运行，请使用沙盒。</strong>GitStrip 内置的 Linux 虚拟机只能看到项目的副本，看不到你 Mac 上的任何东西。</li>
+    <li><strong>如有疑虑，就放弃。</strong>真正的雇主不会介意你对他们的测试提出问题。</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">下载 Mac 版 GitStrip</a></p>
+
+  <h2>常见问题</h2>
+  <details>
+    <summary>这只是 macOS 上的风险吗？</summary>
+    <p>不是。同样的项目也针对 Windows 和 Linux。GitStrip 应用在 macOS 上运行；它的命令行扫描器也能在 Linux 上运行，而编辑器扩展可以在任何能运行 VS Code 或 JetBrains IDE 的地方运行。</p>
+  </details>
+  <details>
+    <summary>我只是克隆了仓库。我安全吗？</summary>
+    <p>从 GitHub 克隆不会复制钩子，但项目的安装脚本和编辑器任务就在你克隆下来的文件中，其他分支还可能藏有更多东西。请在打开或运行之前先检查它。</p>
+  </details>
+  <details>
+    <summary>我应该向谁举报虚假招聘者？</summary>
+    <p>对方联系你所用的平台、招聘网站，以及你所在国家的反欺诈机构（在英国是 Report Fraud；在美国是 FBI 的 IC3）。GitStrip 的证据记录可以生成一份 PDF，你可以发送给以上所有机构。</p>
+  </details>
+</article>

@@ -1,0 +1,9 @@
+{
+  "nav": [["fake-job-interview-scam", "स्कैम"], ["if-you-ran-it", "अगर आपने चला दिया"], ["download", "डाउनलोड"], ["for-teams", "टीमों के लिए"]],
+  "nav_label": "मुख्य",
+  "language": "भाषा",
+  "skip": "सामग्री पर जाएँ",
+  "image_alt": "जाल में न फँसें: GitStrip recruiter के कोडिंग टेस्ट से hooks काट देता है और एक साफ़ कॉपी छोड़ता है जिसे खोलना सुरक्षित है।",
+  "footer_left": "GitStrip मुफ़्त और open source है (MIT लाइसेंस), District5 Ltd द्वारा बनाया गया। यह आपके बारे में कहीं कुछ नहीं भेजता।",
+  "pdf": "दो पेज का overview (PDF)"
+}

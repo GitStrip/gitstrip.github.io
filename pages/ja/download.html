@@ -1,0 +1,44 @@
+title: GitStrip をダウンロード
+description: Mac 版 GitStrip をダウンロードするか、Homebrew でインストールするか、Linux 用コマンドラインスキャナと VS Code・JetBrains 用拡張機能を入手できます。
+---
+<article class="prose">
+  <h1>GitStrip をダウンロード</h1>
+  <p class="lede">Mac アプリは完全な確認を行い、プロジェクトをクリーンにし、サンドボックスで実行します。このページにあるほかのツールもすべて同じルールを使います。</p>
+
+  <h2>Mac アプリ</h2>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">GitStrip.dmg をダウンロード</a></p>
+  <p class="quiet">Apple シリコン搭載の macOS 14 以降に対応。District5 Ltd の Developer ID で署名され、Apple による公証を受けています。ディスクイメージを開き、GitStrip をアプリケーションフォルダにドラッグしてください。アプリは自動的にアップデートされ、GitStrip 自身の署名があるアップデートだけをインストールします。<a href="https://github.com/GitStrip/gitstrip/releases">すべてのバージョンとチェックサム</a>。</p>
+
+  <h3>Homebrew でインストール</h3>
+  <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
+  <p>同じアプリがアプリケーションフォルダにインストールされるので、ほかのアプリと同じように開けます。<code>brew upgrade</code> で最新の状態に保てるほか、アプリ自体のアップデート機能も使えます。</p>
+
+  <h3>コマンドライン</h3>
+  <p>スキャナはアプリに同梱されています。ターミナルから使うには：</p>
+  <pre><code>ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
+gitstrip-scan ~/Downloads/take-home-task.zip
+gitstrip-scan --check-mac</code></pre>
+
+  <h2>Linux 用スキャナ</h2>
+  <p>x86-64 と ARM64 の Linux 向けの同じスキャナです。アーカイブ、フォルダ、リンクを確認し、クリーンなコピーを書き出すこともできます。<code>bsdtar</code>（パッケージ <code>libarchive-tools</code>）と <code>zip</code> が必要です。</p>
+  <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
+tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
+./gitstrip-scan take-home-task.zip</code></pre>
+
+  <h2 id="editor-extensions">エディタ拡張機能</h2>
+  <p>プロジェクトを開いたとき、信頼する前に確認し、自動的に実行されるものが含まれていれば警告します。ファイルを変更することは一切ありません。Mac アプリがインストールされていればその完全なスキャナを使い、インストールされていなければ独自の基本的な確認を行います。</p>
+  <h3>VS Code、Cursor、Windsurf、VSCodium</h3>
+  <ol class="steps">
+    <li><a href="https://github.com/GitStrip/gitstrip/releases/latest">最新のリリース</a>から <code>gitstrip-vscode-<em>version</em>.vsix</code> をダウンロードします。</li>
+    <li>拡張機能ビューで <strong>…</strong> メニューを開いて <strong>VSIX からのインストール…</strong>（Install from VSIX…）を選ぶか、<code>code --install-extension gitstrip-vscode-<em>version</em>.vsix</code> を実行します。</li>
+  </ol>
+  <p>拡張機能は 1 日に 1 回このサイトで新しいバージョンを確認し、ダウンロードしたファイルを公開されている SHA-256 と照合したうえで、インストールを提案します。</p>
+  <h3>JetBrains の IDE</h3>
+  <p>IntelliJ IDEA、PyCharm、WebStorm、GoLand、PhpStorm、RustRover、Rider など、バージョン 2024.3 以降。</p>
+  <ol class="steps">
+    <li><strong>設定 ▸ プラグイン</strong>（Settings ▸ Plugins）を開き、歯車アイコンをクリックして <strong>プラグインリポジトリーの管理…</strong>（Manage Plugin Repositories…）を選びます。</li>
+    <li><code>https://gitstrip.github.io/jetbrains/updatePlugins.xml</code> を追加します。</li>
+    <li>マーケットプレイスタブで <strong>GitStrip</strong> を検索してインストールします。以降は IDE が最新の状態に保ちます。</li>
+  </ol>
+  <p class="quiet">または、リリースから <code>gitstrip-jetbrains-<em>version</em>.zip</code> をダウンロードし、同じメニューで <strong>ディスクからプラグインをインストール…</strong>（Install Plugin from Disk…）を選んでください。</p>
+</article>

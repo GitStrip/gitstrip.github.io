@@ -1,0 +1,32 @@
+title: Executou o teste de programação de um recrutador falso? O que fazer agora
+description: Guia passo a passo para desenvolvedores que executaram uma tarefa para fazer em casa ou um projeto de entrevista malicioso: o que trocar primeiro, de qual dispositivo, e como verificar seu computador.
+---
+<article class="prose">
+  <h1>Você executou o teste de programação. E agora?</h1>
+  <p class="lede">Aja como se tudo naquele computador tivesse sido copiado. A maioria desses programas envia o que encontra em segundos, então a ordem abaixo importa mais do que a rapidez.</p>
+
+  <div class="panel warn">
+    <p><strong>Use outro dispositivo</strong> (seu celular, ou um computador que nunca teve o projeto) para toda troca de senha e de conta. Se o malware deixou um backdoor, qualquer coisa que você digitar no computador afetado pode ser vista.</p>
+  </div>
+
+  <h2>Na primeira hora</h2>
+  <ol class="steps">
+    <li><strong>Desconecte o computador afetado</strong> da internet. Desligue o Wi-Fi e tire os cabos de rede. Não o formate ainda: você pode precisar dele como evidência.</li>
+    <li><strong>Transfira suas criptomoedas.</strong> A partir de um dispositivo limpo, crie uma nova carteira e transfira os fundos de qualquer carteira cuja extensão, app ou frase-semente estava naquele computador. Trocar a senha da carteira não adianta: o cofre criptografado já foi copiado.</li>
+    <li><strong>Proteja primeiro o seu e-mail</strong>, depois seu banco, Apple ID ou conta Google, GitHub, consoles de nuvem e gerenciador de senhas. Troque as senhas e encerre todas as outras sessões. Cookies de navegador roubados permitem que os atacantes pulem senhas e códigos de dois fatores até que essas sessões terminem.</li>
+    <li><strong>Revogue chaves e tokens.</strong> Chaves SSH (remova-as do GitHub, GitLab e servidores), tokens do GitHub e do npm, chaves de acesso de nuvem (AWS, Google Cloud, Azure), chaves de API em arquivos <code>.env</code> e configurações do Kubernetes. Crie novas em um dispositivo limpo.</li>
+    <li><strong>Avise a equipe de segurança do seu empregador</strong> se o computador tinha qualquer acesso de trabalho. Eles precisam trocar os segredos compartilhados.</li>
+  </ol>
+
+  <h2>Depois</h2>
+  <ol class="steps">
+    <li><strong>Verifique o computador.</strong> No Mac, o <em>Verificar Este Mac</em> do GitStrip procura arquivos, launch agents e processos que essas campanhas deixam para trás (<code>gitstrip-scan --check-mac</code> no Terminal). Ele só lê; não altera nada.</li>
+    <li><strong>Guarde as evidências.</strong> Guarde o arquivo do projeto, as mensagens e o perfil do recrutador. O GitStrip move um download malicioso para a área de retenção e guarda um registro criptografado que você pode exportar como PDF.</li>
+    <li><strong>Denuncie</strong> à plataforma que o recrutador usou, ao site de vagas, ao seu banco se dinheiro foi levado e ao serviço nacional antifraude do seu país (no Reino Unido, o Report Fraud; nos EUA, o IC3 do FBI).</li>
+    <li><strong>Reinstale o sistema operacional</strong> depois de reunir o que precisa. É a única forma de ter certeza de que um backdoor foi eliminado. Restaure documentos a partir de um backup, não aplicativos nem configurações.</li>
+    <li><strong>Acompanhe suas contas</strong> por alguns meses: novos logins, novas chaves SSH ou tokens, repositórios inesperados e pedidos de recuperação de conta.</li>
+  </ol>
+
+  <h2>Por que cada etapa importa</h2>
+  <p>No Mac, as senhas salvas no Chrome são protegidas pelo seu chaveiro. O malware as copia mesmo assim, junto com o arquivo do seu chaveiro, e algumas versões mostram um pedido de senha falso para desbloqueá-lo. Chaves SSH sem frase secreta, arquivos <code>.env</code>, histórico do shell e dados de extensões de carteiras não precisam de senha nenhuma.</p>
+</article>

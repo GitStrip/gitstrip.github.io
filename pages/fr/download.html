@@ -1,0 +1,44 @@
+title: Télécharger GitStrip
+description: Téléchargez GitStrip pour Mac, installez-le avec Homebrew, ou procurez-vous l’analyseur en ligne de commande pour Linux et les extensions VS Code et JetBrains.
+---
+<article class="prose">
+  <h1>Télécharger GitStrip</h1>
+  <p class="lede">L’app Mac effectue la vérification complète, nettoie les projets et les exécute dans un bac à sable. Tout le reste sur cette page utilise les mêmes règles.</p>
+
+  <h2>App Mac</h2>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Télécharger GitStrip.dmg</a></p>
+  <p class="quiet">macOS 14 ou ultérieur sur Mac avec puce Apple. Signée avec le Developer ID de District5 Ltd et notarisée par Apple. Ouvrez l’image disque et faites glisser GitStrip dans Applications. Elle se met à jour toute seule, et n’installe que des mises à jour portant la signature propre de GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Toutes les versions et sommes de contrôle</a>.</p>
+
+  <h3>Avec Homebrew</h3>
+  <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
+  <p>Cette commande installe la même app dans votre dossier Applications, pour que vous puissiez l’ouvrir comme n’importe quelle autre. <code>brew upgrade</code> la maintient à jour, et les mises à jour propres à l’app fonctionnent aussi.</p>
+
+  <h3>Ligne de commande</h3>
+  <p>L’analyseur est livré dans l’app. Pour l’utiliser depuis Terminal :</p>
+  <pre><code>ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
+gitstrip-scan ~/Downloads/take-home-task.zip
+gitstrip-scan --check-mac</code></pre>
+
+  <h2>Analyseur pour Linux</h2>
+  <p>Le même analyseur, pour Linux sur x86-64 et ARM64. Il vérifie les archives, les dossiers et les liens, et peut écrire une copie nettoyée. Il nécessite <code>bsdtar</code> (paquet <code>libarchive-tools</code>) et <code>zip</code>.</p>
+  <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
+tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
+./gitstrip-scan take-home-task.zip</code></pre>
+
+  <h2 id="editor-extensions">Extensions d’éditeur</h2>
+  <p>Elles vérifient un projet quand vous l’ouvrez, avant que vous lui fassiez confiance, et vous avertissent s’il contient quoi que ce soit qui s’exécuterait de soi-même. Elles ne modifient jamais vos fichiers. Si l’app Mac est installée, elles utilisent son analyseur complet ; sinon, elles effectuent leur propre vérification de base.</p>
+  <h3>VS Code, Cursor, Windsurf et VSCodium</h3>
+  <ol class="steps">
+    <li>Téléchargez <code>gitstrip-vscode-<em>version</em>.vsix</code> depuis la <a href="https://github.com/GitStrip/gitstrip/releases/latest">dernière version publiée</a>.</li>
+    <li>Dans la vue Extensions, ouvrez le menu <strong>…</strong> et choisissez <strong>Install from VSIX…</strong>, ou lancez <code>code --install-extension gitstrip-vscode-<em>version</em>.vsix</code>.</li>
+  </ol>
+  <p>L’extension consulte ce site une fois par jour pour savoir si une version plus récente existe et propose de l’installer, après avoir vérifié le téléchargement à l’aide de son empreinte SHA-256 publiée.</p>
+  <h3>IDE JetBrains</h3>
+  <p>IntelliJ IDEA, PyCharm, WebStorm, GoLand, PhpStorm, RustRover, Rider et les autres, version 2024.3 ou ultérieure.</p>
+  <ol class="steps">
+    <li>Ouvrez <strong>Settings ▸ Plugins</strong>, cliquez sur l’icône d’engrenage et choisissez <strong>Manage Plugin Repositories…</strong></li>
+    <li>Ajoutez <code>https://gitstrip.github.io/jetbrains/updatePlugins.xml</code></li>
+    <li>Recherchez <strong>GitStrip</strong> dans l’onglet Marketplace et installez-le. L’IDE le maintient ensuite à jour.</li>
+  </ol>
+  <p class="quiet">Ou téléchargez <code>gitstrip-jetbrains-<em>version</em>.zip</code> depuis la version publiée et choisissez <strong>Install Plugin from Disk…</strong> dans le même menu.</p>
+</article>

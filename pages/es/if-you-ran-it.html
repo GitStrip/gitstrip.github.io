@@ -1,0 +1,32 @@
+title: ¿Ejecutaste la prueba técnica de un falso reclutador? Qué hacer ahora
+description: Guía paso a paso para desarrolladores que han ejecutado una prueba para hacer en casa o un proyecto de entrevista maliciosos: qué cambiar primero, desde qué dispositivo y cómo comprobar tu ordenador.
+---
+<article class="prose">
+  <h1>Ejecutaste la prueba técnica. ¿Y ahora qué?</h1>
+  <p class="lede">Actúa como si se hubiera copiado todo lo que hay en ese ordenador. La mayoría de estos programas suben lo que encuentran en segundos, así que el orden que sigue importa más que la rapidez.</p>
+
+  <div class="panel warn">
+    <p><strong>Usa otro dispositivo</strong> (tu móvil, o un ordenador que nunca haya tenido el proyecto) para cada cambio de contraseña y de cuenta. Si el malware dejó una puerta trasera, cualquier cosa que escribas en el ordenador afectado puede verse.</p>
+  </div>
+
+  <h2>En la primera hora</h2>
+  <ol class="steps">
+    <li><strong>Desconecta de internet el ordenador afectado.</strong> Desactiva la Wi-Fi y desenchufa los cables de red. No lo borres todavía: puede que lo necesites como prueba.</li>
+    <li><strong>Mueve tus criptomonedas.</strong> Desde un dispositivo limpio, crea una cartera nueva y saca los fondos de cualquier cartera cuya extensión, app o frase semilla estuviera en ese ordenador. Cambiar la contraseña de la cartera no sirve: el almacén cifrado ya se ha copiado.</li>
+    <li><strong>Protege primero tu correo electrónico</strong>, luego tu banco, tu Apple ID o tu cuenta de Google, GitHub, las consolas de la nube y tu gestor de contraseñas. Cambia las contraseñas y cierra todas las demás sesiones. Las cookies robadas del navegador permiten a los atacantes saltarse las contraseñas y los códigos de doble factor hasta que esas sesiones terminen.</li>
+    <li><strong>Revoca claves y tokens.</strong> Claves SSH (quítalas de GitHub, GitLab y los servidores), tokens de GitHub y npm, claves de acceso a la nube (AWS, Google Cloud, Azure), claves de API de los archivos <code>.env</code> y configuraciones de Kubernetes. Crea otras nuevas en un dispositivo limpio.</li>
+    <li><strong>Avisa al equipo de seguridad de tu empresa</strong> si el ordenador tenía cualquier acceso del trabajo. Tienen que cambiar los secretos compartidos.</li>
+  </ol>
+
+  <h2>Después</h2>
+  <ol class="steps">
+    <li><strong>Comprueba el ordenador.</strong> En un Mac, <em>Comprobar este Mac</em> de GitStrip busca archivos, agentes de arranque y procesos que dejan estas campañas (<code>gitstrip-scan --check-mac</code> en Terminal). Solo lee; no cambia nada.</li>
+    <li><strong>Conserva las pruebas.</strong> Guarda el archivo del proyecto, los mensajes y el perfil del reclutador. GitStrip mueve una descarga maliciosa a su zona de retención y guarda un registro cifrado que puedes exportar como PDF.</li>
+    <li><strong>Denúncialo</strong> en la plataforma que usó el reclutador, en el portal de empleo, a tu banco si te quitaron dinero y ante el servicio nacional contra el fraude de tu país (en el Reino Unido, Report Fraud; en EE. UU., el IC3 del FBI).</li>
+    <li><strong>Reinstala el sistema operativo</strong> cuando tengas lo que necesitas. Es la única forma de estar seguro de que la puerta trasera ha desaparecido. Restaura los documentos desde una copia de seguridad, no las aplicaciones ni los ajustes.</li>
+    <li><strong>Vigila tus cuentas</strong> durante unos meses: nuevos inicios de sesión, nuevas claves SSH o tokens, repositorios inesperados y solicitudes de recuperación de cuentas.</li>
+  </ol>
+
+  <h2>Por qué importa cada paso</h2>
+  <p>En un Mac, las contraseñas guardadas en Chrome están protegidas por tu llavero. El malware las copia de todos modos, junto con tu archivo de llavero, y algunas versiones muestran una petición de contraseña falsa para desbloquearlo. Las claves SSH sin frase de contraseña, los archivos <code>.env</code>, el historial de la shell y los datos de las extensiones de carteras no necesitan ninguna contraseña.</p>
+</article>

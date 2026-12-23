@@ -1,0 +1,89 @@
+title: GitStrip: recruiter का कोडिंग टेस्ट खोलने से पहले उसे जाँचें
+description: मुफ़्त Mac ऐप जो डेवलपर्स को नकली जॉब इंटरव्यू स्कैम से बचाता है। यह take-home task या repository में git hooks, VS Code tasks, install scripts और छिपा कोड ढूँढता है, और कुछ भी चलने से पहले उन्हें हटा देता है।
+schema: faq
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">कोडिंग टेस्ट खोलने से पहले उसे जाँचें।</h1>
+  <p class="lede">नकली recruiters ऐसे take-home tasks भेजते हैं जो आपके git चलाते ही, एडिटर में फ़ोल्डर खोलते ही या <code>npm install</code> टाइप करते ही मैलवेयर इंस्टॉल कर देते हैं। GitStrip पहले प्रोजेक्ट पढ़ता है, आपको दिखाता है कि क्या चलता, और आपको एक साफ़ कॉपी देता है।</p>
+
+  <div class="exhibit">
+    <figure class="message" aria-label="एक नकली recruiter का उदाहरण message, जिसमें ख़तरनाक निर्देश चिह्नित हैं">
+      <div class="from">
+        <span class="avatar" aria-hidden="true">JM</span>
+        <span class="who"><strong>Jordan M., Technical Recruiter</strong><span>LinkedIn पर भेजा गया · 2 मिनट पहले</span></span>
+      </div>
+      <p>आपसे बात करके बहुत अच्छा लगा! टीम को आपकी प्रोफ़ाइल बहुत पसंद आई। हमारे CTO के साथ कॉल से पहले, कृपया एक छोटा practical task पूरा कर लें (लगभग 30 मिनट)।</p>
+      <p><mark style="--i:0">प्रोजेक्ट की zip</mark><span class="ref" aria-label="नोट 1">1</span> डाउनलोड करके VS Code में खोलें। सब ठीक चल रहा है यह देखने के लिए <mark style="--i:1"><code>npm install</code> और <code>npm start</code> चलाएँ</mark><span class="ref" aria-label="नोट 2">2</span>, फिर trading dashboard का bug ठीक करें।</p>
+      <p>Setup notes दूसरी branch पर हैं, इसलिए पहले <mark style="--i:2"><code>git checkout docs</code></mark><span class="ref" aria-label="नोट 3">3</span> चलाएँ।</p>
+      <p>तैयार होने पर कृपया अपनी स्क्रीन शेयर करें। शुभकामनाएँ!</p>
+    </figure>
+    <ol class="notes" aria-label="हर चिह्नित निर्देश क्या कर सकता है">
+      <li><span class="ref" aria-hidden="true">1</span><strong>अंदर <code>.git</code> फ़ोल्डर वाली zip</strong> में git hooks हो सकते हैं: ऐसी scripts जो आपके पहले git कमांड पर अपने-आप चलती हैं। फ़ोल्डर खोलने से भी कोई VS Code task चल सकता है।</li>
+      <li><span class="ref" aria-hidden="true">2</span><strong>Install scripts आपके कोड से पहले चलती हैं।</strong> <code>preinstall</code> और <code>postinstall</code> आपकी अनुमतियों के साथ अपने-आप चलती हैं।</li>
+      <li><span class="ref" aria-hidden="true">3</span><strong>साफ़ branch बस एक चारा है।</strong> Branch बदलने से payload डिस्क पर आ जाता है, और उसी समय कोई hook भी चल सकता है।</li>
+    </ol>
+    <div class="verdict">
+      <a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v8.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0L4.8 10.2a1 1 0 0 1 1.4-1.4L9 11.6V3a1 1 0 0 1 1-1ZM3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>Mac के लिए GitStrip डाउनलोड करें</a>
+      <p class="quiet">मुफ़्त, open source, Apple द्वारा signed और notarised। Apple silicon पर macOS 14 या बाद का version। साथ ही: <a href="/hi/download/">Homebrew, एक Linux scanner और एडिटर एक्सटेंशन</a>।</p>
+    </div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>यह कैसे काम करता है</h2>
+  <ol class="steps">
+    <li><strong>zip, फ़ोल्डर या GitHub लिंक GitStrip पर डालें</strong>, उसे extract करने या खोलने से पहले। GitStrip नए डाउनलोड अपने-आप भी जाँच सकता है।</li>
+    <li><strong>पढ़ें कि इसे क्या मिला।</strong> चलने वाले hooks, scripts और सेटिंग्ज़ सादे टेक्स्ट में दिखाए जाते हैं, जोखिम भरी लाइनें चिह्नित होती हैं। कुछ भी कभी चलाया नहीं जाता।</li>
+    <li><strong>साफ़ कॉपी सेव करें।</strong> अपने-आप चलने वाली हर चीज़ हटा दी जाती है, और कॉपी को शुरू से दोबारा जाँचा जाता है। ख़तरनाक मूल फ़ाइल एक होल्डिंग एरिया में ले जाई जाती है, एक encrypted रिकॉर्ड के साथ जिसे आप पुलिस और जॉब साइट को भेज सकते हैं।</li>
+  </ol>
+  <p>साफ़ होना चलाने के लिए सुरक्षित होने जैसा नहीं है: प्रोजेक्ट का अपना कोड फिर भी ख़तरनाक हो सकता है। GitStrip का बिल्ट-इन सैंडबॉक्स इसे एक Linux वर्चुअल मशीन में चलाता है जो आपकी फ़ाइलें, keys, पासवर्ड या wallets नहीं देख सकती।</p>
+</div>
+
+<section class="wide" aria-labelledby="checks-title">
+  <div class="prose"><h2 id="checks-title">GitStrip क्या ढूँढता है</h2></div>
+  <div class="checks">
+    <div><h3>Git hooks और सेटिंग्ज़</h3><p>हर hooks फ़ोल्डर, submodules, worktrees और आम फ़ोल्डरों के भेस में छिपी repositories समेत, और कमांड चलाने वाली git सेटिंग्ज़, जैसे <code>core.fsmonitor</code>।</p></div>
+    <div><h3>हर branch, tag और stash</h3><p>Branch बदलने पर डिस्क पर क्या आएगा। GitHub, GitLab और Bitbucket लिंक के लिए हर branch डाउनलोड करके जाँची जाती है।</p></div>
+    <div><h3>एडिटर और AI असिस्टेंट</h3><p>फ़ोल्डर खुलते ही चलने वाले VS Code tasks, JetBrains run configurations, dev containers, MCP servers और AI-असिस्टेंट instruction फ़ाइलें।</p></div>
+    <div><h3>Package managers</h3><p>npm install scripts और उनकी चलाई फ़ाइलें, package-manager सेटिंग्ज़, साथ भेजे गए <code>node_modules</code>, Python एनवायरनमेंट और कहीं और से आने वाले Gradle wrappers।</p></div>
+    <div><h3>कोड छिपाने वाली फ़ाइलें</h3><p>इमेज या फ़ॉन्ट के भेस में प्रोग्राम, इमेज के अंत के बाद छिपी scripts, अदृश्य अक्षर, PDF JavaScript और Office macros।</p></div>
+    <div><h3>आर्काइव के अंदर आर्काइव</h3><p>छह स्तर तक अंदर खोले जाते हैं, नाम के साथ-साथ सामग्री से भी पहचाने जाते हैं। जो कुछ खोला नहीं जा सकता, वह हटा दिया जाता है।</p></div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>संकेत कि आपको निशाना बनाया जा रहा है</h2>
+  <ul>
+    <li>कोई recruiter LinkedIn, Telegram, Discord, Slack या ईमेल पर आपसे संपर्क करता है, अक्सर crypto या web3 में अच्छी तनख़्वाह वाली remote नौकरी के लिए, और जल्दी से technical test पर पहुँच जाता है।</li>
+    <li>Task एक zip, निजी repository या लिंक के रूप में आता है, साथ में उसे clone करने, चलाने, एडिटर में खोलने या branch बदलने के निर्देश होते हैं।</li>
+    <li>किसी असली इंटरव्यू से पहले ही आपसे प्रोजेक्ट “यह देखने के लिए कि चलता है” चलाने को कहा जाता है, अक्सर स्क्रीन शेयर करते हुए।</li>
+    <li>कंपनी या recruiter की पुष्टि करना मुश्किल है, या उनकी प्रोफ़ाइल नई हैं।</li>
+  </ul>
+  <p><a href="/hi/fake-job-interview-scam/">नकली जॉब इंटरव्यू स्कैम कैसे काम करता है</a> · <a href="/hi/if-you-ran-it/">अगर आप इसे पहले ही चला चुके हैं तो क्या करें</a></p>
+
+  <h2>लोग जो सवाल पूछते हैं</h2>
+  <details>
+    <summary>क्या git repository clone करते समय कोड चला सकती है?</summary>
+    <p>GitHub से सादा <code>git clone</code> hooks कॉपी नहीं करता। लेकिन जिस zip या फ़ोल्डर में पहले से <code>.git</code> फ़ोल्डर है, वह करता है: उसके hooks आपके पहले git कमांड पर चलते हैं, और कुछ git सेटिंग्ज़ <code>git status</code> पर कमांड चलाती हैं। फ़ोल्डर खुलते ही आपका एडिटर आपके लिए git चला सकता है।</p>
+  </details>
+  <details>
+    <summary>क्या take-home task पर <code>npm install</code> सुरक्षित है?</summary>
+    <p>तब तक नहीं जब तक आप प्रोजेक्ट पढ़ न लें। Install scripts आपके किसी भी कमांड से पहले अपने-आप चलती हैं। GitStrip उन्हें दिखाता है, और इसका सैंडबॉक्स आपको install एक ऐसी वर्चुअल मशीन में चलाने देता है जो आपकी फ़ाइलें नहीं देख सकती।</p>
+  </details>
+  <details>
+    <summary>क्या VS Code का Restricted Mode मुझे बचाता है?</summary>
+    <p>यह मदद करता है, बशर्ते आप फ़ोल्डर पर भरोसा न करना चुनें। स्कैम इस पर निर्भर है कि आप “Yes, I trust the authors” पर क्लिक करें, जिसके बाद फ़ोल्डर खुलते ही चलने के लिए सेट tasks तुरंत शुरू हो सकते हैं। प्रोजेक्ट खोलने से पहले ही उसे GitStrip से जाँचें।</p>
+  </details>
+  <details>
+    <summary>यह मैलवेयर क्या चुरा सकता है?</summary>
+    <p>SSH keys, cloud और GitHub tokens, ब्राउज़र cookies और सेव किए पासवर्ड, crypto wallets और आपके होम फ़ोल्डर की कोई भी चीज़। कुछ variants एक backdoor भी इंस्टॉल करते हैं। देखें <a href="/hi/if-you-ran-it/">अगर आपने इसे चला दिया तो क्या करें</a>।</p>
+  </details>
+  <details>
+    <summary>क्या GitStrip मेरा कोड कहीं भेजता है?</summary>
+    <p>नहीं। सब कुछ आपके Mac पर जाँचा जाता है। नेटवर्क requests सिर्फ़ ये हैं: वे लिंक जिन्हें जाँचने के लिए आप कहते हैं, सैंडबॉक्स इस्तेमाल करने पर उसकी image, और रोज़ की अपडेट जाँच, जिसमें आपके बारे में कुछ नहीं जाता।</p>
+  </details>
+  <details>
+    <summary>क्या GitStrip मुफ़्त है?</summary>
+    <p>हाँ। यह MIT लाइसेंस के तहत मुफ़्त और open source है, District5 Ltd के Developer ID से signed और Apple द्वारा notarised।</p>
+  </details>
+</div>

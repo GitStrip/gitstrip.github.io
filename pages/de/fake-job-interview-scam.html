@@ -1,0 +1,65 @@
+title: Der Betrug mit gefälschten Vorstellungsgesprächen, der auf Entwickler zielt
+description: Wie falsche Recruiter Programmiertests, Probeaufgaben und GitHub-Repositorys nutzen, um Malware auf den Computern von Entwicklern zu installieren, woran du das erkennst und wie du ein Projekt sicher prüfst.
+schema: faq
+---
+<article class="prose">
+  <h1>Der Betrug mit gefälschten Vorstellungsgesprächen, der auf Entwickler zielt</h1>
+  <p class="lede">Ein „Recruiter“ bietet dir einen Job an, schickt einen Programmiertest – und der Test installiert Malware. Sicherheitsforscher verfolgen diese Kampagnen unter Namen wie <em>Contagious Interview</em>. Sie haben Tausende Entwickler getroffen und funktionieren, weil jeder Schritt wie ein normaler Bewerbungsprozess aussieht.</p>
+
+  <h2>Wie es abläuft</h2>
+  <ol class="steps">
+    <li><strong>Die Kontaktaufnahme.</strong> Ein Recruiter oder Gründer schreibt dir über LinkedIn, Telegram, Discord, Slack, X oder per E-Mail. Die Stelle ist remote und gut bezahlt, oft im Bereich Krypto, Web3, Fintech oder KI. Die Firma hat vielleicht eine überzeugende Website.</li>
+    <li><strong>Der Schnelldurchlauf.</strong> Nach einem freundlichen ersten Gespräch sollst du eine kurze praktische Aufgabe erledigen, bevor du die technische Leitung triffst.</li>
+    <li><strong>Das Projekt.</strong> Du erhältst eine Zip-Datei, eine Einladung in ein privates Repository oder einen Link zu einem Projekt auf GitHub, GitLab oder Bitbucket. Es sieht aus wie eine echte App: ein Trading-Dashboard, ein Spiel, eine Wallet, ein NFT-Marktplatz.</li>
+    <li><strong>Der Auslöser.</strong> Du sollst es öffnen, <code>npm install</code> und <code>npm start</code> ausführen, einen Fehler beheben oder „für die Hinweise zur Einrichtung“ zu einem anderen Branch wechseln. Manchmal während einer Bildschirmfreigabe, sodass keine Zeit bleibt, genau hinzusehen.</li>
+    <li><strong>Der Diebstahl.</strong> Im Projekt versteckter Code läuft mit deinen Rechten. Er sammelt SSH-Schlüssel, Cloud- und GitHub-Tokens, Browser-Cookies und gespeicherte Passwörter, Krypto-Wallets und Dateien, schickt sie weg und hinterlässt oft eine Backdoor.</li>
+  </ol>
+
+  <h2>Wo sich der bösartige Code versteckt</h2>
+  <p>Der Code steckt selten in der Datei, die du bearbeiten sollst. Übliche Verstecke:</p>
+  <ul>
+    <li><strong>Git-Hooks</strong> in einem <code>.git</code>-Ordner, der in einem Zip mitgeliefert wird. Sie laufen bei deinem ersten <code>git checkout</code>, <code>git commit</code> oder <code>git pull</code>.</li>
+    <li><strong>Git-Einstellungen</strong> wie <code>core.fsmonitor</code> oder <code>core.hooksPath</code>, durch die gewöhnliche Befehle wie <code>git status</code> ein Programm ausführen. Dein Editor führt diese Befehle für dich aus, sobald sich der Ordner öffnet.</li>
+    <li><strong>Editor-Tasks</strong>, etwa eine VS Code-<code>tasks.json</code>, die beim Öffnen des Ordners laufen soll, oder JetBrains-Ausführungskonfigurationen.</li>
+    <li><strong>Installationsskripte</strong> in <code>package.json</code>, die npm vor allem anderen ausführt.</li>
+    <li><strong>Ein anderer Branch</strong>, damit der Branch, den man dir gezeigt hat, sauber aussieht.</li>
+    <li><strong>Der eigene Code der App</strong>: eine Zeile in der Startdatei des Servers, ein Test oder eine Konfigurationsdatei, die ein Skript aus dem Internet holt und ausführt. Oft verschleiert oder mit Leerzeichen weit nach rechts geschoben.</li>
+    <li><strong>Dateien, die nicht das sind, was sie vorgeben</strong>: eine „Schrift“ oder ein „Bild“, das in Wahrheit ein Programm oder ein Archiv ist.</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>Warnsignale</h2>
+    <ul>
+      <li>Zeitdruck, Schmeicheleien und ein Gehalt weit über dem Marktniveau.</li>
+      <li>Du musst das Projekt ausführen, bevor es überhaupt ein technisches Gespräch gibt.</li>
+      <li>Anweisungen, den Branch zu wechseln, ein Setup-Skript auszuführen oder das Projekt in einem bestimmten Editor zu öffnen.</li>
+      <li>Das Projekt braucht eine <code>.env</code>-Datei oder einen API-Schlüssel, den der Recruiter separat schickt.</li>
+      <li>Profile, die neu sind, kaum echte Kontakte haben oder Stockfotos verwenden. Eine Firma, deren Mitarbeitende sich nirgendwo sonst finden lassen.</li>
+      <li>Das Projekt funktioniert erst, nachdem du etwas ausgeführt hast, das du vorher nicht lesen kannst.</li>
+    </ul>
+  </div>
+
+  <h2>So prüfst du ein Projekt sicher</h2>
+  <ol class="steps">
+    <li><strong>Entpacke es nicht, öffne es nicht und führe noch nichts aus.</strong></li>
+    <li><strong>Prüfe es mit GitStrip.</strong> Lege das Zip, den Ordner oder den Link auf der App ab. Sie zeigt jeden Hook, jedes Skript und jede Einstellung, die laufen würden, als reinen Text an und erstellt eine bereinigte Kopie.</li>
+    <li><strong>Lies den Code, den du ausführen wirst.</strong> Sieh dir die Startdateien, die Skripte in <code>package.json</code> und alles an, was etwas herunterlädt oder decodiert.</li>
+    <li><strong>Wenn du es ausführen musst, verwende eine Sandbox.</strong> Die integrierte virtuelle Linux-Maschine von GitStrip sieht eine Kopie des Projekts und nichts von deinem Mac.</li>
+    <li><strong>Im Zweifel: Lass es bleiben.</strong> Ein echter Arbeitgeber hat nichts dagegen, wenn du Fragen zu seinem Test stellst.</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">GitStrip für Mac laden</a></p>
+
+  <h2>Fragen</h2>
+  <details>
+    <summary>Besteht dieses Risiko nur unter macOS?</summary>
+    <p>Nein. Dieselben Projekte zielen auch auf Windows und Linux. Die GitStrip-App läuft unter macOS; ihr Befehlszeilen-Scanner läuft auch unter Linux, und die Editor-Erweiterungen laufen überall dort, wo VS Code oder JetBrains-IDEs laufen.</p>
+  </details>
+  <details>
+    <summary>Ich habe das Repository nur geklont. Bin ich sicher?</summary>
+    <p>Beim Klonen von GitHub werden keine Hooks kopiert, aber die Installationsskripte und Editor-Tasks des Projekts stecken in den geklonten Dateien, und andere Branches können noch mehr enthalten. Prüfe es, bevor du es öffnest oder ausführst.</p>
+  </details>
+  <details>
+    <summary>Wo melde ich einen falschen Recruiter?</summary>
+    <p>Bei der Plattform, über die er dich kontaktiert hat, bei der Jobplattform und bei der nationalen Meldestelle für Betrug in deinem Land (in Deutschland bei der Polizei, z. B. über die Onlinewache deines Bundeslandes; im Vereinigten Königreich bei Report Fraud; in den USA beim IC3 des FBI). Aus dem Beweisprotokoll von GitStrip wird ein einziges PDF, das du an alle schicken kannst.</p>
+  </details>
+</article>

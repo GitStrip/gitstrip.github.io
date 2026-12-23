@@ -1,0 +1,89 @@
+title: GitStrip：打开招聘者的编程测试之前先检查
+description: 一款免费的 Mac 应用，保护开发者免受虚假求职面试诈骗。它会找出带回家完成的任务或仓库中的 git 钩子、VS Code 任务、安装脚本和隐藏代码，并在任何东西运行之前将其移除。
+schema: faq
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">打开编程测试之前，先检查一下。</h1>
+  <p class="lede">虚假招聘者会发送带回家完成的任务，在你运行 git、在编辑器中打开文件夹或输入 <code>npm install</code> 的那一刻安装恶意软件。GitStrip 会先读取项目，向你显示会运行的内容，并给你一份干净的副本。</p>
+
+  <div class="exhibit">
+    <figure class="message" aria-label="一条来自虚假招聘者的示例消息，危险的指示已被标出">
+      <div class="from">
+        <span class="avatar" aria-hidden="true">JM</span>
+        <span class="who"><strong>Jordan M.，技术招聘专员</strong><span>通过 LinkedIn 发送 · 2 分钟前</span></span>
+      </div>
+      <p>和你聊得很愉快！团队很喜欢你的履历。在与我们 CTO 通话之前，请先完成一个简短的实操任务（大约 30 分钟）。</p>
+      <p>请下载<mark style="--i:0">项目 zip 压缩包</mark><span class="ref" aria-label="注释 1">1</span>并在 VS Code 中打开。<mark style="--i:1">运行 <code>npm install</code> 和 <code>npm start</code></mark><span class="ref" aria-label="注释 2">2</span>，确认一切正常，然后修复交易看板中的 bug。</p>
+      <p>配置说明在另一个分支上，所以请先运行 <mark style="--i:2"><code>git checkout docs</code></mark><span class="ref" aria-label="注释 3">3</span>。</p>
+      <p>准备好后请共享你的屏幕。祝你好运！</p>
+    </figure>
+    <ol class="notes" aria-label="每条被标出的指示可能造成什么后果">
+      <li><span class="ref" aria-hidden="true">1</span><strong>内含 <code>.git</code> 文件夹的 zip</strong> 可以携带 git 钩子：在你执行第一条 git 命令时就会自行运行的脚本。打开文件夹还可能运行 VS Code 任务。</li>
+      <li><span class="ref" aria-hidden="true">2</span><strong>安装脚本会在你的代码之前运行。</strong><code>preinstall</code> 和 <code>postinstall</code> 会以你的权限自动运行。</li>
+      <li><span class="ref" aria-hidden="true">3</span><strong>干净的分支只是诱饵。</strong>切换分支会把载荷写到磁盘上，并可能在切换的同时触发钩子。</li>
+    </ol>
+    <div class="verdict">
+      <a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v8.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0L4.8 10.2a1 1 0 0 1 1.4-1.4L9 11.6V3a1 1 0 0 1 1-1ZM3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>下载 Mac 版 GitStrip</a>
+      <p class="quiet">免费、开源，已签名并经 Apple 公证。需要搭载 Apple 芯片、运行 macOS 14 或更高版本的 Mac。另有：<a href="/zh-hans/download/">Homebrew、Linux 扫描器和编辑器扩展</a>。</p>
+    </div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>工作原理</h2>
+  <ol class="steps">
+    <li><strong>将 zip、文件夹或 GitHub 链接拖到 GitStrip 上</strong>，在解压或打开它之前。GitStrip 也可以自动检查新的下载内容。</li>
+    <li><strong>阅读它发现的内容。</strong>会运行的钩子、脚本和设置以纯文本显示，有风险的行会被标出。任何东西都不会被运行。</li>
+    <li><strong>存储一份干净的副本。</strong>所有会自行运行的内容都会被移除，副本还会从头再检查一遍。恶意原件会被移到隔离区，并附有一份加密记录，你可以将其发送给警方和招聘网站。</li>
+  </ol>
+  <p>清理过不等于可以安全运行：项目自身的代码仍可能是恶意的。GitStrip 内置的沙盒会在一台看不到你的文件、密钥、密码或钱包的 Linux 虚拟机中运行它。</p>
+</div>
+
+<section class="wide" aria-labelledby="checks-title">
+  <div class="prose"><h2 id="checks-title">GitStrip 检查什么</h2></div>
+  <div class="checks">
+    <div><h3>Git 钩子和设置</h3><p>每个 hooks 文件夹，包括子模块、工作树和伪装成普通文件夹的仓库，以及会运行命令的 git 设置，例如 <code>core.fsmonitor</code>。</p></div>
+    <div><h3>每个分支、标签和储藏</h3><p>切换分支会把什么带到磁盘上。对于 GitHub、GitLab 和 Bitbucket 链接，每个分支都会被下载并检查。</p></div>
+    <div><h3>编辑器和 AI 助手</h3><p>文件夹打开时运行的 VS Code 任务、JetBrains 运行配置、开发容器、MCP 服务器以及 AI 助手指令文件。</p></div>
+    <div><h3>包管理器</h3><p>npm 安装脚本及其运行的文件、包管理器设置、随附的 <code>node_modules</code>、Python 环境，以及从其他地方下载 Gradle 的 Gradle 包装器。</p></div>
+    <div><h3>隐藏代码的文件</h3><p>伪装成图像或字体的程序、藏在图像末尾之后的脚本、不可见字符、PDF JavaScript 和 Office 宏。</p></div>
+    <div><h3>压缩包内的压缩包</h3><p>最多打开六层嵌套，既按名称也按内容识别。任何无法打开的内容都会被移除。</p></div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>你可能已成为目标的迹象</h2>
+  <ul>
+    <li>招聘者通过 LinkedIn、Telegram、Discord、Slack 或电子邮件联系你，常常是加密货币或 Web3 领域的高薪远程职位，并且很快就要求你做技术测试。</li>
+    <li>任务以 zip、私有仓库或链接的形式发来，并要求你克隆、运行、在编辑器中打开或切换分支。</li>
+    <li>在任何正式面试之前，对方就要求你运行项目“看看能不能跑”，而且常常要你同时共享屏幕。</li>
+    <li>公司或招聘者难以核实，或者他们的个人资料是新建的。</li>
+  </ul>
+  <p><a href="/zh-hans/fake-job-interview-scam/">虚假求职面试骗局是如何运作的</a> · <a href="/zh-hans/if-you-ran-it/">如果你已经运行了，该怎么办</a></p>
+
+  <h2>常见问题</h2>
+  <details>
+    <summary>git 仓库会在我克隆时运行代码吗？</summary>
+    <p>从 GitHub 进行普通的 <code>git clone</code> 不会复制钩子。但已经包含 <code>.git</code> 文件夹的 zip 或文件夹会：其中的钩子会在你执行第一条 git 命令时运行，有些 git 设置还会在 <code>git status</code> 时运行命令。你的编辑器也可能在文件夹打开时替你运行 git。</p>
+  </details>
+  <details>
+    <summary>在带回家完成的任务上运行 <code>npm install</code> 安全吗？</summary>
+    <p>在你读过项目之前并不安全。安装脚本会在你自己的任何命令之前自动运行。GitStrip 会显示这些脚本，它的沙盒还能让你在一台看不到你文件的虚拟机中运行安装。</p>
+  </details>
+  <details>
+    <summary>VS Code 的受限模式（Restricted Mode）能保护我吗？</summary>
+    <p>有帮助，前提是你选择不信任该文件夹。这种骗局就是靠你点击“是，我信任此作者”（Yes, I trust the authors），之后那些设为在文件夹打开时运行的任务就可以立即启动。请在打开之前先用 GitStrip 检查项目。</p>
+  </details>
+  <details>
+    <summary>这种恶意软件能偷走什么？</summary>
+    <p>SSH 密钥、云服务和 GitHub 令牌、浏览器 Cookie 和存储的密码、加密货币钱包，以及你个人文件夹中的任何东西。有些变种还会安装后门。请查看<a href="/zh-hans/if-you-ran-it/">如果你已经运行了，该怎么办</a>。</p>
+  </details>
+  <details>
+    <summary>GitStrip 会把我的代码发送到任何地方吗？</summary>
+    <p>不会。一切都在你的 Mac 上检查。唯一的网络请求是你要求它检查的链接、你使用沙盒时下载的沙盒镜像，以及每天一次、不携带任何关于你的信息的更新检查。</p>
+  </details>
+  <details>
+    <summary>GitStrip 免费吗？</summary>
+    <p>是的。它是基于 MIT 许可证的免费开源软件，使用 District5 Ltd 的 Developer ID 签名，并经过 Apple 公证。</p>
+  </details>
+</div>

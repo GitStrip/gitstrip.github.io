@@ -1,0 +1,44 @@
+title: GitStrip para sites de vagas, universidades e equipes de segurança
+description: Verifique projetos enviados e pull requests no CI com a GitHub Action do GitStrip, avise desenvolvedores no editor e compartilhe orientações de segurança para candidatos.
+---
+<article class="prose">
+  <h1>Para sites de vagas, universidades e equipes de segurança</h1>
+  <p class="lede">As mesmas verificações que protegem um desenvolvedor podem proteger todo um processo de contratação, um curso ou um projeto de código aberto.</p>
+
+  <h2>Verifique repositórios no CI</h2>
+  <p>A GitHub Action do GitStrip verifica um checkout, ou qualquer pasta, arquivo compactado ou link, e faz o job falhar quando encontra algo que é executado sozinho. Os resultados aparecem no resumo do job e como anotações nos arquivos.</p>
+  <pre><code>name: GitStrip
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: GitStrip/gitstrip@v2
+        with:
+          fail-on: high</code></pre>
+  <table>
+    <thead><tr><th>Entrada</th><th>Padrão</th><th>O que faz</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td><code>.</code></td><td>A pasta, o arquivo compactado ou o link a verificar.</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Falha com achados neste nível de risco ou acima: <code>caution</code>, <code>high</code> ou <code>critical</code>.</td></tr>
+      <tr><td><code>skip</code></td><td></td><td>Caminhos a deixar de fora, um por linha, como uma pasta de amostras de teste propositais.</td></tr>
+    </tbody>
+  </table>
+  <p>Útil para: projetos de código aberto, em que um pull request poderia adicionar uma tarefa do VS Code ou uma configuração do git que roda na máquina de cada contribuidor; sites de vagas e plataformas de testes de programação que verificam projetos enviados por recrutadores; e equipes de segurança que verificam um repositório que alguém recebeu.</p>
+  <p class="quiet">As saídas da Action são <code>findings</code> (a contagem) e <code>report</code> (o caminho para o resultado em JSON). Executar <code>gitstrip-scan --json</code> por conta própria dá o mesmo resultado em outros sistemas de CI.</p>
+
+  <h2>Avise desenvolvedores no editor</h2>
+  <p>As <a href="/pt-br/download/#editor-extensions">extensões para VS Code e JetBrains</a> verificam um projeto quando ele é aberto, antes de o desenvolvedor confiar nele. Elas só avisam; nunca alteram arquivos. As configurações delas só podem ser alteradas pelo desenvolvedor, nunca por um arquivo dentro do projeto, então um projeto malicioso não consegue desativá-las.</p>
+
+  <h2>Compartilhe as orientações</h2>
+  <ul>
+    <li>Coloque links para <a href="/pt-br/fake-job-interview-scam/">como o golpe funciona</a> e <a href="/pt-br/if-you-ran-it/">o que fazer se você executou</a> nas páginas de segurança para candidatos e nos alertas sobre fraudes de recrutamento.</li>
+    <li>Imprima ou compartilhe a <a href="/assets/GitStrip-overview.pdf">visão geral em duas páginas</a> (em inglês). Ela pode ser reutilizada livremente.</li>
+    <li>Relate novos truques no <a href="https://github.com/GitStrip/gitstrip/issues/new/choose">GitHub</a>. Cada um vira uma regra e um caso de teste.</li>
+  </ul>
+</article>

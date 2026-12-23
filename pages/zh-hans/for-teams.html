@@ -1,0 +1,44 @@
+title: 面向招聘网站、高校和安全团队的 GitStrip
+description: 用 GitStrip GitHub Action 在 CI 中检查提交的项目和拉取请求，在编辑器中提醒开发者，并分享求职者安全指南。
+---
+<article class="prose">
+  <h1>面向招聘网站、高校和安全团队</h1>
+  <p class="lede">保护一位开发者的检查，同样可以保护整个招聘流程、一门课程或一个开源项目。</p>
+
+  <h2>在 CI 中检查仓库</h2>
+  <p>GitStrip GitHub Action 会扫描检出的代码，或任何文件夹、压缩包或链接，并在发现会自行运行的内容时让任务失败。结果会显示在任务摘要中，并以注解形式标注在文件上。</p>
+  <pre><code>name: GitStrip
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: GitStrip/gitstrip@v2
+        with:
+          fail-on: high</code></pre>
+  <table>
+    <thead><tr><th>输入</th><th>默认值</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td><code>.</code></td><td>要扫描的文件夹、压缩包或链接。</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>high</code></td><td>发现达到此风险级别或更高的发现项时失败：<code>caution</code>、<code>high</code> 或 <code>critical</code>。</td></tr>
+      <tr><td><code>skip</code></td><td></td><td>要排除的路径，每行一个，例如存放故意设置的测试样本的文件夹。</td></tr>
+    </tbody>
+  </table>
+  <p>适用于：开源项目，因为一个拉取请求就可能添加一个会在每位贡献者电脑上运行的 VS Code 任务或 git 设置；招聘网站和编程测试平台，用于检查招聘者上传的项目；以及安全团队，用于检查某人收到的仓库。</p>
+  <p class="quiet">该 Action 的输出是 <code>findings</code>（发现项数量）和 <code>report</code>（JSON 结果的路径）。在其他 CI 系统中自行运行 <code>gitstrip-scan --json</code> 也能得到同样的结果。</p>
+
+  <h2>在编辑器中提醒开发者</h2>
+  <p><a href="/zh-hans/download/#editor-extensions">VS Code 和 JetBrains 扩展</a>会在项目打开时、在开发者信任它之前检查项目。它们只发出警告，从不更改文件。它们的设置只能由开发者本人更改，绝不能由项目中的文件更改，因此恶意项目无法关闭它们。</p>
+
+  <h2>分享指南</h2>
+  <ul>
+    <li>在求职者安全页面和招聘欺诈警示中，链接到<a href="/zh-hans/fake-job-interview-scam/">这种骗局是如何运作的</a>和<a href="/zh-hans/if-you-ran-it/">如果你已经运行了，该怎么办</a>。</li>
+    <li>打印或分享<a href="/assets/GitStrip-overview.pdf">两页概览</a>。可免费重复使用。</li>
+    <li>在 <a href="https://github.com/GitStrip/gitstrip/issues/new/choose">GitHub</a> 上报告新的伎俩。每一个都会成为一条规则和一个测试用例。</li>
+  </ul>
+</article>

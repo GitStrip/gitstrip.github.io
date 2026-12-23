@@ -1,0 +1,9 @@
+{
+  "nav": [["fake-job-interview-scam", "Die Betrugsmasche"], ["if-you-ran-it", "Schon ausgeführt?"], ["download", "Download"], ["for-teams", "Für Teams"]],
+  "nav_label": "Hauptnavigation",
+  "language": "Sprache",
+  "skip": "Zum Inhalt springen",
+  "image_alt": "Beiß nicht an: GitStrip schneidet die Hooks aus dem Programmiertest eines Recruiters heraus und hinterlässt eine bereinigte Kopie, die du gefahrlos öffnen kannst.",
+  "footer_left": "GitStrip ist kostenlos und Open Source (MIT-Lizenz), entwickelt von District5 Ltd. Es sendet nirgendwohin etwas über dich.",
+  "pdf": "Zweiseitige Übersicht (PDF)"
+}

@@ -1,0 +1,89 @@
+title: GitStrip：リクルーターのコーディングテストを開く前に確認
+description: 偽の採用面接詐欺から開発者を守る無料の Mac アプリ。持ち帰り課題やリポジトリに含まれる git フック、VS Code タスク、インストールスクリプト、隠されたコードを見つけ、何かが実行される前に取り除きます。
+schema: faq
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">コーディングテストは、開く前に確認を。</h1>
+  <p class="lede">偽のリクルーターは、git を実行したり、エディタでフォルダを開いたり、<code>npm install</code> と入力したりした瞬間にマルウェアをインストールする持ち帰り課題を送ってきます。GitStrip はまずプロジェクトを読み取り、何が実行されるのかを示し、クリーンなコピーを作成します。</p>
+
+  <div class="exhibit">
+    <figure class="message" aria-label="偽のリクルーターからのメッセージの例。危険な指示に印を付けています">
+      <div class="from">
+        <span class="avatar" aria-hidden="true">JM</span>
+        <span class="who"><strong>Jordan M.（テクニカルリクルーター）</strong><span>LinkedIn で送信 · 2 分前</span></span>
+      </div>
+      <p>先ほどはお話しできてうれしかったです！チームもあなたのプロフィールをとても気に入っています。当社の CTO との面談の前に、短い実技課題（30 分ほど）に取り組んでいただけますか。</p>
+      <p><mark style="--i:0">プロジェクトの zip</mark><span class="ref" aria-label="注 1">1</span> をダウンロードして VS Code で開いてください。<mark style="--i:1"><code>npm install</code> と <code>npm start</code> を実行</mark><span class="ref" aria-label="注 2">2</span>して問題なく動くことを確認したら、トレーディングダッシュボードのバグを修正してください。</p>
+      <p>セットアップの説明は別のブランチにあるので、まず <mark style="--i:2"><code>git checkout docs</code></mark><span class="ref" aria-label="注 3">3</span> を実行してください。</p>
+      <p>準備ができたら画面を共有してください。頑張ってください！</p>
+    </figure>
+    <ol class="notes" aria-label="印を付けた各指示で起こりうること">
+      <li><span class="ref" aria-hidden="true">1</span><strong>中に <code>.git</code> フォルダがある zip</strong> には、git フック（最初の git コマンドで自動的に実行されるスクリプト）を仕込めます。フォルダを開くだけで VS Code のタスクが実行されることもあります。</li>
+      <li><span class="ref" aria-hidden="true">2</span><strong>インストールスクリプトは、あなたのコードより先に実行されます。</strong><code>preinstall</code> と <code>postinstall</code> は、あなたの権限で自動的に実行されます。</li>
+      <li><span class="ref" aria-hidden="true">3</span><strong>クリーンなブランチはおとりです。</strong>ブランチを切り替えるとペイロードがディスク上に置かれ、その際にフックが発動することもあります。</li>
+    </ol>
+    <div class="verdict">
+      <a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v8.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0L4.8 10.2a1 1 0 0 1 1.4-1.4L9 11.6V3a1 1 0 0 1 1-1ZM3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>Mac 版 GitStrip をダウンロード</a>
+      <p class="quiet">無料、オープンソース、署名済み、Apple による公証済み。Apple シリコン搭載の macOS 14 以降に対応。ほかにも：<a href="/ja/download/">Homebrew、Linux 用スキャナ、エディタ拡張機能</a>。</p>
+    </div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>仕組み</h2>
+  <ol class="steps">
+    <li><strong>zip、フォルダ、GitHub のリンクを GitStrip にドロップします。</strong>展開したり開いたりする前に行ってください。GitStrip は新しいダウンロードを自動的に確認することもできます。</li>
+    <li><strong>見つかったものを読みます。</strong>実行されるフック、スクリプト、設定はプレーンテキストで表示され、危険な行には印が付きます。何かが実行されることは一切ありません。</li>
+    <li><strong>クリーンなコピーを保存します。</strong>自動的に実行されるものはすべて削除され、コピーは最初から再確認されます。悪意のある元のファイルは保留領域に移動され、警察や求人サイトに送れる暗号化された記録が残ります。</li>
+  </ol>
+  <p>クリーンにしても、実行して安全とは限りません：プロジェクト自体のコードが悪意のあるものである可能性は残ります。GitStrip に内蔵されたサンドボックスは、あなたのファイル、鍵、パスワード、ウォレットにアクセスできない Linux 仮想マシンの中でそれを実行します。</p>
+</div>
+
+<section class="wide" aria-labelledby="checks-title">
+  <div class="prose"><h2 id="checks-title">GitStrip が探すもの</h2></div>
+  <div class="checks">
+    <div><h3>Git フックと設定</h3><p>サブモジュール、ワークツリー、通常のフォルダに偽装したリポジトリを含むすべてのフックフォルダと、<code>core.fsmonitor</code> のようにコマンドを実行する git 設定。</p></div>
+    <div><h3>すべてのブランチ、タグ、stash</h3><p>ブランチを切り替えるとディスク上に何が置かれるか。GitHub、GitLab、Bitbucket のリンクでは、すべてのブランチをダウンロードして確認します。</p></div>
+    <div><h3>エディタと AI アシスタント</h3><p>フォルダを開くと実行される VS Code のタスク、JetBrains の実行構成、開発コンテナ、MCP サーバ、AI アシスタントの指示ファイル。</p></div>
+    <div><h3>パッケージマネージャ</h3><p>npm のインストールスクリプトとそれが実行するファイル、パッケージマネージャの設定、同梱された <code>node_modules</code>、Python 環境、別の場所を参照する Gradle ラッパー。</p></div>
+    <div><h3>コードを隠しているファイル</h3><p>画像やフォントに偽装したプログラム、画像の終端の後ろに隠されたスクリプト、見えない文字、PDF の JavaScript、Office マクロ。</p></div>
+    <div><h3>アーカイブ内のアーカイブ</h3><p>名前だけでなく中身からも検出し、最大 6 階層まで開きます。開けないものはすべて削除します。</p></div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>狙われているサイン</h2>
+  <ul>
+    <li>リクルーターが LinkedIn、Telegram、Discord、Slack、メールで連絡してきて、多くの場合は暗号資産や Web3 分野の高給なリモート職を提示し、すぐに技術テストへと進めようとする。</li>
+    <li>課題が zip、非公開リポジトリ、リンクで届き、クローンする、実行する、エディタで開く、ブランチを切り替えるといった指示が付いている。</li>
+    <li>本格的な面接の前に、多くの場合は画面を共有しながら、「動作確認のため」にプロジェクトを実行するよう求められる。</li>
+    <li>会社やリクルーターの実在を確認しにくい、またはプロフィールが新しい。</li>
+  </ul>
+  <p><a href="/ja/fake-job-interview-scam/">偽の採用面接詐欺の手口</a> · <a href="/ja/if-you-ran-it/">すでに実行してしまった場合の対処法</a></p>
+
+  <h2>よくある質問</h2>
+  <details>
+    <summary>git リポジトリはクローンしただけでコードを実行できますか？</summary>
+    <p>GitHub からの通常の <code>git clone</code> ではフックはコピーされません。しかし、すでに <code>.git</code> フォルダを含んでいる zip やフォルダではコピーされます：そのフックは最初の git コマンドで実行され、一部の git 設定は <code>git status</code> でコマンドを実行します。フォルダを開いたときに、エディタが代わりに git を実行することもあります。</p>
+  </details>
+  <details>
+    <summary>持ち帰り課題で <code>npm install</code> を実行しても安全ですか？</summary>
+    <p>プロジェクトを読むまでは安全ではありません。インストールスクリプトは、あなた自身のコマンドより先に自動的に実行されます。GitStrip はそれらを表示し、そのサンドボックスを使えば、あなたのファイルにアクセスできない仮想マシンの中でインストールを実行できます。</p>
+  </details>
+  <details>
+    <summary>VS Code の制限モードで身を守れますか？</summary>
+    <p>フォルダを信頼しないことを選べば役に立ちます。この詐欺は、あなたが「はい、作成者を信頼します」をクリックすることを前提にしており、クリックした後は、フォルダを開いたときに実行するよう設定されたタスクがすぐに開始されることがあります。そもそも開く前に、GitStrip でプロジェクトを確認してください。</p>
+  </details>
+  <details>
+    <summary>このマルウェアは何を盗めますか？</summary>
+    <p>SSH 鍵、クラウドや GitHub のトークン、ブラウザの Cookie と保存されたパスワード、暗号資産ウォレット、そしてホームフォルダにあるあらゆるものです。バックドアもインストールする亜種もあります。<a href="/ja/if-you-ran-it/">実行してしまった場合の対処法</a>を参照してください。</p>
+  </details>
+  <details>
+    <summary>GitStrip は私のコードをどこかに送信しますか？</summary>
+    <p>いいえ。すべての確認はお使いの Mac 上で行われます。ネットワーク通信は、確認を依頼したリンク、サンドボックスを使うときのそのイメージ、そしてあなたに関する情報を一切含まない 1 日 1 回のアップデート確認だけです。</p>
+  </details>
+  <details>
+    <summary>GitStrip は無料ですか？</summary>
+    <p>はい。MIT ライセンスの無料のオープンソースソフトウェアで、District5 Ltd の Developer ID で署名され、Apple による公証を受けています。</p>
+  </details>
+</div>

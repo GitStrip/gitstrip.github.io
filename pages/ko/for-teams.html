@@ -1,0 +1,44 @@
+title: 구인 사이트, 대학 및 보안팀을 위한 GitStrip
+description: GitStrip GitHub Action으로 CI에서 제출된 프로젝트와 풀 리퀘스트를 확인하고, 편집기에서 개발자에게 경고하며, 지원자 안전 안내를 공유하십시오.
+---
+<article class="prose">
+  <h1>구인 사이트, 대학 및 보안팀을 위해</h1>
+  <p class="lede">개발자 한 명을 보호하는 것과 같은 확인으로 채용 과정 전체, 강의 하나, 또는 오픈 소스 프로젝트를 보호할 수 있습니다.</p>
+
+  <h2>CI에서 저장소 확인</h2>
+  <p>GitStrip GitHub Action은 체크아웃, 또는 임의의 폴더, 아카이브나 링크를 검사하고, 저절로 실행되는 것을 발견하면 작업을 실패 처리합니다. 결과는 작업 요약과 파일의 주석으로 표시됩니다.</p>
+  <pre><code>name: GitStrip
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: GitStrip/gitstrip@v2
+        with:
+          fail-on: high</code></pre>
+  <table>
+    <thead><tr><th>입력</th><th>기본값</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td><code>.</code></td><td>검사할 폴더, 아카이브 또는 링크.</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>high</code></td><td>이 위험도 이상의 발견 항목이 있으면 실패: <code>caution</code>, <code>high</code> 또는 <code>critical</code>.</td></tr>
+      <tr><td><code>skip</code></td><td></td><td>제외할 경로를 한 줄에 하나씩. 예: 의도적으로 넣은 테스트 샘플 폴더.</td></tr>
+    </tbody>
+  </table>
+  <p>다음과 같은 경우에 유용합니다: 풀 리퀘스트가 모든 기여자의 컴퓨터에서 실행되는 VS Code 작업이나 git 설정을 추가할 수 있는 오픈 소스 프로젝트, 채용 담당자가 업로드하는 프로젝트를 확인하는 구인 사이트와 코딩 테스트 플랫폼, 그리고 누군가 받은 저장소를 확인하는 보안팀.</p>
+  <p class="quiet">Action의 출력은 <code>findings</code>(개수)와 <code>report</code>(JSON 결과 경로)입니다. 다른 CI 시스템에서는 <code>gitstrip-scan --json</code>을 직접 실행하면 같은 결과를 얻습니다.</p>
+
+  <h2>편집기에서 개발자에게 경고</h2>
+  <p><a href="/ko/download/#editor-extensions">VS Code 및 JetBrains 확장 프로그램</a>은 프로젝트가 열릴 때, 개발자가 신뢰하기 전에 확인합니다. 경고만 할 뿐 파일은 절대 변경하지 않습니다. 설정은 개발자만 변경할 수 있으며 프로젝트 안의 파일로는 절대 변경할 수 없으므로, 악성 프로젝트가 확장 프로그램을 끌 수 없습니다.</p>
+
+  <h2>안내 공유</h2>
+  <ul>
+    <li>지원자 안전 페이지와 채용 사기 경고에서 <a href="/ko/fake-job-interview-scam/">사기 수법</a>과 <a href="/ko/if-you-ran-it/">이미 실행했을 때 해야 할 일</a>로 링크하십시오.</li>
+    <li><a href="/assets/GitStrip-overview.pdf">2페이지 개요</a>를 인쇄하거나 공유하십시오. 자유롭게 재사용할 수 있습니다.</li>
+    <li>새로운 수법은 <a href="https://github.com/GitStrip/gitstrip/issues/new/choose">GitHub</a>에 신고하십시오. 각각이 규칙과 테스트 사례가 됩니다.</li>
+  </ul>
+</article>

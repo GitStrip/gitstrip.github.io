@@ -1,0 +1,9 @@
+{
+  "nav": [["fake-job-interview-scam", "詐欺の手口"], ["if-you-ran-it", "実行してしまったら"], ["download", "ダウンロード"], ["for-teams", "チーム向け"]],
+  "nav_label": "メイン",
+  "language": "言語",
+  "skip": "本文へスキップ",
+  "image_alt": "餌に食いつかないで：GitStrip はリクルーターのコーディングテストからフックを切り取り、安全に開けるクリーンなコピーを残します。",
+  "footer_left": "GitStrip は District5 Ltd が開発した無料のオープンソースソフトウェア（MIT ライセンス）です。あなたに関する情報をどこにも送信しません。",
+  "pdf": "2 ページの概要（PDF）"
+}

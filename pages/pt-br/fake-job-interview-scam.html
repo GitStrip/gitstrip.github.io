@@ -1,0 +1,65 @@
+title: O golpe da entrevista de emprego falsa contra desenvolvedores
+description: Como recrutadores falsos usam testes de programação, tarefas para fazer em casa e repositórios do GitHub para instalar malware nos computadores de desenvolvedores, os sinais de alerta e como verificar um projeto com segurança.
+schema: faq
+---
+<article class="prose">
+  <h1>O golpe da entrevista de emprego falsa contra desenvolvedores</h1>
+  <p class="lede">Um “recrutador” oferece uma vaga, envia um teste de programação, e o teste instala malware. Pesquisadores de segurança acompanham essas campanhas com nomes como <em>Contagious Interview</em>. Elas já atingiram milhares de desenvolvedores e funcionam porque cada etapa parece um processo seletivo normal.</p>
+
+  <h2>Como acontece</h2>
+  <ol class="steps">
+    <li><strong>A abordagem.</strong> Um recrutador ou fundador manda mensagem pelo LinkedIn, Telegram, Discord, Slack, X ou por e-mail. A vaga é remota e bem paga, muitas vezes em cripto, web3, fintech ou IA. A empresa pode ter um site convincente.</li>
+    <li><strong>O processo acelerado.</strong> Depois de uma primeira conversa simpática, pedem que você faça uma pequena tarefa prática antes de conhecer o líder técnico.</li>
+    <li><strong>O projeto.</strong> Você recebe um arquivo zip, um convite para um repositório privado ou um link para um projeto no GitHub, GitLab ou Bitbucket. Parece uma aplicação real: um dashboard de trading, um jogo, uma carteira, um marketplace de NFT.</li>
+    <li><strong>O gatilho.</strong> Pedem que você abra o projeto, rode <code>npm install</code> e <code>npm start</code>, corrija um bug ou mude para outro branch “para ver as instruções de configuração”. Às vezes com a tela compartilhada, para não sobrar tempo de olhar com atenção.</li>
+    <li><strong>O roubo.</strong> Código escondido no projeto é executado com as suas permissões. Ele coleta chaves SSH, tokens de nuvem e do GitHub, cookies e senhas salvas do navegador, carteiras de criptomoedas e arquivos, envia tudo para fora e muitas vezes deixa um backdoor.</li>
+  </ol>
+
+  <h2>Onde o código malicioso se esconde</h2>
+  <p>O código raramente está no arquivo que pedem para você editar. Esconderijos comuns:</p>
+  <ul>
+    <li><strong>Hooks do git</strong> dentro de uma pasta <code>.git</code> enviada em um zip. Eles são executados no seu primeiro <code>git checkout</code>, <code>git commit</code> ou <code>git pull</code>.</li>
+    <li><strong>Configurações do git</strong> como <code>core.fsmonitor</code> ou <code>core.hooksPath</code>, que fazem comandos comuns como <code>git status</code> executarem um programa. Seu editor executa esses comandos por você quando a pasta é aberta.</li>
+    <li><strong>Tarefas de editor</strong>, como um <code>tasks.json</code> do VS Code configurado para rodar quando a pasta é aberta, ou configurações de execução do JetBrains.</li>
+    <li><strong>Scripts de instalação</strong> no <code>package.json</code>, que o npm executa antes de qualquer outra coisa.</li>
+    <li><strong>Outro branch</strong>, para que o branch que mostraram a você pareça limpo.</li>
+    <li><strong>O próprio código da aplicação</strong>: uma linha no arquivo de inicialização do servidor, um teste ou um arquivo de configuração que baixa e executa um script da internet. Muitas vezes ofuscado, ou empurrado bem para a direita com espaços.</li>
+    <li><strong>Arquivos que não são o que dizem ser</strong>: uma “fonte” ou “imagem” que na verdade é um programa ou um arquivo compactado.</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>Sinais de alerta</h2>
+    <ul>
+      <li>Urgência, elogios e um salário bem acima do mercado.</li>
+      <li>Você precisa executar o projeto antes de qualquer conversa técnica.</li>
+      <li>Instruções para trocar de branch, rodar um script de configuração ou abrir o projeto em um editor específico.</li>
+      <li>O projeto precisa de um arquivo <code>.env</code> ou de uma chave de API que o recrutador envia separadamente.</li>
+      <li>Perfis novos, com poucas conexões reais ou com fotos de banco de imagens. Uma empresa cujos funcionários não aparecem em nenhum outro lugar.</li>
+      <li>O projeto só funciona depois de executar algo que você não consegue ler antes.</li>
+    </ul>
+  </div>
+
+  <h2>Como verificar um projeto com segurança</h2>
+  <ol class="steps">
+    <li><strong>Não extraia, não abra e não execute nada ainda.</strong></li>
+    <li><strong>Verifique com o GitStrip.</strong> Solte o zip, a pasta ou o link no app. Ele mostra cada hook, script e configuração que seria executado, como texto simples, e cria uma cópia limpa.</li>
+    <li><strong>Leia o código que você vai executar.</strong> Olhe os arquivos de inicialização, os scripts do <code>package.json</code> e qualquer coisa que baixe ou decodifique algo.</li>
+    <li><strong>Se precisar executar, use uma sandbox.</strong> A máquina virtual Linux integrada do GitStrip vê uma cópia do projeto e nada do seu Mac.</li>
+    <li><strong>Na dúvida, desista.</strong> Um empregador de verdade não vai se importar se você fizer perguntas sobre o teste.</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">Baixar o GitStrip para Mac</a></p>
+
+  <h2>Perguntas</h2>
+  <details>
+    <summary>Isso é um risco só no macOS?</summary>
+    <p>Não. Os mesmos projetos atacam Windows e Linux. O app do GitStrip roda no macOS; o scanner de linha de comando também roda no Linux, e as extensões para editores rodam onde o VS Code ou as IDEs JetBrains rodarem.</p>
+  </details>
+  <details>
+    <summary>Eu só clonei o repositório. Estou seguro?</summary>
+    <p>Clonar do GitHub não copia hooks, mas os scripts de instalação e as tarefas de editor do projeto estão nos arquivos que você clonou, e outros branches podem conter mais. Verifique antes de abrir ou executar.</p>
+  </details>
+  <details>
+    <summary>Para quem devo denunciar um recrutador falso?</summary>
+    <p>Para a plataforma onde fizeram contato, para o site de vagas e para o serviço nacional antifraude do seu país (no Reino Unido, o Report Fraud; nos EUA, o IC3 do FBI). O registro de evidências do GitStrip vira um único PDF que você pode enviar para todos eles.</p>
+  </details>
+</article>

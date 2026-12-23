@@ -1,0 +1,44 @@
+title: 下载 GitStrip
+description: 下载 Mac 版 GitStrip，用 Homebrew 安装，或获取 Linux 命令行扫描器以及 VS Code 和 JetBrains 扩展。
+---
+<article class="prose">
+  <h1>下载 GitStrip</h1>
+  <p class="lede">Mac 应用会进行完整检查、清理项目，并在沙盒中运行项目。本页上的其他工具都使用相同的规则。</p>
+
+  <h2>Mac 应用</h2>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">下载 GitStrip.dmg</a></p>
+  <p class="quiet">需要搭载 Apple 芯片、运行 macOS 14 或更高版本的 Mac。使用 District5 Ltd 的 Developer ID 签名，并经过 Apple 公证。打开磁盘映像，将 GitStrip 拖到“应用程序”文件夹。它会自动更新，并且只安装带有 GitStrip 自己签名的更新。<a href="https://github.com/GitStrip/gitstrip/releases">所有版本和校验和</a>。</p>
+
+  <h3>使用 Homebrew</h3>
+  <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
+  <p>这会把同一个应用安装到你的“应用程序”文件夹中，你可以像打开其他应用一样打开它。<code>brew upgrade</code> 会让它保持最新，应用自身的更新也同样有效。</p>
+
+  <h3>命令行</h3>
+  <p>扫描器随附在应用中。要在“终端”中使用它：</p>
+  <pre><code>ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
+gitstrip-scan ~/Downloads/take-home-task.zip
+gitstrip-scan --check-mac</code></pre>
+
+  <h2>Linux 扫描器</h2>
+  <p>同一个扫描器，适用于 x86-64 和 ARM64 架构的 Linux。它可以检查压缩包、文件夹和链接，并能写出一份清理后的副本。它需要 <code>bsdtar</code>（软件包 <code>libarchive-tools</code>）和 <code>zip</code>。</p>
+  <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
+tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
+./gitstrip-scan take-home-task.zip</code></pre>
+
+  <h2 id="editor-extensions">编辑器扩展</h2>
+  <p>它们会在你打开项目时、在你信任它之前检查项目，如果其中包含任何会自行运行的内容，就会警告你。它们从不更改你的文件。如果安装了 Mac 应用，它们会使用应用的完整扫描器；否则会自行进行基本检查。</p>
+  <h3>VS Code、Cursor、Windsurf 和 VSCodium</h3>
+  <ol class="steps">
+    <li>从<a href="https://github.com/GitStrip/gitstrip/releases/latest">最新发布版本</a>下载 <code>gitstrip-vscode-<em>version</em>.vsix</code>。</li>
+    <li>在“扩展”视图中，打开 <strong>…</strong> 菜单并选择<strong>“从 VSIX 安装…”</strong>（Install from VSIX…），或运行 <code>code --install-extension gitstrip-vscode-<em>version</em>.vsix</code>。</li>
+  </ol>
+  <p>该扩展每天会到本网站检查一次是否有新版本，并在用已公布的 SHA-256 核对下载内容之后，提示你安装。</p>
+  <h3>JetBrains IDE</h3>
+  <p>IntelliJ IDEA、PyCharm、WebStorm、GoLand、PhpStorm、RustRover、Rider 等，2024.3 或更高版本。</p>
+  <ol class="steps">
+    <li>打开<strong>“设置 ▸ 插件”</strong>（Settings ▸ Plugins），点击齿轮图标，选择<strong>“管理插件仓库…”</strong>（Manage Plugin Repositories…）</li>
+    <li>添加 <code>https://gitstrip.github.io/jetbrains/updatePlugins.xml</code></li>
+    <li>在 Marketplace 标签页中搜索 <strong>GitStrip</strong> 并安装。之后 IDE 会让它保持最新。</li>
+  </ol>
+  <p class="quiet">或者从发布页面下载 <code>gitstrip-jetbrains-<em>version</em>.zip</code>，然后在同一菜单中选择<strong>“从磁盘安装插件…”</strong>（Install Plugin from Disk…）。</p>
+</article>

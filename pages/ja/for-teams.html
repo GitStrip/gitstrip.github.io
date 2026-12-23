@@ -1,0 +1,44 @@
+title: 求人サイト、大学、セキュリティチーム向けの GitStrip
+description: GitStrip の GitHub Action を使って提出されたプロジェクトやプルリクエストを CI で確認し、エディタで開発者に警告し、応募者向けの安全ガイドを共有できます。
+---
+<article class="prose">
+  <h1>求人サイト、大学、セキュリティチームの皆様へ</h1>
+  <p class="lede">一人の開発者を守るのと同じ確認で、採用プロセス全体、講座、オープンソースプロジェクトを守ることができます。</p>
+
+  <h2>CI でリポジトリを確認</h2>
+  <p>GitStrip の GitHub Action は、チェックアウトしたコード、または任意のフォルダ、アーカイブ、リンクをスキャンし、自動的に実行されるものが見つかるとジョブを失敗させます。結果はジョブのサマリーと、ファイルへのアノテーションとして表示されます。</p>
+  <pre><code>name: GitStrip
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: GitStrip/gitstrip@v2
+        with:
+          fail-on: high</code></pre>
+  <table>
+    <thead><tr><th>入力</th><th>デフォルト</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td><code>.</code></td><td>スキャンするフォルダ、アーカイブ、リンク。</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>high</code></td><td>このリスク以上の検出項目があると失敗します：<code>caution</code>、<code>high</code>、<code>critical</code>。</td></tr>
+      <tr><td><code>skip</code></td><td></td><td>除外するパス（1 行に 1 つ）。意図的に置いたテスト用サンプルのフォルダなど。</td></tr>
+    </tbody>
+  </table>
+  <p>次のような場面で役立ちます：プルリクエストによって、すべてのコントリビュータのマシンで実行される VS Code タスクや git 設定が追加されうるオープンソースプロジェクト。リクルーターがアップロードしたプロジェクトを確認する求人サイトやコーディングテストのプラットフォーム。誰かに送られてきたリポジトリを確認するセキュリティチーム。</p>
+  <p class="quiet">Action の出力は <code>findings</code>（件数）と <code>report</code>（JSON 形式の結果へのパス）です。ほかの CI システムでは、<code>gitstrip-scan --json</code> を自分で実行すれば同じ結果が得られます。</p>
+
+  <h2>エディタで開発者に警告</h2>
+  <p><a href="/ja/download/#editor-extensions">VS Code と JetBrains の拡張機能</a>は、プロジェクトが開かれるとき、開発者がそれを信頼する前に確認します。警告するだけで、ファイルを変更することは一切ありません。設定を変更できるのは開発者本人だけで、プロジェクト内のファイルから変更することはできないため、悪意のあるプロジェクトが拡張機能をオフにすることはできません。</p>
+
+  <h2>ガイドを共有</h2>
+  <ul>
+    <li>応募者向けの安全に関するページや、リクルーター詐欺への注意喚起から、<a href="/ja/fake-job-interview-scam/">詐欺の手口</a>と<a href="/ja/if-you-ran-it/">実行してしまった場合の対処法</a>にリンクしてください。</li>
+    <li><a href="/assets/GitStrip-overview.pdf">2 ページの概要</a>を印刷したり共有したりしてください。自由に再利用できます。</li>
+    <li>新しい手口は <a href="https://github.com/GitStrip/gitstrip/issues/new/choose">GitHub</a> で報告してください。報告された手口はそれぞれルールとテストケースになります。</li>
+  </ul>
+</article>
