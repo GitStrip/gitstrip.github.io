@@ -7,7 +7,7 @@ description: Baixe o GitStrip para Mac, instale com Homebrew ou obtenha o scanne
 
   <h2>App para Mac</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Baixar GitStrip.dmg</a></p>
-  <p class="quiet">macOS 14 ou posterior em Apple silicon. Assinado com o Developer ID da District5 Ltd e notarizado pela Apple. Abra a imagem de disco e arraste o GitStrip para Aplicativos. Ele se atualiza sozinho e só instala atualizações que tenham a assinatura do próprio GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Todas as versões e checksums</a>.</p>
+  <p class="quiet">macOS 14 ou posterior em Apple silicon. A sandbox é integrada no macOS 26 ou posterior; em versões anteriores, usa Docker, Podman ou a ferramenta container da Apple. Assinado com o Developer ID da District5 Ltd e notarizado pela Apple. Abra a imagem de disco e arraste o GitStrip para Aplicativos. Ele se atualiza sozinho e só instala atualizações que tenham a assinatura do próprio GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Todas as versões e checksums</a>.</p>
 
   <h3>Com Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Scanner para Linux</h2>
-  <p>O mesmo scanner, para Linux em x86-64 e ARM64. Ele verifica arquivos compactados, pastas e links, e pode gravar uma cópia limpa. Ele precisa de <code>bsdtar</code> (pacote <code>libarchive-tools</code>) e <code>zip</code>.</p>
+  <p>O mesmo scanner, para Linux em x86-64 e ARM64. Ele verifica arquivos compactados, pastas e links, e pode gravar uma cópia limpa de um arquivo compactado. Ele precisa de <code>bsdtar</code> (pacote <code>libarchive-tools</code>) e <code>zip</code>.</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

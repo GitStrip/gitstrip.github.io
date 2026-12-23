@@ -7,7 +7,7 @@ description: Téléchargez GitStrip pour Mac, installez-le avec Homebrew, ou pro
 
   <h2>App Mac</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Télécharger GitStrip.dmg</a></p>
-  <p class="quiet">macOS 14 ou ultérieur sur Mac avec puce Apple. Signée avec le Developer ID de District5 Ltd et notarisée par Apple. Ouvrez l’image disque et faites glisser GitStrip dans Applications. Elle se met à jour toute seule, et n’installe que des mises à jour portant la signature propre de GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Toutes les versions et sommes de contrôle</a>.</p>
+  <p class="quiet">macOS 14 ou ultérieur sur Mac avec puce Apple. Le bac à sable est intégré à partir de macOS 26 ; sur les versions antérieures, il utilise Docker, Podman ou l’outil container d’Apple. Signée avec le Developer ID de District5 Ltd et notarisée par Apple. Ouvrez l’image disque et faites glisser GitStrip dans Applications. Elle se met à jour toute seule, et n’installe que des mises à jour portant la signature propre de GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Toutes les versions et sommes de contrôle</a>.</p>
 
   <h3>Avec Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Analyseur pour Linux</h2>
-  <p>Le même analyseur, pour Linux sur x86-64 et ARM64. Il vérifie les archives, les dossiers et les liens, et peut écrire une copie nettoyée. Il nécessite <code>bsdtar</code> (paquet <code>libarchive-tools</code>) et <code>zip</code>.</p>
+  <p>Le même analyseur, pour Linux sur x86-64 et ARM64. Il vérifie les archives, les dossiers et les liens, et peut écrire une copie nettoyée d’une archive. Il nécessite <code>bsdtar</code> (paquet <code>libarchive-tools</code>) et <code>zip</code>.</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

@@ -7,7 +7,7 @@ description: Mac के लिए GitStrip डाउनलोड करें, H
 
   <h2>Mac ऐप</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">GitStrip.dmg डाउनलोड करें</a></p>
-  <p class="quiet">Apple silicon पर macOS 14 या बाद का version। District5 Ltd के Developer ID से signed और Apple द्वारा notarised। डिस्क इमेज खोलें और GitStrip को Applications में ड्रैग करें। यह ख़ुद को अपडेट करता है, और सिर्फ़ वही अपडेट इंस्टॉल करता है जिन पर GitStrip का अपना signature हो। <a href="https://github.com/GitStrip/gitstrip/releases">सभी versions और checksums</a>।</p>
+  <p class="quiet">Apple silicon पर macOS 14 या बाद का version। सैंडबॉक्स macOS 26 या बाद में बिल्ट-इन है; पुराने versions पर यह Docker, Podman या Apple का container टूल इस्तेमाल करता है। District5 Ltd के Developer ID से signed और Apple द्वारा notarised। डिस्क इमेज खोलें और GitStrip को Applications में ड्रैग करें। यह ख़ुद को अपडेट करता है, और सिर्फ़ वही अपडेट इंस्टॉल करता है जिन पर GitStrip का अपना signature हो। <a href="https://github.com/GitStrip/gitstrip/releases">सभी versions और checksums</a>।</p>
 
   <h3>Homebrew से</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Linux scanner</h2>
-  <p>वही scanner, x86-64 और ARM64 पर Linux के लिए। यह आर्काइव, फ़ोल्डर और लिंक जाँचता है, और एक साफ़ कॉपी लिख सकता है। इसके लिए <code>bsdtar</code> (package <code>libarchive-tools</code>) और <code>zip</code> चाहिए।</p>
+  <p>वही scanner, x86-64 और ARM64 पर Linux के लिए। यह आर्काइव, फ़ोल्डर और लिंक जाँचता है, और किसी आर्काइव की साफ़ कॉपी लिख सकता है। इसके लिए <code>bsdtar</code> (package <code>libarchive-tools</code>) और <code>zip</code> चाहिए।</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

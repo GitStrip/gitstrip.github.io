@@ -7,7 +7,7 @@ description: Lade GitStrip für den Mac, installiere es mit Homebrew oder hol di
 
   <h2>Mac-App</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">GitStrip.dmg laden</a></p>
-  <p class="quiet">macOS 14 oder neuer auf Mac-Computern mit Apple Chips. Signiert mit der Developer ID von District5 Ltd und von Apple notarisiert. Öffne die Image-Datei und zieh GitStrip in den Ordner „Programme“. Die App aktualisiert sich selbst und installiert nur Updates, die die eigene Signatur von GitStrip tragen. <a href="https://github.com/GitStrip/gitstrip/releases">Alle Versionen und Prüfsummen</a>.</p>
+  <p class="quiet">macOS 14 oder neuer auf Mac-Computern mit Apple Chips. Die Sandbox ist ab macOS 26 integriert; auf älteren Versionen nutzt sie Docker, Podman oder Apples container-Werkzeug. Signiert mit der Developer ID von District5 Ltd und von Apple notarisiert. Öffne die Image-Datei und zieh GitStrip in den Ordner „Programme“. Die App aktualisiert sich selbst und installiert nur Updates, die die eigene Signatur von GitStrip tragen. <a href="https://github.com/GitStrip/gitstrip/releases">Alle Versionen und Prüfsummen</a>.</p>
 
   <h3>Mit Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Linux-Scanner</h2>
-  <p>Derselbe Scanner für Linux auf x86-64 und ARM64. Er prüft Archive, Ordner und Links und kann eine bereinigte Kopie schreiben. Er benötigt <code>bsdtar</code> (Paket <code>libarchive-tools</code>) und <code>zip</code>.</p>
+  <p>Derselbe Scanner für Linux auf x86-64 und ARM64. Er prüft Archive, Ordner und Links und kann eine bereinigte Kopie eines Archivs schreiben. Er benötigt <code>bsdtar</code> (Paket <code>libarchive-tools</code>) und <code>zip</code>.</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

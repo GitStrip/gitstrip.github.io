@@ -36,18 +36,18 @@ schema: faq
     <li><strong>Leia o que ele encontrou.</strong> Hooks, scripts e configurações que seriam executados aparecem como texto simples, com as linhas arriscadas destacadas. Nada é executado, nunca.</li>
     <li><strong>Salve uma cópia limpa.</strong> Tudo o que é executado sozinho é removido, e a cópia é verificada de novo do zero. Um original malicioso é movido para uma área de retenção, com um registro criptografado que você pode enviar à polícia e ao site de vagas.</li>
   </ol>
-  <p>Limpo não é o mesmo que seguro para executar: o próprio código do projeto ainda pode ser malicioso. A sandbox integrada do GitStrip o executa em uma máquina virtual Linux que não enxerga seus arquivos, chaves, senhas nem carteiras.</p>
+  <p>Limpo não é o mesmo que seguro para executar: o próprio código do projeto ainda pode ser malicioso. A sandbox do GitStrip o executa em uma máquina virtual Linux que não enxerga seus arquivos, chaves, senhas nem carteiras. No macOS 26 ou posterior ela é integrada; em versões anteriores, usa Docker, Podman ou a ferramenta container da Apple.</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">O que o GitStrip procura</h2></div>
   <div class="checks">
     <div><h3>Hooks e configurações do git</h3><p>Todas as pastas de hooks, inclusive submódulos, worktrees e repositórios disfarçados de pastas comuns, e configurações do git que executam comandos, como <code>core.fsmonitor</code>.</p></div>
-    <div><h3>Todos os branches, tags e stashes</h3><p>O que trocar de branch traria para o disco. Para links do GitHub, GitLab e Bitbucket, todos os branches são baixados e verificados.</p></div>
+    <div><h3>Todos os branches, tags e stashes</h3><p>O que trocar de branch traria para o disco. Para links do GitHub, GitLab e Bitbucket, até 20 outros branches são baixados e verificados, e o GitStrip avisa se houver mais.</p></div>
     <div><h3>Editores e assistentes de IA</h3><p>Tarefas do VS Code que são executadas quando uma pasta é aberta, configurações de execução do JetBrains, dev containers, servidores MCP e arquivos de instruções de assistentes de IA.</p></div>
-    <div><h3>Gerenciadores de pacotes</h3><p>Scripts de npm install com os arquivos que eles executam, configurações de gerenciadores de pacotes, <code>node_modules</code> incluído, ambientes Python e Gradle wrappers apontando para outros lugares.</p></div>
+    <div><h3>Gerenciadores de pacotes</h3><p>Scripts de npm install com os arquivos que eles executam, configurações de gerenciadores de pacotes, <code>node_modules</code> e saída de build incluídos, ambientes Python e Gradle wrappers apontando para outros lugares.</p></div>
     <div><h3>Arquivos que escondem código</h3><p>Programas disfarçados de imagens ou fontes, scripts escondidos depois do fim de uma imagem, caracteres invisíveis, JavaScript em PDF e macros do Office.</p></div>
-    <div><h3>Arquivos compactados dentro de arquivos compactados</h3><p>Abertos até seis níveis de profundidade, identificados pelo conteúdo e também pelo nome. Tudo o que não puder ser aberto é removido.</p></div>
+    <div><h3>Arquivos compactados dentro de arquivos compactados</h3><p>Abertos até seis níveis de profundidade, identificados pelo conteúdo e também pelo nome, incluindo arquivos compactados avulsos como <code>.gz</code>. Tudo o que não puder ser aberto é removido.</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>O GitStrip envia meu código para algum lugar?</summary>
-    <p>Não. Tudo é verificado no seu Mac. As únicas requisições de rede são os links que você pede para verificar, a imagem da sandbox quando você a usa e uma verificação diária de atualização que não leva nada sobre você.</p>
+    <p>Não. Tudo é verificado no seu Mac. As únicas requisições de rede são os links que você pede para verificar, os arquivos Linux da sandbox quando você a usa e uma verificação diária de atualização que não leva nada sobre você.</p>
   </details>
   <details>
     <summary>O GitStrip é gratuito?</summary>

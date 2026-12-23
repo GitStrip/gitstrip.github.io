@@ -36,18 +36,18 @@ schema: faq
     <li><strong>Lee lo que ha encontrado.</strong> Los hooks, scripts y ajustes que se ejecutarían se muestran como texto sin formato, con las líneas de riesgo marcadas. Nunca se ejecuta nada.</li>
     <li><strong>Guarda una copia limpia.</strong> Se elimina todo lo que se ejecuta por sí solo y la copia se vuelve a comprobar desde cero. Un original malicioso se mueve a una zona de retención, con un registro cifrado que puedes enviar a la policía y al portal de empleo.</li>
   </ol>
-  <p>Limpio no es lo mismo que seguro para ejecutar: el código del propio proyecto aún puede ser malicioso. El sandbox integrado de GitStrip lo ejecuta en una máquina virtual Linux que no puede ver tus archivos, claves, contraseñas ni carteras.</p>
+  <p>Limpio no es lo mismo que seguro para ejecutar: el código del propio proyecto aún puede ser malicioso. El sandbox de GitStrip lo ejecuta en una máquina virtual Linux que no puede ver tus archivos, claves, contraseñas ni carteras. En macOS 26 o posterior viene integrado; en versiones anteriores usa Docker, Podman o la herramienta container de Apple.</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">Qué busca GitStrip</h2></div>
   <div class="checks">
     <div><h3>Hooks y ajustes de git</h3><p>Todas las carpetas de hooks, incluidos submódulos, worktrees y repositorios disfrazados de carpetas normales, y los ajustes de git que ejecutan comandos, como <code>core.fsmonitor</code>.</p></div>
-    <div><h3>Todas las ramas, etiquetas y stashes</h3><p>Lo que cambiar de rama traería al disco. Con los enlaces de GitHub, GitLab y Bitbucket, se descarga y comprueba cada rama.</p></div>
+    <div><h3>Todas las ramas, etiquetas y stashes</h3><p>Lo que cambiar de rama traería al disco. Con los enlaces de GitHub, GitLab y Bitbucket, se descargan y comprueban hasta 20 ramas más, y GitStrip te avisa si hay más.</p></div>
     <div><h3>Editores y asistentes de IA</h3><p>Tareas de VS Code que se ejecutan al abrir una carpeta, configuraciones de ejecución de JetBrains, contenedores de desarrollo, servidores MCP y archivos de instrucciones para asistentes de IA.</p></div>
-    <div><h3>Gestores de paquetes</h3><p>Scripts de npm install con los archivos que ejecutan, ajustes de gestores de paquetes, <code>node_modules</code> incluidos, entornos de Python y wrappers de Gradle que descargan de otro sitio.</p></div>
+    <div><h3>Gestores de paquetes</h3><p>Scripts de npm install con los archivos que ejecutan, ajustes de gestores de paquetes, <code>node_modules</code> y resultados de compilación incluidos, entornos de Python y wrappers de Gradle que descargan de otro sitio.</p></div>
     <div><h3>Archivos que esconden código</h3><p>Programas disfrazados de imágenes o fuentes, scripts escondidos tras el final de una imagen, caracteres invisibles, JavaScript en PDF y macros de Office.</p></div>
-    <div><h3>Archivos comprimidos dentro de otros</h3><p>Se abren hasta seis niveles de profundidad y se detectan por su contenido además de por su nombre. Todo lo que no se puede abrir se elimina.</p></div>
+    <div><h3>Archivos comprimidos dentro de otros</h3><p>Se abren hasta seis niveles de profundidad y se detectan por su contenido además de por su nombre, incluidos archivos comprimidos sueltos como <code>.gz</code>. Todo lo que no se puede abrir se elimina.</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>¿GitStrip envía mi código a algún sitio?</summary>
-    <p>No. Todo se comprueba en tu Mac. Las únicas peticiones de red son los enlaces que le pidas comprobar, la imagen del sandbox cuando lo usas y una comprobación diaria de actualizaciones que no lleva nada sobre ti.</p>
+    <p>No. Todo se comprueba en tu Mac. Las únicas peticiones de red son los enlaces que le pidas comprobar, los archivos Linux del sandbox cuando lo usas y una comprobación diaria de actualizaciones que no lleva nada sobre ti.</p>
   </details>
   <details>
     <summary>¿GitStrip es gratuito?</summary>

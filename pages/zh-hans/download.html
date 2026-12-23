@@ -7,7 +7,7 @@ description: 下载 Mac 版 GitStrip，用 Homebrew 安装，或获取 Linux 命
 
   <h2>Mac 应用</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">下载 GitStrip.dmg</a></p>
-  <p class="quiet">需要搭载 Apple 芯片、运行 macOS 14 或更高版本的 Mac。使用 District5 Ltd 的 Developer ID 签名，并经过 Apple 公证。打开磁盘映像，将 GitStrip 拖到“应用程序”文件夹。它会自动更新，并且只安装带有 GitStrip 自己签名的更新。<a href="https://github.com/GitStrip/gitstrip/releases">所有版本和校验和</a>。</p>
+  <p class="quiet">需要搭载 Apple 芯片、运行 macOS 14 或更高版本的 Mac。沙盒在 macOS 26 或更高版本上内置；在更早的版本上，它使用 Docker、Podman 或 Apple 的 container 工具。使用 District5 Ltd 的 Developer ID 签名，并经过 Apple 公证。打开磁盘映像，将 GitStrip 拖到“应用程序”文件夹。它会自动更新，并且只安装带有 GitStrip 自己签名的更新。<a href="https://github.com/GitStrip/gitstrip/releases">所有版本和校验和</a>。</p>
 
   <h3>使用 Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Linux 扫描器</h2>
-  <p>同一个扫描器，适用于 x86-64 和 ARM64 架构的 Linux。它可以检查压缩包、文件夹和链接，并能写出一份清理后的副本。它需要 <code>bsdtar</code>（软件包 <code>libarchive-tools</code>）和 <code>zip</code>。</p>
+  <p>同一个扫描器，适用于 x86-64 和 ARM64 架构的 Linux。它可以检查压缩包、文件夹和链接，并能为压缩包写出一份清理后的副本。它需要 <code>bsdtar</code>（软件包 <code>libarchive-tools</code>）和 <code>zip</code>。</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

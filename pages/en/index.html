@@ -36,18 +36,18 @@ schema: faq
     <li><strong>Read what it found.</strong> Hooks, scripts and settings that would run are shown as plain text, with the risky lines marked. Nothing is ever run.</li>
     <li><strong>Save a clean copy.</strong> Everything that runs by itself is removed, and the copy is checked again from scratch. A malicious original is moved to a holding area, with an encrypted record you can send to the police and the job site.</li>
   </ol>
-  <p>Cleaned is not the same as safe to run: the project's own code can still be malicious. GitStrip's built-in sandbox runs it in a Linux virtual machine that cannot see your files, keys, passwords or wallets.</p>
+  <p>Cleaned is not the same as safe to run: the project's own code can still be malicious. GitStrip's sandbox runs it in a Linux virtual machine that cannot see your files, keys, passwords or wallets. On macOS 26 or later it is built in; on older versions it uses Docker, Podman or Apple's container tool.</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">What GitStrip looks for</h2></div>
   <div class="checks">
     <div><h3>Git hooks and settings</h3><p>Every hooks folder, including submodules, worktrees and repositories disguised as ordinary folders, and git settings that run commands, such as <code>core.fsmonitor</code>.</p></div>
-    <div><h3>Every branch, tag and stash</h3><p>What switching branch would bring onto disk. For GitHub, GitLab and Bitbucket links, every branch is downloaded and checked.</p></div>
+    <div><h3>Every branch, tag and stash</h3><p>What switching branch would bring onto disk. For GitHub, GitLab and Bitbucket links, up to 20 other branches are downloaded and checked, and GitStrip tells you if there are more.</p></div>
     <div><h3>Editors and AI assistants</h3><p>VS Code tasks that run when a folder opens, JetBrains run configurations, dev containers, MCP servers and AI-assistant instruction files.</p></div>
-    <div><h3>Package managers</h3><p>npm install scripts with the files they run, package-manager settings, bundled <code>node_modules</code>, Python environments and Gradle wrappers from elsewhere.</p></div>
+    <div><h3>Package managers</h3><p>npm install scripts with the files they run, package-manager settings, bundled <code>node_modules</code> and build output, Python environments and Gradle wrappers from elsewhere.</p></div>
     <div><h3>Files that hide code</h3><p>Programs disguised as images or fonts, scripts hidden after the end of an image, invisible characters, PDF JavaScript and Office macros.</p></div>
-    <div><h3>Archives inside archives</h3><p>Opened up to six levels deep, found by their contents as well as their names. Anything that cannot be opened is removed.</p></div>
+    <div><h3>Archives inside archives</h3><p>Opened up to six levels deep, found by their contents as well as their names, including single compressed files such as <code>.gz</code>. Anything that cannot be opened is removed.</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>Does GitStrip send my code anywhere?</summary>
-    <p>No. Everything is checked on your Mac. The only network requests are the links you ask it to check, the sandbox image when you use it, and a daily update check that carries nothing about you.</p>
+    <p>No. Everything is checked on your Mac. The only network requests are the links you ask it to check, the sandbox's Linux files when you use it, and a daily update check that carries nothing about you.</p>
   </details>
   <details>
     <summary>Is GitStrip free?</summary>

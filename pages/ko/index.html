@@ -36,18 +36,18 @@ schema: faq
     <li><strong>발견된 내용을 읽으십시오.</strong> 실행될 훅, 스크립트 및 설정이 일반 텍스트로 표시되며, 위험한 줄은 표시됩니다. 아무것도 실행되지 않습니다.</li>
     <li><strong>정리된 사본을 저장하십시오.</strong> 저절로 실행되는 것은 모두 제거되며, 사본은 처음부터 다시 확인됩니다. 악성 원본은 보관 영역으로 옮겨지고, 경찰과 구인 사이트에 보낼 수 있는 암호화된 기록이 함께 남습니다.</li>
   </ol>
-  <p>정리되었다고 해서 실행해도 안전한 것은 아닙니다. 프로젝트 자체의 코드가 여전히 악성일 수 있습니다. GitStrip의 내장 샌드박스는 사용자의 파일, 키, 암호 또는 지갑을 볼 수 없는 Linux 가상 머신에서 프로젝트를 실행합니다.</p>
+  <p>정리되었다고 해서 실행해도 안전한 것은 아닙니다. 프로젝트 자체의 코드가 여전히 악성일 수 있습니다. GitStrip의 샌드박스는 사용자의 파일, 키, 암호 또는 지갑을 볼 수 없는 Linux 가상 머신에서 프로젝트를 실행합니다. macOS 26 이상에서는 내장되어 있으며, 이전 버전에서는 Docker, Podman 또는 Apple의 container 도구를 사용합니다.</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip이 찾는 것</h2></div>
   <div class="checks">
     <div><h3>Git 훅과 설정</h3><p>하위 모듈, 작업 트리, 일반 폴더로 위장한 저장소를 포함한 모든 훅 폴더, 그리고 <code>core.fsmonitor</code>처럼 명령을 실행하는 git 설정.</p></div>
-    <div><h3>모든 브랜치, 태그 및 stash</h3><p>브랜치를 전환하면 디스크에 무엇이 놓일지 확인합니다. GitHub, GitLab 및 Bitbucket 링크는 모든 브랜치를 다운로드하여 확인합니다.</p></div>
+    <div><h3>모든 브랜치, 태그 및 stash</h3><p>브랜치를 전환하면 디스크에 무엇이 놓일지 확인합니다. GitHub, GitLab 및 Bitbucket 링크는 다른 브랜치를 최대 20개까지 다운로드하여 확인하며, 그보다 많으면 알려 줍니다.</p></div>
     <div><h3>편집기와 AI 어시스턴트</h3><p>폴더가 열릴 때 실행되는 VS Code 작업, JetBrains 실행 구성, 개발 컨테이너, MCP 서버 및 AI 어시스턴트 지침 파일.</p></div>
-    <div><h3>패키지 관리자</h3><p>npm 설치 스크립트와 그 스크립트가 실행하는 파일, 패키지 관리자 설정, 함께 포함된 <code>node_modules</code>, Python 환경, 다른 곳에서 Gradle을 받는 Gradle 래퍼.</p></div>
+    <div><h3>패키지 관리자</h3><p>npm 설치 스크립트와 그 스크립트가 실행하는 파일, 패키지 관리자 설정, 함께 포함된 <code>node_modules</code>와 빌드 결과물, Python 환경, 다른 곳에서 Gradle을 받는 Gradle 래퍼.</p></div>
     <div><h3>코드를 숨기는 파일</h3><p>이미지나 서체로 위장한 프로그램, 이미지 끝 뒤에 숨겨진 스크립트, 보이지 않는 문자, PDF JavaScript 및 Office 매크로.</p></div>
-    <div><h3>아카이브 안의 아카이브</h3><p>최대 6단계 깊이까지 열며, 이름뿐 아니라 내용으로도 찾습니다. 열 수 없는 것은 제거됩니다.</p></div>
+    <div><h3>아카이브 안의 아카이브</h3><p>최대 6단계 깊이까지 열며, 이름뿐 아니라 내용으로도 찾으며, <code>.gz</code> 같은 단일 압축 파일도 엽니다. 열 수 없는 것은 제거됩니다.</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>GitStrip이 내 코드를 어딘가로 보냅니까?</summary>
-    <p>아니요. 모든 확인은 사용자의 Mac에서 이루어집니다. 네트워크 요청은 사용자가 확인을 요청한 링크, 샌드박스를 사용할 때의 샌드박스 이미지, 그리고 사용자에 대한 어떤 정보도 담지 않는 하루 한 번의 업데이트 확인뿐입니다.</p>
+    <p>아니요. 모든 확인은 사용자의 Mac에서 이루어집니다. 네트워크 요청은 사용자가 확인을 요청한 링크, 샌드박스를 사용할 때의 샌드박스용 Linux 파일, 그리고 사용자에 대한 어떤 정보도 담지 않는 하루 한 번의 업데이트 확인뿐입니다.</p>
   </details>
   <details>
     <summary>GitStrip은 무료입니까?</summary>

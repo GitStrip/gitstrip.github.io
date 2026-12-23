@@ -36,18 +36,18 @@ schema: faq
     <li><strong>Lisez ce qu’il a trouvé.</strong> Les hooks, scripts et réglages qui s’exécuteraient sont affichés en texte brut, avec les lignes à risque signalées. Rien n’est jamais exécuté.</li>
     <li><strong>Enregistrez une copie propre.</strong> Tout ce qui s’exécute de soi-même est supprimé, et la copie est revérifiée depuis le début. Un original malveillant est déplacé dans une zone de quarantaine, avec un dossier chiffré que vous pouvez envoyer à la police et au site d’emploi.</li>
   </ol>
-  <p>Nettoyé ne veut pas dire sûr à exécuter : le code du projet lui-même peut encore être malveillant. Le bac à sable intégré de GitStrip l’exécute dans une machine virtuelle Linux qui ne peut voir ni vos fichiers, ni vos clés, ni vos mots de passe, ni vos portefeuilles.</p>
+  <p>Nettoyé ne veut pas dire sûr à exécuter : le code du projet lui-même peut encore être malveillant. Le bac à sable de GitStrip l’exécute dans une machine virtuelle Linux qui ne peut voir ni vos fichiers, ni vos clés, ni vos mots de passe, ni vos portefeuilles. Il est intégré à partir de macOS 26 ; sur les versions antérieures, il utilise Docker, Podman ou l’outil container d’Apple.</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">Ce que GitStrip recherche</h2></div>
   <div class="checks">
     <div><h3>Hooks et réglages git</h3><p>Chaque dossier de hooks, y compris dans les sous-modules, les worktrees et les dépôts déguisés en dossiers ordinaires, ainsi que les réglages git qui exécutent des commandes, comme <code>core.fsmonitor</code>.</p></div>
-    <div><h3>Chaque branche, tag et stash</h3><p>Ce qu’un changement de branche ferait arriver sur le disque. Pour les liens GitHub, GitLab et Bitbucket, chaque branche est téléchargée et vérifiée.</p></div>
+    <div><h3>Chaque branche, tag et stash</h3><p>Ce qu’un changement de branche ferait arriver sur le disque. Pour les liens GitHub, GitLab et Bitbucket, jusqu’à 20 autres branches sont téléchargées et vérifiées, et GitStrip vous prévient s’il y en a davantage.</p></div>
     <div><h3>Éditeurs et assistants IA</h3><p>Les tâches VS Code qui s’exécutent à l’ouverture d’un dossier, les configurations d’exécution JetBrains, les conteneurs de développement, les serveurs MCP et les fichiers d’instructions des assistants IA.</p></div>
-    <div><h3>Gestionnaires de paquets</h3><p>Les scripts d’installation npm avec les fichiers qu’ils exécutent, les réglages des gestionnaires de paquets, les <code>node_modules</code> fournis avec le projet, les environnements Python et les wrappers Gradle pointant ailleurs.</p></div>
+    <div><h3>Gestionnaires de paquets</h3><p>Les scripts d’installation npm avec les fichiers qu’ils exécutent, les réglages des gestionnaires de paquets, les <code>node_modules</code> et les sorties de build fournis avec le projet, les environnements Python et les wrappers Gradle pointant ailleurs.</p></div>
     <div><h3>Fichiers qui cachent du code</h3><p>Programmes déguisés en images ou en polices, scripts cachés après la fin d’une image, caractères invisibles, JavaScript dans des PDF et macros Office.</p></div>
-    <div><h3>Archives dans des archives</h3><p>Ouvertes jusqu’à six niveaux de profondeur, repérées par leur contenu autant que par leur nom. Tout ce qui ne peut pas être ouvert est supprimé.</p></div>
+    <div><h3>Archives dans des archives</h3><p>Ouvertes jusqu’à six niveaux de profondeur, repérées par leur contenu autant que par leur nom, y compris les fichiers compressés seuls comme <code>.gz</code>. Tout ce qui ne peut pas être ouvert est supprimé.</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>GitStrip envoie-t-il mon code quelque part ?</summary>
-    <p>Non. Tout est vérifié sur votre Mac. Les seules requêtes réseau sont les liens que vous lui demandez de vérifier, l’image du bac à sable quand vous l’utilisez, et une vérification quotidienne des mises à jour qui ne transmet rien vous concernant.</p>
+    <p>Non. Tout est vérifié sur votre Mac. Les seules requêtes réseau sont les liens que vous lui demandez de vérifier, les fichiers Linux du bac à sable quand vous l’utilisez, et une vérification quotidienne des mises à jour qui ne transmet rien vous concernant.</p>
   </details>
   <details>
     <summary>GitStrip est-il gratuit ?</summary>

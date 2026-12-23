@@ -7,7 +7,7 @@ description: Завантажте GitStrip для Mac, установіть йо
 
   <h2>Програма для Mac</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Завантажити GitStrip.dmg</a></p>
-  <p class="quiet">macOS 14 або новіша на Apple silicon. Підписана Developer ID компанії District5 Ltd і нотаризована Apple. Відкрийте образ диска й перетягніть GitStrip у папку «Програми». Вона оновлюється сама й установлює лише оновлення з власним підписом GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Усі версії та контрольні суми</a>.</p>
+  <p class="quiet">macOS 14 або новіша на Apple silicon. Пісочниця вбудована на macOS 26 і новіших; на старіших версіях вона використовує Docker, Podman або інструмент container від Apple. Підписана Developer ID компанії District5 Ltd і нотаризована Apple. Відкрийте образ диска й перетягніть GitStrip у папку «Програми». Вона оновлюється сама й установлює лише оновлення з власним підписом GitStrip. <a href="https://github.com/GitStrip/gitstrip/releases">Усі версії та контрольні суми</a>.</p>
 
   <h3>Через Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Сканер для Linux</h2>
-  <p>Той самий сканер для Linux на x86-64 і ARM64. Він перевіряє архіви, папки й посилання та може записати очищену копію. Йому потрібні <code>bsdtar</code> (пакет <code>libarchive-tools</code>) і <code>zip</code>.</p>
+  <p>Той самий сканер для Linux на x86-64 і ARM64. Він перевіряє архіви, папки й посилання та може записати очищену копію архіву. Йому потрібні <code>bsdtar</code> (пакет <code>libarchive-tools</code>) і <code>zip</code>.</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

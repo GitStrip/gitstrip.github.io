@@ -7,7 +7,7 @@ description: Download GitStrip for Mac, install it with Homebrew, or get the Lin
 
   <h2>Mac app</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Download GitStrip.dmg</a></p>
-  <p class="quiet">macOS 14 or later on Apple silicon. Signed with District5 Ltd's Developer ID and notarised by Apple. Open the disk image and drag GitStrip to Applications. It updates itself, and only installs updates that carry GitStrip's own signature. <a href="https://github.com/GitStrip/gitstrip/releases">All versions and checksums</a>.</p>
+  <p class="quiet">macOS 14 or later on Apple silicon. The sandbox is built in on macOS 26 or later; on older versions it uses Docker, Podman or Apple's container tool. Signed with District5 Ltd's Developer ID and notarised by Apple. Open the disk image and drag GitStrip to Applications. It updates itself, and only installs updates that carry GitStrip's own signature. <a href="https://github.com/GitStrip/gitstrip/releases">All versions and checksums</a>.</p>
 
   <h3>With Homebrew</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Linux scanner</h2>
-  <p>The same scanner, for Linux on x86-64 and ARM64. It checks archives, folders and links, and can write a cleaned copy. It needs <code>bsdtar</code> (package <code>libarchive-tools</code>) and <code>zip</code>.</p>
+  <p>The same scanner, for Linux on x86-64 and ARM64. It checks archives, folders and links, and can write a cleaned copy of an archive. It needs <code>bsdtar</code> (package <code>libarchive-tools</code>) and <code>zip</code>.</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>

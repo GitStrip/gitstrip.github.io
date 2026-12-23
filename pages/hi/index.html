@@ -36,18 +36,18 @@ schema: faq
     <li><strong>पढ़ें कि इसे क्या मिला।</strong> चलने वाले hooks, scripts और सेटिंग्ज़ सादे टेक्स्ट में दिखाए जाते हैं, जोखिम भरी लाइनें चिह्नित होती हैं। कुछ भी कभी चलाया नहीं जाता।</li>
     <li><strong>साफ़ कॉपी सेव करें।</strong> अपने-आप चलने वाली हर चीज़ हटा दी जाती है, और कॉपी को शुरू से दोबारा जाँचा जाता है। ख़तरनाक मूल फ़ाइल एक होल्डिंग एरिया में ले जाई जाती है, एक encrypted रिकॉर्ड के साथ जिसे आप पुलिस और जॉब साइट को भेज सकते हैं।</li>
   </ol>
-  <p>साफ़ होना चलाने के लिए सुरक्षित होने जैसा नहीं है: प्रोजेक्ट का अपना कोड फिर भी ख़तरनाक हो सकता है। GitStrip का बिल्ट-इन सैंडबॉक्स इसे एक Linux वर्चुअल मशीन में चलाता है जो आपकी फ़ाइलें, keys, पासवर्ड या wallets नहीं देख सकती।</p>
+  <p>साफ़ होना चलाने के लिए सुरक्षित होने जैसा नहीं है: प्रोजेक्ट का अपना कोड फिर भी ख़तरनाक हो सकता है। GitStrip का सैंडबॉक्स इसे एक Linux वर्चुअल मशीन में चलाता है जो आपकी फ़ाइलें, keys, पासवर्ड या wallets नहीं देख सकती। macOS 26 या बाद में यह बिल्ट-इन है; पुराने versions पर यह Docker, Podman या Apple का container टूल इस्तेमाल करता है।</p>
 </div>
 
 <section class="wide" aria-labelledby="checks-title">
   <div class="prose"><h2 id="checks-title">GitStrip क्या ढूँढता है</h2></div>
   <div class="checks">
     <div><h3>Git hooks और सेटिंग्ज़</h3><p>हर hooks फ़ोल्डर, submodules, worktrees और आम फ़ोल्डरों के भेस में छिपी repositories समेत, और कमांड चलाने वाली git सेटिंग्ज़, जैसे <code>core.fsmonitor</code>।</p></div>
-    <div><h3>हर branch, tag और stash</h3><p>Branch बदलने पर डिस्क पर क्या आएगा। GitHub, GitLab और Bitbucket लिंक के लिए हर branch डाउनलोड करके जाँची जाती है।</p></div>
+    <div><h3>हर branch, tag और stash</h3><p>Branch बदलने पर डिस्क पर क्या आएगा। GitHub, GitLab और Bitbucket लिंक के लिए 20 तक दूसरी branches डाउनलोड करके जाँची जाती हैं, और इससे ज़्यादा हों तो GitStrip बता देता है।</p></div>
     <div><h3>एडिटर और AI असिस्टेंट</h3><p>फ़ोल्डर खुलते ही चलने वाले VS Code tasks, JetBrains run configurations, dev containers, MCP servers और AI-असिस्टेंट instruction फ़ाइलें।</p></div>
-    <div><h3>Package managers</h3><p>npm install scripts और उनकी चलाई फ़ाइलें, package-manager सेटिंग्ज़, साथ भेजे गए <code>node_modules</code>, Python एनवायरनमेंट और कहीं और से आने वाले Gradle wrappers।</p></div>
+    <div><h3>Package managers</h3><p>npm install scripts और उनकी चलाई फ़ाइलें, package-manager सेटिंग्ज़, साथ भेजे गए <code>node_modules</code> और build output, Python एनवायरनमेंट और कहीं और से आने वाले Gradle wrappers।</p></div>
     <div><h3>कोड छिपाने वाली फ़ाइलें</h3><p>इमेज या फ़ॉन्ट के भेस में प्रोग्राम, इमेज के अंत के बाद छिपी scripts, अदृश्य अक्षर, PDF JavaScript और Office macros।</p></div>
-    <div><h3>आर्काइव के अंदर आर्काइव</h3><p>छह स्तर तक अंदर खोले जाते हैं, नाम के साथ-साथ सामग्री से भी पहचाने जाते हैं। जो कुछ खोला नहीं जा सकता, वह हटा दिया जाता है।</p></div>
+    <div><h3>आर्काइव के अंदर आर्काइव</h3><p>छह स्तर तक अंदर खोले जाते हैं, नाम के साथ-साथ सामग्री से भी पहचाने जाते हैं, <code>.gz</code> जैसी अकेली compressed फ़ाइलें भी। जो कुछ खोला नहीं जा सकता, वह हटा दिया जाता है।</p></div>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ schema: faq
   </details>
   <details>
     <summary>क्या GitStrip मेरा कोड कहीं भेजता है?</summary>
-    <p>नहीं। सब कुछ आपके Mac पर जाँचा जाता है। नेटवर्क requests सिर्फ़ ये हैं: वे लिंक जिन्हें जाँचने के लिए आप कहते हैं, सैंडबॉक्स इस्तेमाल करने पर उसकी image, और रोज़ की अपडेट जाँच, जिसमें आपके बारे में कुछ नहीं जाता।</p>
+    <p>नहीं। सब कुछ आपके Mac पर जाँचा जाता है। नेटवर्क requests सिर्फ़ ये हैं: वे लिंक जिन्हें जाँचने के लिए आप कहते हैं, सैंडबॉक्स इस्तेमाल करने पर उसकी Linux फ़ाइलें, और रोज़ की अपडेट जाँच, जिसमें आपके बारे में कुछ नहीं जाता।</p>
   </details>
   <details>
     <summary>क्या GitStrip मुफ़्त है?</summary>

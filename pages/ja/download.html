@@ -7,7 +7,7 @@ description: Mac 版 GitStrip をダウンロードするか、Homebrew でイ�
 
   <h2>Mac アプリ</h2>
   <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">GitStrip.dmg をダウンロード</a></p>
-  <p class="quiet">Apple シリコン搭載の macOS 14 以降に対応。District5 Ltd の Developer ID で署名され、Apple による公証を受けています。ディスクイメージを開き、GitStrip をアプリケーションフォルダにドラッグしてください。アプリは自動的にアップデートされ、GitStrip 自身の署名があるアップデートだけをインストールします。<a href="https://github.com/GitStrip/gitstrip/releases">すべてのバージョンとチェックサム</a>。</p>
+  <p class="quiet">Apple シリコン搭載の macOS 14 以降に対応。サンドボックスは macOS 26 以降で内蔵、それより前のバージョンでは Docker、Podman、または Apple の container ツールを使います。District5 Ltd の Developer ID で署名され、Apple による公証を受けています。ディスクイメージを開き、GitStrip をアプリケーションフォルダにドラッグしてください。アプリは自動的にアップデートされ、GitStrip 自身の署名があるアップデートだけをインストールします。<a href="https://github.com/GitStrip/gitstrip/releases">すべてのバージョンとチェックサム</a>。</p>
 
   <h3>Homebrew でインストール</h3>
   <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
@@ -20,7 +20,7 @@ gitstrip-scan ~/Downloads/take-home-task.zip
 gitstrip-scan --check-mac</code></pre>
 
   <h2>Linux 用スキャナ</h2>
-  <p>x86-64 と ARM64 の Linux 向けの同じスキャナです。アーカイブ、フォルダ、リンクを確認し、クリーンなコピーを書き出すこともできます。<code>bsdtar</code>（パッケージ <code>libarchive-tools</code>）と <code>zip</code> が必要です。</p>
+  <p>x86-64 と ARM64 の Linux 向けの同じスキャナです。アーカイブ、フォルダ、リンクを確認し、アーカイブのクリーンなコピーを書き出すこともできます。<code>bsdtar</code>（パッケージ <code>libarchive-tools</code>）と <code>zip</code> が必要です。</p>
   <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
 tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
 ./gitstrip-scan take-home-task.zip</code></pre>
