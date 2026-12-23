@@ -1,0 +1,44 @@
+title: Download GitStrip
+description: Download GitStrip for Mac, install it with Homebrew, or get the Linux command-line scanner and the VS Code and JetBrains extensions.
+---
+<article class="prose">
+  <h1>Download GitStrip</h1>
+  <p class="lede">The Mac app does the full check, cleans projects and runs them in a sandbox. Everything else on this page uses the same rules.</p>
+
+  <h2>Mac app</h2>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest/download/GitStrip.dmg">Download GitStrip.dmg</a></p>
+  <p class="quiet">macOS 14 or later on Apple silicon. Signed with District5 Ltd's Developer ID and notarised by Apple. Open the disk image and drag GitStrip to Applications. It updates itself, and only installs updates that carry GitStrip's own signature. <a href="https://github.com/GitStrip/gitstrip/releases">All versions and checksums</a>.</p>
+
+  <h3>With Homebrew</h3>
+  <pre><code>brew install --cask gitstrip/tap/gitstrip</code></pre>
+  <p>This installs the same app into your Applications folder, so you can open it like any other. <code>brew upgrade</code> keeps it current, and the app's own updates work too.</p>
+
+  <h3>Command line</h3>
+  <p>The scanner ships inside the app. To use it from Terminal:</p>
+  <pre><code>ln -s /Applications/GitStrip.app/Contents/MacOS/gitstrip-scan /usr/local/bin/
+gitstrip-scan ~/Downloads/take-home-task.zip
+gitstrip-scan --check-mac</code></pre>
+
+  <h2>Linux scanner</h2>
+  <p>The same scanner, for Linux on x86-64 and ARM64. It checks archives, folders and links, and can write a cleaned copy. It needs <code>bsdtar</code> (package <code>libarchive-tools</code>) and <code>zip</code>.</p>
+  <pre><code>curl -fsSLO https://github.com/GitStrip/gitstrip/releases/latest/download/gitstrip-scan-linux-$(uname -m).tar.gz
+tar -xzf gitstrip-scan-linux-$(uname -m).tar.gz
+./gitstrip-scan take-home-task.zip</code></pre>
+
+  <h2 id="editor-extensions">Editor extensions</h2>
+  <p>They check a project when you open it, before you trust it, and warn you if it contains anything that would run by itself. They never change your files. With the Mac app installed they use its full scanner; otherwise they run a basic check of their own.</p>
+  <h3>VS Code, Cursor, Windsurf and VSCodium</h3>
+  <ol class="steps">
+    <li>Download <code>gitstrip-vscode-<em>version</em>.vsix</code> from the <a href="https://github.com/GitStrip/gitstrip/releases/latest">latest release</a>.</li>
+    <li>In the Extensions view, open the <strong>…</strong> menu and choose <strong>Install from VSIX…</strong>, or run <code>code --install-extension gitstrip-vscode-<em>version</em>.vsix</code>.</li>
+  </ol>
+  <p>The extension checks GitHub once a day for a newer version and offers to install it after checking its checksum.</p>
+  <h3>JetBrains IDEs</h3>
+  <p>IntelliJ IDEA, PyCharm, WebStorm, GoLand, PhpStorm, RustRover, Rider and the rest, version 2024.3 or later.</p>
+  <ol class="steps">
+    <li>Open <strong>Settings ▸ Plugins</strong>, click the gear icon and choose <strong>Manage Plugin Repositories…</strong></li>
+    <li>Add <code>https://gitstrip.github.io/jetbrains/updatePlugins.xml</code></li>
+    <li>Search for <strong>GitStrip</strong> on the Marketplace tab and install it. The IDE then keeps it up to date.</li>
+  </ol>
+  <p class="quiet">Or download <code>gitstrip-jetbrains-<em>version</em>.zip</code> from the release and choose <strong>Install Plugin from Disk…</strong> in the same menu.</p>
+</article>

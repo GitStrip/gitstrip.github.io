@@ -1,0 +1,44 @@
+title: GitStrip for job sites, universities and security teams
+description: Check submitted projects and pull requests in CI with the GitStrip GitHub Action, warn developers in their editor, and share candidate safety guidance.
+---
+<article class="prose">
+  <h1>For job sites, universities and security teams</h1>
+  <p class="lede">The same checks that protect one developer can protect a whole hiring pipeline, a course or an open source project.</p>
+
+  <h2>Check repositories in CI</h2>
+  <p>The GitStrip GitHub Action scans a checkout, or any folder, archive or link, and fails the job when it finds something that runs by itself. Results appear in the job summary and as annotations on the files.</p>
+  <pre><code>name: GitStrip
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: GitStrip/gitstrip@v2
+        with:
+          fail-on: high</code></pre>
+  <table>
+    <thead><tr><th>Input</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td><code>.</code></td><td>The folder, archive or link to scan.</td></tr>
+      <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Fail on findings at this risk or above: <code>caution</code>, <code>high</code> or <code>critical</code>.</td></tr>
+      <tr><td><code>skip</code></td><td></td><td>Paths to leave out, one per line, such as a folder of deliberate test samples.</td></tr>
+    </tbody>
+  </table>
+  <p>Useful for: open source projects, where a pull request could add a VS Code task or git setting that runs on every contributor's machine; job sites and coding-test platforms checking projects that recruiters upload; and security teams checking a repository someone was sent.</p>
+  <p class="quiet">The Action's outputs are <code>findings</code> (the count) and <code>report</code> (the path to the JSON result). Running <code>gitstrip-scan --json</code> yourself gives the same result in other CI systems.</p>
+
+  <h2>Warn developers in their editor</h2>
+  <p>The <a href="/download/#editor-extensions">VS Code and JetBrains extensions</a> check a project as it opens, before the developer trusts it. They only warn; they never change files. Their settings can be changed only by the developer, never by a file inside the project, so a malicious project cannot switch them off.</p>
+
+  <h2>Share the guidance</h2>
+  <ul>
+    <li>Link to <a href="/fake-job-interview-scam/">how the scam works</a> and <a href="/if-you-ran-it/">what to do if you ran it</a> from candidate safety pages and recruiter-fraud warnings.</li>
+    <li>Print or share the <a href="/assets/GitStrip-overview.pdf">two-page overview</a>. It is free to reuse.</li>
+    <li>Report new tricks on <a href="https://github.com/GitStrip/gitstrip/issues/new/choose">GitHub</a>. Each one becomes a rule and a test case.</li>
+  </ul>
+</article>

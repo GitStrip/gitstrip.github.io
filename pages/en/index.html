@@ -1,0 +1,89 @@
+title: GitStrip: check a recruiter's coding test before you open it
+description: Free Mac app that protects developers from fake job interview scams. It finds git hooks, VS Code tasks, install scripts and hidden code in a take-home task or repository, and strips them out before anything can run.
+schema: faq
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Check the coding test before you open it.</h1>
+  <p class="lede">Fake recruiters send take-home tasks that install malware the moment you run git, open the folder in your editor or type <code>npm install</code>. GitStrip reads the project first, shows you what would run, and gives you a clean copy.</p>
+
+  <div class="exhibit">
+    <figure class="message" aria-label="An example message from a fake recruiter, with the dangerous instructions marked">
+      <div class="from">
+        <span class="avatar" aria-hidden="true">JM</span>
+        <span class="who"><strong>Jordan M., Technical Recruiter</strong><span>Sent on LinkedIn · 2 minutes ago</span></span>
+      </div>
+      <p>Great speaking with you! The team loved your profile. Before the call with our CTO, please complete a short practical task (about 30 minutes).</p>
+      <p>Download <mark style="--i:0">the project zip</mark><span class="ref" aria-label="note 1">1</span> and open it in VS Code. <mark style="--i:1">Run <code>npm install</code> and <code>npm start</code></mark><span class="ref" aria-label="note 2">2</span> to check everything works, then fix the bug in the trading dashboard.</p>
+      <p>The setup notes are on another branch, so first run <mark style="--i:2"><code>git checkout docs</code></mark><span class="ref" aria-label="note 3">3</span>.</p>
+      <p>Please share your screen when you're ready. Good luck!</p>
+    </figure>
+    <ol class="notes" aria-label="What each marked instruction can do">
+      <li><span class="ref" aria-hidden="true">1</span><strong>A zip with a <code>.git</code> folder inside</strong> can carry git hooks: scripts that run by themselves on your first git command. Opening the folder can also run a VS Code task.</li>
+      <li><span class="ref" aria-hidden="true">2</span><strong>Install scripts run before your code does.</strong> <code>preinstall</code> and <code>postinstall</code> run automatically, with your permissions.</li>
+      <li><span class="ref" aria-hidden="true">3</span><strong>The clean branch is the decoy.</strong> Switching branch puts the payload on disk, and can set off a hook as it does.</li>
+    </ol>
+    <div class="verdict">
+      <a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v8.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0L4.8 10.2a1 1 0 0 1 1.4-1.4L9 11.6V3a1 1 0 0 1 1-1ZM3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>Download GitStrip for Mac</a>
+      <p class="quiet">Free, open source, signed and notarised by Apple. macOS 14 or later on Apple silicon. Also: <a href="/download/">Homebrew, a Linux scanner and editor extensions</a>.</p>
+    </div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><strong>Drop the zip, folder or GitHub link on GitStrip</strong> before you extract or open it. GitStrip can also check new downloads by itself.</li>
+    <li><strong>Read what it found.</strong> Hooks, scripts and settings that would run are shown as plain text, with the risky lines marked. Nothing is ever run.</li>
+    <li><strong>Save a clean copy.</strong> Everything that runs by itself is removed, and the copy is checked again from scratch. A malicious original is moved to a holding area, with an encrypted record you can send to the police and the job site.</li>
+  </ol>
+  <p>Cleaned is not the same as safe to run: the project's own code can still be malicious. GitStrip's built-in sandbox runs it in a Linux virtual machine that cannot see your files, keys, passwords or wallets.</p>
+</div>
+
+<section class="wide" aria-labelledby="checks-title">
+  <div class="prose"><h2 id="checks-title">What GitStrip looks for</h2></div>
+  <div class="checks">
+    <div><h3>Git hooks and settings</h3><p>Every hooks folder, including submodules, worktrees and repositories disguised as ordinary folders, and git settings that run commands, such as <code>core.fsmonitor</code>.</p></div>
+    <div><h3>Every branch, tag and stash</h3><p>What switching branch would bring onto disk. For GitHub, GitLab and Bitbucket links, every branch is downloaded and checked.</p></div>
+    <div><h3>Editors and AI assistants</h3><p>VS Code tasks that run when a folder opens, JetBrains run configurations, dev containers, MCP servers and AI-assistant instruction files.</p></div>
+    <div><h3>Package managers</h3><p>npm install scripts with the files they run, package-manager settings, bundled <code>node_modules</code>, Python environments and Gradle wrappers from elsewhere.</p></div>
+    <div><h3>Files that hide code</h3><p>Programs disguised as images or fonts, scripts hidden after the end of an image, invisible characters, PDF JavaScript and Office macros.</p></div>
+    <div><h3>Archives inside archives</h3><p>Opened up to six levels deep, found by their contents as well as their names. Anything that cannot be opened is removed.</p></div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>Signs you are being targeted</h2>
+  <ul>
+    <li>A recruiter contacts you on LinkedIn, Telegram, Discord, Slack or by email, often for a well-paid remote role in crypto or web3, and moves fast to a technical test.</li>
+    <li>The task comes as a zip, a private repository or a link, with instructions to clone it, run it, open it in your editor or switch branch.</li>
+    <li>You are asked to run the project “to check it works”, often while sharing your screen, before any real interview.</li>
+    <li>The company or recruiter is hard to verify, or their profiles are new.</li>
+  </ul>
+  <p><a href="/fake-job-interview-scam/">How the fake job interview scam works</a> · <a href="/if-you-ran-it/">What to do if you already ran it</a></p>
+
+  <h2>Questions people ask</h2>
+  <details>
+    <summary>Can a git repository run code when I clone it?</summary>
+    <p>A plain <code>git clone</code> from GitHub does not copy hooks. A zip or folder that already contains a <code>.git</code> folder does: its hooks run on your first git command, and some git settings run commands on <code>git status</code>. Your editor may run git for you when the folder opens.</p>
+  </details>
+  <details>
+    <summary>Is <code>npm install</code> safe on a take-home task?</summary>
+    <p>Not until you have read the project. Install scripts run automatically before any of your own commands. GitStrip shows them, and its sandbox lets you run the install in a virtual machine that cannot see your files.</p>
+  </details>
+  <details>
+    <summary>Does VS Code's Restricted Mode protect me?</summary>
+    <p>It helps, as long as you choose not to trust the folder. The scam relies on you clicking “Yes, I trust the authors”, after which tasks set to run when the folder opens can start straight away. Check the project with GitStrip before you open it at all.</p>
+  </details>
+  <details>
+    <summary>What can this malware steal?</summary>
+    <p>SSH keys, cloud and GitHub tokens, browser cookies and saved passwords, crypto wallets and anything in your home folder. Some variants also install a backdoor. See <a href="/if-you-ran-it/">what to do if you ran it</a>.</p>
+  </details>
+  <details>
+    <summary>Does GitStrip send my code anywhere?</summary>
+    <p>No. Everything is checked on your Mac. The only network requests are the links you ask it to check, the sandbox image when you use it, and a daily update check that carries nothing about you.</p>
+  </details>
+  <details>
+    <summary>Is GitStrip free?</summary>
+    <p>Yes. It is free and open source under the MIT licence, signed with District5 Ltd's Developer ID and notarised by Apple.</p>
+  </details>
+</div>

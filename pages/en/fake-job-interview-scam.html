@@ -1,0 +1,65 @@
+title: The fake job interview scam targeting developers
+description: How fake recruiters use coding tests, take-home tasks and GitHub repositories to install malware on developers' computers, the warning signs, and how to check a project safely.
+schema: faq
+---
+<article class="prose">
+  <h1>The fake job interview scam targeting developers</h1>
+  <p class="lede">A “recruiter” offers you a job, sends a coding test, and the test installs malware. Security researchers track these campaigns under names such as <em>Contagious Interview</em>. They have hit thousands of developers, and they work because every step looks like a normal hiring process.</p>
+
+  <h2>How it unfolds</h2>
+  <ol class="steps">
+    <li><strong>The approach.</strong> A recruiter or founder messages you on LinkedIn, Telegram, Discord, Slack, X or by email. The role is remote and well paid, often in crypto, web3, fintech or AI. The company may have a convincing website.</li>
+    <li><strong>The fast track.</strong> After a friendly first call, you are asked to complete a short practical task before meeting the technical lead.</li>
+    <li><strong>The project.</strong> You receive a zip file, an invitation to a private repository, or a link to a GitHub, GitLab or Bitbucket project. It looks like a real app: a trading dashboard, a game, a wallet, an NFT marketplace.</li>
+    <li><strong>The trigger.</strong> You are asked to open it, run <code>npm install</code> and <code>npm start</code>, fix a bug, or switch to another branch “for the setup notes”. Sometimes on a screen-share, so there is no time to look closely.</li>
+    <li><strong>The theft.</strong> Code hidden in the project runs with your permissions. It collects SSH keys, cloud and GitHub tokens, browser cookies and saved passwords, crypto wallets and files, sends them away, and often leaves a backdoor.</li>
+  </ol>
+
+  <h2>Where the malicious code hides</h2>
+  <p>The code is rarely in the file you are asked to edit. Common hiding places:</p>
+  <ul>
+    <li><strong>Git hooks</strong> inside a <code>.git</code> folder shipped in a zip. They run on your first <code>git checkout</code>, <code>git commit</code> or <code>git pull</code>.</li>
+    <li><strong>Git settings</strong> such as <code>core.fsmonitor</code> or <code>core.hooksPath</code>, which make ordinary commands like <code>git status</code> run a program. Your editor runs these for you when the folder opens.</li>
+    <li><strong>Editor tasks</strong>, such as a VS Code <code>tasks.json</code> set to run when the folder opens, or JetBrains run configurations.</li>
+    <li><strong>Install scripts</strong> in <code>package.json</code>, which npm runs before anything else.</li>
+    <li><strong>Another branch</strong>, so the branch you were shown looks clean.</li>
+    <li><strong>The app's own code</strong>: a line in the server start-up file, a test, or a config file that fetches and runs a script from the internet. Often obfuscated, or pushed far to the right with spaces.</li>
+    <li><strong>Files that are not what they claim</strong>: a “font” or “image” that is really a program or an archive.</li>
+  </ul>
+
+  <div class="panel warn">
+    <h2>Warning signs</h2>
+    <ul>
+      <li>Urgency, flattery, and a salary well above the market.</li>
+      <li>You must run the project before any technical conversation.</li>
+      <li>Instructions to switch branch, run a setup script, or open the project in a specific editor.</li>
+      <li>The project needs an <code>.env</code> file or an API key that the recruiter sends separately.</li>
+      <li>Profiles that are new, have few real connections, or use stock photos. A company whose staff cannot be found elsewhere.</li>
+      <li>The project only works after running something you cannot read first.</li>
+    </ul>
+  </div>
+
+  <h2>How to check a project safely</h2>
+  <ol class="steps">
+    <li><strong>Do not extract it, open it or run anything yet.</strong></li>
+    <li><strong>Check it with GitStrip.</strong> Drop the zip, folder or link on the app. It shows every hook, script and setting that would run, as plain text, and makes a clean copy.</li>
+    <li><strong>Read the code you will run.</strong> Look at the start-up files, <code>package.json</code> scripts and anything that downloads or decodes something.</li>
+    <li><strong>If you need to run it, use a sandbox.</strong> GitStrip's built-in Linux virtual machine sees a copy of the project and nothing of your Mac.</li>
+    <li><strong>If in doubt, walk away.</strong> A real employer will not mind you asking questions about their test.</li>
+  </ol>
+  <p><a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest">Download GitStrip for Mac</a></p>
+
+  <h2>Questions</h2>
+  <details>
+    <summary>Is this only a risk on macOS?</summary>
+    <p>No. The same projects target Windows and Linux. GitStrip's app runs on macOS; its command-line scanner also runs on Linux, and the editor extensions run wherever VS Code or JetBrains IDEs do.</p>
+  </details>
+  <details>
+    <summary>I only cloned the repository. Am I safe?</summary>
+    <p>Cloning from GitHub does not copy hooks, but the project's install scripts and editor tasks are in the files you cloned, and other branches can hold more. Check it before you open or run it.</p>
+  </details>
+  <details>
+    <summary>Who should I report a fake recruiter to?</summary>
+    <p>The platform they contacted you on, the job site, and your national fraud service (in the UK, Report Fraud; in the US, the FBI's IC3). GitStrip's evidence record turns into one PDF you can send to all of them.</p>
+  </details>
+</article>

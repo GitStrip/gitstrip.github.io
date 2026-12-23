@@ -1,0 +1,32 @@
+title: Ran a fake recruiter's coding test? What to do now
+description: Step-by-step guide for developers who ran a malicious take-home task or interview project: what to change first, from which device, and how to check your computer.
+---
+<article class="prose">
+  <h1>You ran the coding test. What now?</h1>
+  <p class="lede">Act as if everything on that computer has been copied. Most of these programs upload what they find within seconds, so the order below matters more than speed.</p>
+
+  <div class="panel warn">
+    <p><strong>Use another device</strong> (your phone, or a computer that never had the project) for every password and account change. If the malware left a backdoor, anything you type on the affected computer can be seen.</p>
+  </div>
+
+  <h2>In the first hour</h2>
+  <ol class="steps">
+    <li><strong>Disconnect the affected computer</strong> from the internet. Turn off Wi-Fi and unplug network cables. Do not wipe it yet: you may need it as evidence.</li>
+    <li><strong>Move your crypto.</strong> From a clean device, create a new wallet and move funds out of any wallet whose extension, app or seed phrase was on that computer. Changing the wallet password does not help: the encrypted vault has been copied.</li>
+    <li><strong>Secure your email first</strong>, then your bank, Apple ID or Google account, GitHub, cloud consoles and password manager. Change passwords and sign out every other session. Stolen browser cookies let attackers skip passwords and two-factor codes until those sessions end.</li>
+    <li><strong>Revoke keys and tokens.</strong> SSH keys (remove them from GitHub, GitLab and servers), GitHub and npm tokens, cloud access keys (AWS, Google Cloud, Azure), API keys in <code>.env</code> files, and Kubernetes configs. Create new ones on a clean device.</li>
+    <li><strong>Tell your employer's security team</strong> if the computer had any work access. They need to rotate shared secrets.</li>
+  </ol>
+
+  <h2>Then</h2>
+  <ol class="steps">
+    <li><strong>Check the computer.</strong> On a Mac, GitStrip's <em>Check This Mac</em> looks for files, launch agents and processes these campaigns leave behind (<code>gitstrip-scan --check-mac</code> in Terminal). It reads only; it changes nothing.</li>
+    <li><strong>Keep the evidence.</strong> Keep the project file, the messages and the recruiter's profile. GitStrip moves a malicious download to its holding area and keeps an encrypted record you can export as a PDF.</li>
+    <li><strong>Report it</strong> to the platform the recruiter used, the job site, your bank if money was taken, and your national fraud service (in the UK, Report Fraud; in the US, the FBI's IC3).</li>
+    <li><strong>Reinstall the operating system</strong> once you have what you need. It is the only way to be sure a backdoor is gone. Restore documents from a backup, not applications or settings.</li>
+    <li><strong>Watch your accounts</strong> for a few months: new sign-ins, new SSH keys or tokens, unexpected repositories, and requests to recover accounts.</li>
+  </ol>
+
+  <h2>Why every step matters</h2>
+  <p>On a Mac, saved Chrome passwords are protected by your keychain. The malware copies them anyway, together with your keychain file, and some versions show a fake password prompt to unlock it. SSH keys without a passphrase, <code>.env</code> files, shell history and wallet extension data need no password at all.</p>
+</article>
