@@ -162,7 +162,7 @@ def build() -> None:
 </main>
 <footer><div class="inner">
 <p>{strings["footer_left"]}</p>
-<p><a href="https://github.com/GitStrip/gitstrip">GitHub</a> · <a href="/assets/GitStrip-overview.pdf">{html.escape(strings["pdf"])}</a></p>
+<p><a href="{url_for(lang, "for-business")}">{html.escape(strings["business"])}</a> · <a href="https://github.com/GitStrip/gitstrip">GitHub</a> · <a href="/assets/GitStrip-overview.pdf">{html.escape(strings["pdf"])}</a></p>
 </div></footer>
 </body>
 </html>

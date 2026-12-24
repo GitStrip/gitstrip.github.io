@@ -36,6 +36,7 @@ jobs:
   <p>लाइन में फ़ाइल की सामग्री का fingerprint होता है। अगर बाद में कोई फ़ाइल बदलता है, तो GitStrip उसे फिर से चिह्नित करता है, इसलिए अनुमति वाली फ़ाइल किसी बाद की pull request में किया गया बदलाव छिपा नहीं सकती। अनुमति वाली findings job summary में फिर भी दिखती हैं। <code>skip</code> का उपयोग केवल उन पूरे फ़ोल्डरों के लिए करें जिन्हें आप कभी जाँचना नहीं चाहते, जैसे जानबूझकर रखे गए test samples। <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">अनुमति सूची के बारे में और</a>.</p>
   <p>किनके लिए उपयोगी: open source प्रोजेक्ट, जहाँ कोई pull request ऐसा VS Code task या git सेटिंग जोड़ सकता है जो हर contributor की मशीन पर चले; जॉब साइटें और coding-test प्लेटफ़ॉर्म, जो recruiters के अपलोड किए प्रोजेक्ट जाँचते हैं; और security टीमें, जो किसी को भेजी गई repository जाँचती हैं।</p>
   <p class="quiet">Action के outputs हैं <code>findings</code> (गिनती) और <code>report</code> (JSON नतीजे का path)। दूसरे CI सिस्टम में ख़ुद <code>gitstrip-scan --json</code> चलाने पर वही नतीजा मिलता है।</p>
+  <p>स्कैनर ख़ुद नहीं चलाना चाहते? <a href="/hi/for-business/">होस्ट किए गए स्कैनिंग API</a> के बारे में पूछें।</p>
 
   <h2>डेवलपर्स को उनके एडिटर में चेतावनी दें</h2>
   <p><a href="/hi/download/#editor-extensions">VS Code और JetBrains एक्सटेंशन</a> किसी प्रोजेक्ट को खुलते समय, डेवलपर के उस पर भरोसा करने से पहले, जाँचते हैं। ये सिर्फ़ चेतावनी देते हैं; कभी फ़ाइलें नहीं बदलते। इनकी सेटिंग्ज़ सिर्फ़ डेवलपर बदल सकता है, प्रोजेक्ट के अंदर की कोई फ़ाइल कभी नहीं, इसलिए कोई ख़तरनाक प्रोजेक्ट इन्हें बंद नहीं कर सकता।</p>

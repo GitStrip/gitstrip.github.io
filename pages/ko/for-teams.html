@@ -36,6 +36,7 @@ jobs:
   <p>이 줄에는 파일 내용의 지문이 들어 있습니다. 나중에 누군가 파일을 바꾸면 GitStrip이 다시 표시하므로, 허용된 파일이 이후 풀 리퀘스트의 변경을 숨길 수 없습니다. 허용된 발견 항목도 작업 요약에 계속 나열됩니다. <code>skip</code>은 의도적인 테스트 샘플처럼 절대 검사하지 않을 폴더 전체에만 쓰세요. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">허용 목록 자세히 보기</a>.</p>
   <p>다음과 같은 경우에 유용합니다: 풀 리퀘스트가 모든 기여자의 컴퓨터에서 실행되는 VS Code 작업이나 git 설정을 추가할 수 있는 오픈 소스 프로젝트, 채용 담당자가 업로드하는 프로젝트를 확인하는 구인 사이트와 코딩 테스트 플랫폼, 그리고 누군가 받은 저장소를 확인하는 보안팀.</p>
   <p class="quiet">Action의 출력은 <code>findings</code>(개수)와 <code>report</code>(JSON 결과 경로)입니다. 다른 CI 시스템에서는 <code>gitstrip-scan --json</code>을 직접 실행하면 같은 결과를 얻습니다.</p>
+  <p>스캐너를 직접 운영하고 싶지 않다면 <a href="/ko/for-business/">호스팅 스캔 API</a>에 대해 문의하세요.</p>
 
   <h2>편집기에서 개발자에게 경고</h2>
   <p><a href="/ko/download/#editor-extensions">VS Code 및 JetBrains 확장 프로그램</a>은 프로젝트가 열릴 때, 개발자가 신뢰하기 전에 확인합니다. 경고만 할 뿐 파일은 절대 변경하지 않습니다. 설정은 개발자만 변경할 수 있으며 프로젝트 안의 파일로는 절대 변경할 수 없으므로, 악성 프로젝트가 확장 프로그램을 끌 수 없습니다.</p>

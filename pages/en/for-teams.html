@@ -36,6 +36,7 @@ jobs:
   <p>The line holds a fingerprint of the file's contents. If anyone changes the file later, GitStrip flags it again, so an allowed file can't hide a change made in a later pull request. Allowed findings are still listed in the job summary. Use <code>skip</code> only for whole folders you never want checked, such as deliberate test samples. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">More about the allow list</a>.</p>
   <p>Useful for: open source projects, where a pull request could add a VS Code task or git setting that runs on every contributor's machine; job sites and coding-test platforms checking projects that recruiters upload; and security teams checking a repository someone was sent.</p>
   <p class="quiet">The Action's outputs are <code>findings</code> (the count) and <code>report</code> (the path to the JSON result). Running <code>gitstrip-scan --json</code> yourself gives the same result in other CI systems.</p>
+  <p>Would you rather not run the scanner yourself? Ask about the <a href="/for-business/">hosted scanning API</a>.</p>
 
   <h2>Warn developers in their editor</h2>
   <p>The <a href="/download/#editor-extensions">VS Code and JetBrains extensions</a> check a project as it opens, before the developer trusts it. They only warn; they never change files. Their settings can be changed only by the developer, never by a file inside the project, so a malicious project cannot switch them off.</p>
