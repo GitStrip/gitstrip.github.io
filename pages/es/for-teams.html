@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>La carpeta, el archivo comprimido o el enlace que analizar.</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Falla con hallazgos de este nivel de riesgo o superior: <code>caution</code>, <code>high</code> o <code>critical</code>.</td></tr>
       <tr><td><code>skip</code></td><td></td><td>Rutas que excluir, una por línea, como una carpeta de muestras de prueba deliberadas.</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>Archivos en los que confía tu repositorio, cada uno ligado a su contenido. Se lee de tu repositorio, nunca de lo que se analiza.</td></tr>
     </tbody>
   </table>
+  <h3>Confiar en un archivo que tu proyecto necesita</h3>
+  <p>Si tu proyecto depende de algo que GitStrip señala, como un script de instalación o un wrapper de compilación, añádelo a <code>.github/gitstrip-allow</code>. No tienes que escribir la línea: cuando la comprobación falla, el resumen del job da la línea que copiar para cada hallazgo.</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>La línea contiene una huella del contenido del archivo. Si alguien cambia el archivo más adelante, GitStrip vuelve a señalarlo, así que un archivo permitido no puede ocultar un cambio hecho en un pull request posterior. Los hallazgos permitidos siguen apareciendo en el resumen del job. Usa <code>skip</code> solo para carpetas enteras que nunca quieras comprobar, como muestras de prueba deliberadas. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Más sobre la lista de permitidos</a>.</p>
   <p>Útil para: proyectos de código abierto, donde una pull request podría añadir una tarea de VS Code o un ajuste de git que se ejecute en el equipo de cada colaborador; portales de empleo y plataformas de pruebas técnicas que comprueban los proyectos que suben los reclutadores; y equipos de seguridad que comprueban un repositorio que alguien ha recibido.</p>
   <p class="quiet">Las salidas de la Action son <code>findings</code> (el número de hallazgos) y <code>report</code> (la ruta al resultado en JSON). Ejecutar tú mismo <code>gitstrip-scan --json</code> da el mismo resultado en otros sistemas de CI.</p>
 

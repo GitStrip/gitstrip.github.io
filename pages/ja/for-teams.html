@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>スキャンするフォルダ、アーカイブ、リンク。</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>このリスク以上の検出項目があると失敗します：<code>caution</code>、<code>high</code>、<code>critical</code>。</td></tr>
       <tr><td><code>skip</code></td><td></td><td>除外するパス（1 行に 1 つ）。意図的に置いたテスト用サンプルのフォルダなど。</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>リポジトリが信頼するファイル。それぞれ内容に結び付けられます。スキャン対象からではなく、必ずあなたのリポジトリから読み込まれます。</td></tr>
     </tbody>
   </table>
+  <h3>プロジェクトに必要なファイルを信頼する</h3>
+  <p>インストールスクリプトやビルドラッパーなど、GitStrip が検出するものにプロジェクトが依存している場合は、<code>.github/gitstrip-allow</code> に追加します。行を自分で書く必要はありません。チェックが失敗すると、ジョブの概要に検出項目ごとにコピーする行が表示されます。</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>この行にはファイル内容のフィンガープリントが含まれます。後で誰かがファイルを変更すると GitStrip は再び検出するため、許可したファイルに後のプルリクエストでの変更を隠すことはできません。許可された検出項目もジョブの概要に引き続き表示されます。<code>skip</code> は、意図的なテストサンプルなど、決してチェックしたくないフォルダー全体にだけ使ってください。 <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">許可リストの詳細</a>.</p>
   <p>次のような場面で役立ちます：プルリクエストによって、すべてのコントリビュータのマシンで実行される VS Code タスクや git 設定が追加されうるオープンソースプロジェクト。リクルーターがアップロードしたプロジェクトを確認する求人サイトやコーディングテストのプラットフォーム。誰かに送られてきたリポジトリを確認するセキュリティチーム。</p>
   <p class="quiet">Action の出力は <code>findings</code>（件数）と <code>report</code>（JSON 形式の結果へのパス）です。ほかの CI システムでは、<code>gitstrip-scan --json</code> を自分で実行すれば同じ結果が得られます。</p>
 

@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>The folder, archive or link to scan.</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Fail on findings at this risk or above: <code>caution</code>, <code>high</code> or <code>critical</code>.</td></tr>
       <tr><td><code>skip</code></td><td></td><td>Paths to leave out, one per line, such as a folder of deliberate test samples.</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>Files your repository trusts, each pinned to its contents. Read from your repository, never from what is scanned.</td></tr>
     </tbody>
   </table>
+  <h3>Trusting a file your project needs</h3>
+  <p>If your project relies on something GitStrip flags, such as an install script or a build wrapper, add it to <code>.github/gitstrip-allow</code>. You don't write the line yourself: when the check fails, the job summary gives the line to copy for each finding.</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>The line holds a fingerprint of the file's contents. If anyone changes the file later, GitStrip flags it again, so an allowed file can't hide a change made in a later pull request. Allowed findings are still listed in the job summary. Use <code>skip</code> only for whole folders you never want checked, such as deliberate test samples. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">More about the allow list</a>.</p>
   <p>Useful for: open source projects, where a pull request could add a VS Code task or git setting that runs on every contributor's machine; job sites and coding-test platforms checking projects that recruiters upload; and security teams checking a repository someone was sent.</p>
   <p class="quiet">The Action's outputs are <code>findings</code> (the count) and <code>report</code> (the path to the JSON result). Running <code>gitstrip-scan --json</code> yourself gives the same result in other CI systems.</p>
 

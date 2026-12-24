@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>स्कैन करने के लिए फ़ोल्डर, आर्काइव या लिंक।</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>इस जोखिम या उससे ऊपर की फ़ाइंडिंग पर fail करें: <code>caution</code>, <code>high</code> या <code>critical</code>।</td></tr>
       <tr><td><code>skip</code></td><td></td><td>छोड़ने के लिए paths, हर लाइन में एक, जैसे जानबूझकर रखे गए test samples का फ़ोल्डर।</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>वे फ़ाइलें जिन पर आपकी repository भरोसा करती है, हर एक उसकी सामग्री से बँधी। यह आपकी repository से पढ़ी जाती है, कभी उससे नहीं जिसे जाँचा जा रहा है।</td></tr>
     </tbody>
   </table>
+  <h3>किसी ऐसी फ़ाइल पर भरोसा करना जिसकी आपके प्रोजेक्ट को ज़रूरत है</h3>
+  <p>अगर आपका प्रोजेक्ट किसी ऐसी चीज़ पर निर्भर है जिसे GitStrip चिह्नित करता है, जैसे install script या build wrapper, तो उसे <code>.github/gitstrip-allow</code> में जोड़ें। लाइन आपको ख़ुद नहीं लिखनी है: जाँच विफल होने पर job summary हर finding के लिए कॉपी करने लायक लाइन देता है।</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>लाइन में फ़ाइल की सामग्री का fingerprint होता है। अगर बाद में कोई फ़ाइल बदलता है, तो GitStrip उसे फिर से चिह्नित करता है, इसलिए अनुमति वाली फ़ाइल किसी बाद की pull request में किया गया बदलाव छिपा नहीं सकती। अनुमति वाली findings job summary में फिर भी दिखती हैं। <code>skip</code> का उपयोग केवल उन पूरे फ़ोल्डरों के लिए करें जिन्हें आप कभी जाँचना नहीं चाहते, जैसे जानबूझकर रखे गए test samples। <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">अनुमति सूची के बारे में और</a>.</p>
   <p>किनके लिए उपयोगी: open source प्रोजेक्ट, जहाँ कोई pull request ऐसा VS Code task या git सेटिंग जोड़ सकता है जो हर contributor की मशीन पर चले; जॉब साइटें और coding-test प्लेटफ़ॉर्म, जो recruiters के अपलोड किए प्रोजेक्ट जाँचते हैं; और security टीमें, जो किसी को भेजी गई repository जाँचती हैं।</p>
   <p class="quiet">Action के outputs हैं <code>findings</code> (गिनती) और <code>report</code> (JSON नतीजे का path)। दूसरे CI सिस्टम में ख़ुद <code>gitstrip-scan --json</code> चलाने पर वही नतीजा मिलता है।</p>
 

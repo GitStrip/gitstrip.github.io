@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>要扫描的文件夹、压缩包或链接。</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>发现达到此风险级别或更高的发现项时失败：<code>caution</code>、<code>high</code> 或 <code>critical</code>。</td></tr>
       <tr><td><code>skip</code></td><td></td><td>要排除的路径，每行一个，例如存放故意设置的测试样本的文件夹。</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>你的仓库信任的文件，每个都与其内容绑定。从你的仓库读取，绝不从被扫描的内容中读取。</td></tr>
     </tbody>
   </table>
+  <h3>信任项目需要的文件</h3>
+  <p>如果你的项目依赖 GitStrip 标记的内容，比如安装脚本或构建包装器，请把它添加到 <code>.github/gitstrip-allow</code>。你不需要自己写这一行：检查失败时，作业摘要会为每个发现给出可复制的行。</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>这一行包含文件内容的指纹。如果之后有人修改了文件，GitStrip 会再次标记它，因此已允许的文件无法隐藏后续拉取请求中的改动。已允许的发现仍会列在作业摘要中。<code>skip</code> 只用于你永远不想检查的整个文件夹，例如刻意放置的测试样本。 <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">进一步了解允许列表</a>.</p>
   <p>适用于：开源项目，因为一个拉取请求就可能添加一个会在每位贡献者电脑上运行的 VS Code 任务或 git 设置；招聘网站和编程测试平台，用于检查招聘者上传的项目；以及安全团队，用于检查某人收到的仓库。</p>
   <p class="quiet">该 Action 的输出是 <code>findings</code>（发现项数量）和 <code>report</code>（JSON 结果的路径）。在其他 CI 系统中自行运行 <code>gitstrip-scan --json</code> 也能得到同样的结果。</p>
 

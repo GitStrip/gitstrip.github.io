@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>Der zu prüfende Ordner, das Archiv oder der Link.</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Fehlschlagen bei Funden ab diesem Risiko: <code>caution</code>, <code>high</code> oder <code>critical</code>.</td></tr>
       <tr><td><code>skip</code></td><td></td><td>Auszulassende Pfade, einer pro Zeile, etwa ein Ordner mit absichtlichen Testproben.</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>Dateien, denen dein Repository vertraut, jeweils an ihren Inhalt gebunden. Wird aus deinem Repository gelesen, nie aus dem, was geprüft wird.</td></tr>
     </tbody>
   </table>
+  <h3>Einer Datei vertrauen, die dein Projekt braucht</h3>
+  <p>Wenn dein Projekt etwas braucht, das GitStrip meldet, etwa ein Installationsskript oder einen Build-Wrapper, trage es in <code>.github/gitstrip-allow</code> ein. Die Zeile musst du nicht selbst schreiben: Schlägt die Prüfung fehl, nennt die Job-Zusammenfassung für jeden Fund die Zeile zum Kopieren.</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>Die Zeile enthält einen Fingerabdruck des Dateiinhalts. Ändert später jemand die Datei, meldet GitStrip sie wieder, so kann eine erlaubte Datei keine Änderung aus einem späteren Pull Request verbergen. Erlaubte Funde stehen weiterhin in der Job-Zusammenfassung. Nutze <code>skip</code> nur für ganze Ordner, die nie geprüft werden sollen, etwa absichtliche Testbeispiele. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Mehr zur Erlaubnisliste</a>.</p>
   <p>Nützlich für: Open-Source-Projekte, bei denen ein Pull-Request einen VS Code-Task oder eine git-Einstellung hinzufügen könnte, die auf dem Rechner jedes Mitwirkenden läuft; Jobplattformen und Plattformen für Programmiertests, die von Recruitern hochgeladene Projekte prüfen; und Sicherheitsteams, die ein Repository prüfen, das jemandem geschickt wurde.</p>
   <p class="quiet">Die Ausgaben der Action sind <code>findings</code> (die Anzahl) und <code>report</code> (der Pfad zum JSON-Ergebnis). Wenn du <code>gitstrip-scan --json</code> selbst ausführst, erhältst du dasselbe Ergebnis in anderen CI-Systemen.</p>
 

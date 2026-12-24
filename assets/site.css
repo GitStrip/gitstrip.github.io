@@ -180,6 +180,7 @@ details > p, details > ul { margin-top: 0.6rem; color: var(--ink-soft); }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--rule); }
+td:first-child code { white-space: nowrap; }
 th { font-weight: 700; }
 
 /* Footer */

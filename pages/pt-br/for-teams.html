@@ -27,8 +27,13 @@ jobs:
       <tr><td><code>path</code></td><td><code>.</code></td><td>A pasta, o arquivo compactado ou o link a verificar.</td></tr>
       <tr><td><code>fail-on</code></td><td><code>high</code></td><td>Falha com achados neste nível de risco ou acima: <code>caution</code>, <code>high</code> ou <code>critical</code>.</td></tr>
       <tr><td><code>skip</code></td><td></td><td>Caminhos a deixar de fora, um por linha, como uma pasta de amostras de teste propositais.</td></tr>
+      <tr><td><code>allow-file</code></td><td><code>.github/gitstrip-allow</code></td><td>Arquivos em que seu repositório confia, cada um vinculado ao seu conteúdo. Lido do seu repositório, nunca do que está sendo verificado.</td></tr>
     </tbody>
   </table>
+  <h3>Confiar em um arquivo de que seu projeto precisa</h3>
+  <p>Se seu projeto depende de algo que o GitStrip aponta, como um script de instalação ou um wrapper de build, adicione-o a <code>.github/gitstrip-allow</code>. Você não precisa escrever a linha: quando a verificação falha, o resumo do job mostra a linha a copiar para cada achado.</p>
+  <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
+  <p>A linha contém uma impressão digital do conteúdo do arquivo. Se alguém alterar o arquivo depois, o GitStrip volta a apontá-lo, então um arquivo permitido não pode esconder uma mudança feita em um pull request posterior. Os achados permitidos continuam listados no resumo do job. Use <code>skip</code> apenas para pastas inteiras que você nunca quer verificar, como amostras de teste intencionais. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Mais sobre a lista de permitidos</a>.</p>
   <p>Útil para: projetos de código aberto, em que um pull request poderia adicionar uma tarefa do VS Code ou uma configuração do git que roda na máquina de cada contribuidor; sites de vagas e plataformas de testes de programação que verificam projetos enviados por recrutadores; e equipes de segurança que verificam um repositório que alguém recebeu.</p>
   <p class="quiet">As saídas da Action são <code>findings</code> (a contagem) e <code>report</code> (o caminho para o resultado em JSON). Executar <code>gitstrip-scan --json</code> por conta própria dá o mesmo resultado em outros sistemas de CI.</p>
 
