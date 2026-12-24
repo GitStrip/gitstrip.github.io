@@ -52,9 +52,9 @@ schema: faq
   <div class="prose"><h2 id="checks-title">GitStrip 检查什么</h2></div>
   <div class="checks">
     <div><h3>Git 钩子和设置</h3><p>每个 hooks 文件夹，包括子模块、工作树和伪装成普通文件夹的仓库，以及会运行命令的 git 设置，例如 <code>core.fsmonitor</code>。</p></div>
-    <div><h3>每个分支、标签和储藏</h3><p>切换分支会把什么带到磁盘上。对于 GitHub、GitLab 和 Bitbucket 链接，最多会下载并检查另外 20 个分支，如果还有更多，GitStrip 会告诉你。</p></div>
-    <div><h3>编辑器和 AI 助手</h3><p>文件夹打开时运行的 VS Code 任务、JetBrains 运行配置、开发容器、MCP 服务器以及 AI 助手指令文件。</p></div>
-    <div><h3>包管理器</h3><p>npm 安装脚本及其运行的文件、包管理器设置、随附的 <code>node_modules</code> 和构建产物、Python 环境，以及从其他地方下载 Gradle 的 Gradle 包装器。</p></div>
+    <div><h3>每个分支、标签和储藏</h3><p>切换分支会把什么带到磁盘上。包括只存在于其他分支上的安装脚本和构建工具包装器。对于 GitHub、GitLab 和 Bitbucket 链接，最多会下载并检查另外 20 个分支，如果还有更多，GitStrip 会告诉你。</p></div>
+    <div><h3>编辑器和 AI 助手</h3><p>文件夹打开时运行的 VS Code 任务、JetBrains 运行配置、Neovim、Vim 和 Emacs 项目文件、RStudio 会运行的 R 启动文件、开发容器、MCP 服务器以及 AI 助手指令文件。</p></div>
+    <div><h3>包管理器</h3><p>npm 安装脚本及其运行的文件、包管理器设置、随附的 <code>node_modules</code> 和构建产物、Python 环境、direnv 和 mise 等文件夹工具，以及从其他地方下载的 Gradle 和 Maven 包装器。</p></div>
     <div><h3>隐藏代码的文件</h3><p>伪装成图像或字体的程序、藏在图像末尾之后的脚本、不可见字符、PDF JavaScript 和 Office 宏。</p></div>
     <div><h3>压缩包内的压缩包</h3><p>最多打开六层嵌套，既按名称也按内容识别，包括 <code>.gz</code> 这类单独的压缩文件。任何无法打开的内容都会被移除。</p></div>
   </div>
