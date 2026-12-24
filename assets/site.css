@@ -46,7 +46,8 @@ pre code { background: none; padding: 0; color: inherit; }
 
 /* Header */
 .top {
-  max-width: var(--wide);
+  /* The padding sits inside the width here but outside it in main, so add it back to line up. */
+  max-width: calc(var(--wide) + 2.5rem);
   margin: 0 auto;
   padding: 1.1rem 1.25rem;
   display: flex;
@@ -185,7 +186,7 @@ th { font-weight: 700; }
 
 /* Footer */
 footer { border-top: 1px solid var(--rule); }
-footer .inner { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; display: flex; gap: 1rem 2rem; flex-wrap: wrap; color: var(--ink-soft); font-size: 0.9rem; }
+footer .inner { max-width: calc(var(--wide) + 2.5rem); margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; display: flex; gap: 1rem 2rem; flex-wrap: wrap; color: var(--ink-soft); font-size: 0.9rem; }
 footer .inner a { color: var(--ink-soft); }
 footer .inner p:last-child { margin-left: auto; }
 
