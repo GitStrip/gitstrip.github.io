@@ -24,6 +24,7 @@ LANGS = {  # code: (name in its own language, html lang, Open Graph locale)
     "pt-br": ("Português (Brasil)", "pt-BR", "pt_BR"),
     "fr": ("Français", "fr", "fr_FR"),
     "de": ("Deutsch", "de", "de_DE"),
+    "it": ("Italiano", "it", "it_IT"),
     "hi": ("हिन्दी", "hi", "hi_IN"),
     "uk": ("Українська", "uk", "uk_UA"),
     "zh-hans": ("简体中文", "zh-Hans", "zh_CN"),

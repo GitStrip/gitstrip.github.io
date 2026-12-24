@@ -1,0 +1,32 @@
+title: Hai eseguito il test di programmazione di un falso recruiter? Cosa fare adesso
+description: Guida passo passo per gli sviluppatori che hanno eseguito un compito da svolgere a casa o un progetto di colloquio dannoso: cosa cambiare per primo, da quale dispositivo e come controllare il tuo computer.
+---
+<article class="prose">
+  <h1>Hai eseguito il test di programmazione. E adesso?</h1>
+  <p class="lede">Comportati come se tutto ciò che c’è su quel computer fosse stato copiato. La maggior parte di questi programmi carica ciò che trova in pochi secondi, quindi l’ordine qui sotto conta più della velocità.</p>
+
+  <div class="panel warn">
+    <p><strong>Usa un altro dispositivo</strong> (il telefono, o un computer che non ha mai avuto il progetto) per ogni modifica di password e account. Se il malware ha lasciato una backdoor, tutto ciò che digiti sul computer colpito può essere visto.</p>
+  </div>
+
+  <h2>Nella prima ora</h2>
+  <ol class="steps">
+    <li><strong>Scollega il computer colpito</strong> da internet. Spegni il Wi-Fi e stacca i cavi di rete. Non cancellarlo ancora: potrebbe servirti come prova.</li>
+    <li><strong>Sposta le tue crypto.</strong> Da un dispositivo pulito, crea un nuovo wallet e trasferisci i fondi da ogni wallet la cui estensione, app o seed phrase si trovava su quel computer. Cambiare la password del wallet non serve: il vault cifrato è già stato copiato.</li>
+    <li><strong>Metti al sicuro prima la tua email</strong>, poi la banca, l’ID Apple o l’account Google, GitHub, le console cloud e il gestore di password. Cambia le password ed esci da tutte le altre sessioni. I cookie del browser rubati permettono agli aggressori di saltare password e codici a due fattori finché quelle sessioni non terminano.</li>
+    <li><strong>Revoca chiavi e token.</strong> Chiavi SSH (rimuovile da GitHub, GitLab e dai server), token GitHub e npm, chiavi di accesso cloud (AWS, Google Cloud, Azure), chiavi API nei file <code>.env</code> e configurazioni Kubernetes. Creane di nuove da un dispositivo pulito.</li>
+    <li><strong>Avvisa il team di sicurezza del tuo datore di lavoro</strong> se il computer aveva qualsiasi accesso di lavoro. Devono cambiare i segreti condivisi.</li>
+  </ol>
+
+  <h2>Poi</h2>
+  <ol class="steps">
+    <li><strong>Controlla il computer.</strong> Su un Mac, <em>Controlla questo Mac</em> di GitStrip cerca file, launch agent e processi che queste campagne lasciano dietro di sé (<code>gitstrip-scan --check-mac</code> nel Terminale). Legge soltanto; non modifica niente.</li>
+    <li><strong>Conserva le prove.</strong> Conserva il file del progetto, i messaggi e il profilo del recruiter. GitStrip sposta un download dannoso nella sua area di quarantena e conserva un registro cifrato che puoi esportare in PDF.</li>
+    <li><strong>Segnalalo</strong> alla piattaforma usata dal recruiter, al sito di annunci di lavoro, alla tua banca se ti hanno sottratto denaro e al servizio nazionale contro le frodi del tuo paese (in Italia, la Polizia Postale e delle Comunicazioni, sul sito www.commissariatodips.it; nel Regno Unito, Report Fraud; negli Stati Uniti, l’IC3 dell’FBI).</li>
+    <li><strong>Reinstalla il sistema operativo</strong> quando hai tutto ciò che ti serve. È l’unico modo per essere sicuro che una backdoor sia sparita. Ripristina i documenti da un backup, ma non le applicazioni né le impostazioni.</li>
+    <li><strong>Tieni d’occhio i tuoi account</strong> per qualche mese: nuovi accessi, nuove chiavi SSH o token, repository inattesi e richieste di recupero dell’account.</li>
+  </ol>
+
+  <h2>Perché ogni passaggio conta</h2>
+  <p>Su un Mac, le password salvate in Chrome sono protette dal tuo portachiavi. Il malware le copia comunque, insieme al file del portachiavi, e alcune versioni mostrano una finta richiesta di password per sbloccarlo. Le chiavi SSH senza passphrase, i file <code>.env</code>, la cronologia della shell e i dati delle estensioni wallet non hanno bisogno di nessuna password.</p>
+</article>

@@ -1,0 +1,98 @@
+title: GitStrip: controlla il test di programmazione di un recruiter prima di aprirlo
+description: App gratuita per Mac che protegge gli sviluppatori dalle truffe dei falsi colloqui di lavoro. Trova hook di git, task di VS Code, script di installazione e codice nascosto in un compito da svolgere a casa o in un repository, e li rimuove prima che qualcosa possa essere eseguito.
+schema: faq
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Controlla il test di programmazione prima di aprirlo.</h1>
+  <p class="lede">I falsi recruiter mandano compiti da svolgere a casa che installano malware nel momento in cui esegui git, apri la cartella nel tuo editor o digiti <code>npm install</code>. GitStrip legge prima il progetto, ti mostra cosa verrebbe eseguito e ti dà una copia pulita.</p>
+
+  <div class="exhibit">
+    <figure class="message" aria-label="Un esempio di messaggio di un falso recruiter, con le istruzioni pericolose evidenziate">
+      <div class="from">
+        <span class="avatar" aria-hidden="true">JM</span>
+        <span class="who"><strong>Jordan M., Technical Recruiter</strong><span>Inviato su LinkedIn · 2 minuti fa</span></span>
+      </div>
+      <p>È stato un piacere parlare con te! Il team ha adorato il tuo profilo. Prima della chiamata con il nostro CTO, completa per favore un breve compito pratico (circa 30 minuti).</p>
+      <p>Scarica <mark style="--i:0">lo zip del progetto</mark><span class="ref" aria-label="nota 1">1</span> e aprilo in VS Code. <mark style="--i:1">Esegui <code>npm install</code> e <code>npm start</code></mark><span class="ref" aria-label="nota 2">2</span> per verificare che tutto funzioni, poi correggi il bug nella dashboard di trading.</p>
+      <p>Le note di configurazione sono su un altro branch, quindi prima esegui <mark style="--i:2"><code>git checkout docs</code></mark><span class="ref" aria-label="nota 3">3</span>.</p>
+      <p>Condividi lo schermo quando sei pronto. In bocca al lupo!</p>
+    </figure>
+    <ol class="notes" aria-label="Cosa può fare ogni istruzione evidenziata">
+      <li><span class="ref" aria-hidden="true">1</span><strong>Uno zip con dentro una cartella <code>.git</code></strong> può contenere hook di git: script che si eseguono da soli al tuo primo comando git. Anche aprire la cartella può avviare un task di VS Code.</li>
+      <li><span class="ref" aria-hidden="true">2</span><strong>Gli script di installazione si eseguono prima del tuo codice.</strong> <code>preinstall</code> e <code>postinstall</code> si avviano automaticamente, con i tuoi permessi.</li>
+      <li><span class="ref" aria-hidden="true">3</span><strong>Il branch pulito è l’esca.</strong> Cambiare branch mette il payload sul disco e, mentre lo fa, può far scattare un hook.</li>
+    </ol>
+    <div class="verdict">
+      <a class="button" href="https://github.com/GitStrip/gitstrip/releases/latest"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v8.6l2.8-2.8a1 1 0 1 1 1.4 1.4l-4.5 4.5a1 1 0 0 1-1.4 0L4.8 10.2a1 1 0 0 1 1.4-1.4L9 11.6V3a1 1 0 0 1 1-1ZM3 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>Scarica GitStrip per Mac</a>
+      <p class="quiet">Gratuito, open source, firmato e autenticato da Apple. macOS 14 o successivo su Mac con chip Apple. Inoltre: <a href="/it/download/">Homebrew, uno scanner per Linux ed estensioni per editor</a>.</p>
+    </div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>Come funziona</h2>
+  <ol class="steps">
+    <li><strong>Trascina lo zip, la cartella o il link GitHub su GitStrip</strong> prima di estrarlo o aprirlo. GitStrip può anche controllare da solo i nuovi download.</li>
+    <li><strong>Leggi cosa ha trovato.</strong> Hook, script e impostazioni che verrebbero eseguiti sono mostrati come testo semplice, con le righe rischiose evidenziate. Non viene mai eseguito niente.</li>
+    <li><strong>Salva una copia pulita.</strong> Tutto ciò che si esegue da solo viene rimosso, e la copia viene ricontrollata da zero. Un originale dannoso viene spostato in un’area di quarantena, con un registro cifrato che puoi inviare alla polizia e al sito di annunci di lavoro.</li>
+  </ol>
+  <p>Pulito non significa sicuro da eseguire: il codice stesso del progetto può comunque essere dannoso. La sandbox di GitStrip lo esegue in una macchina virtuale Linux che non può vedere i tuoi file, le chiavi, le password o i wallet. Su macOS 26 o successivo è integrata; sulle versioni precedenti usa Docker, Podman o lo strumento container di Apple.</p>
+</div>
+
+<section class="wide" aria-labelledby="shots-title">
+  <div class="prose"><h2 id="shots-title">Cosa ti mostra GitStrip</h2></div>
+  <div class="shots">
+    <figure><img src="/assets/screenshots/result-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip mostra un compito da svolgere a casa dannoso: l’archivio viene spostato nell’area di quarantena e un hook di git nascosto è elencato insieme a ciò che fa."><figcaption>Un compito da svolgere a casa con un hook di git nascosto. GitStrip toglie di mezzo l’archivio, mostra l’hook come testo semplice ed evidenzia cosa fa, per esempio leggere password e wallet.</figcaption></figure>
+    <figure><img src="/assets/screenshots/branch-light.webp" width="1600" height="1477" loading="lazy" alt="GitStrip avvisa che un altro branch di un repository contiene un hook di git, un task dell’editor e un repository nascosto, anche se il branch che ti hanno mostrato è pulito."><figcaption>La truffa del “ora esegui git checkout docs”. Il branch che ti hanno mostrato è pulito, quindi GitStrip controlla gli altri e ti avvisa prima che tu cambi branch.</figcaption></figure>
+  </div>
+  <p class="quiet shots-note">Gli screenshot mostrano file di prova innocui, costruiti per sembrare truffe vere.</p>
+</section>
+
+<section class="wide" aria-labelledby="checks-title">
+  <div class="prose"><h2 id="checks-title">Cosa cerca GitStrip</h2></div>
+  <div class="checks">
+    <div><h3>Hook e impostazioni di git</h3><p>Ogni cartella di hook, compresi submodule, worktree e repository travestiti da cartelle normali, e le impostazioni di git che eseguono comandi, come <code>core.fsmonitor</code>.</p></div>
+    <div><h3>Ogni branch, tag e stash</h3><p>Cosa porterebbe sul disco un cambio di branch. Per i link a GitHub, GitLab e Bitbucket vengono scaricati e controllati fino a 20 altri branch, e GitStrip ti dice se ce ne sono altri.</p></div>
+    <div><h3>Editor e assistenti IA</h3><p>Task di VS Code che si avviano all’apertura di una cartella, configurazioni di esecuzione di JetBrains, dev container, server MCP e file di istruzioni per assistenti IA.</p></div>
+    <div><h3>Gestori di pacchetti</h3><p>Script di installazione npm con i file che eseguono, impostazioni dei gestori di pacchetti, <code>node_modules</code> e output di build inclusi nel progetto, ambienti Python e wrapper Gradle provenienti da altrove.</p></div>
+    <div><h3>File che nascondono codice</h3><p>Programmi travestiti da immagini o font, script nascosti dopo la fine di un’immagine, caratteri invisibili, JavaScript nei PDF e macro di Office.</p></div>
+    <div><h3>Archivi dentro archivi</h3><p>Aperti fino a sei livelli di profondità, riconosciuti dal contenuto oltre che dal nome, compresi i singoli file compressi come <code>.gz</code>. Tutto ciò che non si può aprire viene rimosso.</p></div>
+  </div>
+</section>
+
+<div class="prose">
+  <h2>Segnali che sei preso di mira</h2>
+  <ul>
+    <li>Un recruiter ti contatta su LinkedIn, Telegram, Discord, Slack o via email, spesso per un ruolo da remoto ben pagato nel mondo crypto o web3, e passa in fretta a un test tecnico.</li>
+    <li>Il compito arriva come zip, repository privato o link, con l’istruzione di clonarlo, eseguirlo, aprirlo nel tuo editor o cambiare branch.</li>
+    <li>Ti chiedono di eseguire il progetto “per verificare che funzioni”, spesso mentre condividi lo schermo, prima di qualsiasi colloquio vero.</li>
+    <li>L’azienda o il recruiter sono difficili da verificare, oppure i loro profili sono nuovi.</li>
+  </ul>
+  <p><a href="/it/fake-job-interview-scam/">Come funziona la truffa del falso colloquio di lavoro</a> · <a href="/it/if-you-ran-it/">Cosa fare se l’hai già eseguito</a></p>
+
+  <h2>Domande frequenti</h2>
+  <details>
+    <summary>Un repository git può eseguire codice quando lo clono?</summary>
+    <p>Un semplice <code>git clone</code> da GitHub non copia gli hook. Uno zip o una cartella che contiene già una cartella <code>.git</code> invece sì: i suoi hook si eseguono al tuo primo comando git, e alcune impostazioni di git eseguono comandi con <code>git status</code>. Il tuo editor potrebbe eseguire git per te quando la cartella si apre.</p>
+  </details>
+  <details>
+    <summary><code>npm install</code> è sicuro su un compito da svolgere a casa?</summary>
+    <p>Non finché non hai letto il progetto. Gli script di installazione si eseguono automaticamente prima di qualsiasi tuo comando. GitStrip te li mostra, e la sua sandbox ti permette di eseguire l’installazione in una macchina virtuale che non può vedere i tuoi file.</p>
+  </details>
+  <details>
+    <summary>La modalità con restrizioni di VS Code mi protegge?</summary>
+    <p>Aiuta, a patto che tu scelga di non dare fiducia alla cartella. La truffa conta sul fatto che tu faccia clic su “Sì, mi fido degli autori”, dopodiché i task impostati per avviarsi all’apertura della cartella possono partire subito. Controlla il progetto con GitStrip prima ancora di aprirlo.</p>
+  </details>
+  <details>
+    <summary>Cosa può rubare questo malware?</summary>
+    <p>Chiavi SSH, token cloud e GitHub, cookie del browser e password salvate, wallet crypto e qualsiasi cosa nella tua cartella Inizio. Alcune varianti installano anche una backdoor. Leggi <a href="/it/if-you-ran-it/">cosa fare se l’hai eseguito</a>.</p>
+  </details>
+  <details>
+    <summary>GitStrip invia il mio codice da qualche parte?</summary>
+    <p>No. Tutto viene controllato sul tuo Mac. Le uniche richieste di rete sono i link che gli chiedi di controllare, i file Linux della sandbox quando la usi e un controllo quotidiano degli aggiornamenti che non trasmette nulla su di te.</p>
+  </details>
+  <details>
+    <summary>GitStrip è gratuito?</summary>
+    <p>Sì. È gratuito e open source con licenza MIT, firmato con il Developer ID di District5 Ltd e autenticato da Apple.</p>
+  </details>
+</div>
