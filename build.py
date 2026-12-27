@@ -246,6 +246,9 @@ def build() -> None:
             if path != "404":
                 sitemap.append((here, path, others))
 
+    if source:
+        docs.write_llms(source, ROOT, SITE, generated)
+
     entries = []
     for here, path, others in sitemap:
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{LANGS[l][1]}" href="{BASE}{url_for(l, path)}"/>' for l in others)
