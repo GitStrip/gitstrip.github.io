@@ -1,0 +1,28 @@
+title: ガイド：コーディングテストを実行する前に確認する
+description: 持ち帰り課題を送られた開発者向けの実践ガイド。チェックリスト、手作業での確認、zip 内の git フック、別ブランチの手口、npm のインストールスクリプト。
+---
+<article class="prose">
+  <h1>ガイド</h1>
+  <p class="lede">知らない相手からプロジェクトを送られた開発者向けの実践ガイドです。それぞれ、偽の採用面接で使われる手口を 1 つ取り上げ、何も実行せずに見抜く方法と、代わりに取るべき行動を説明します。</p>
+
+  <h2>何かを開く前に</h2>
+  <ul>
+    <li><a href="/ja/guides/is-this-coding-test-safe/">このコーディングテストは安全？開く前のチェックリスト</a>：リクルーター、ファイル、指示のどこを見るべきか、そして辻褄が合わないときにどうするか。</li>
+    <li><a href="/ja/guides/check-a-project-by-hand/">プロジェクトを実行せずに手作業で確認する方法</a>：フック、エディタのタスク、インストールスクリプト、偽装ファイルを見つける macOS と Linux 向けの読み取り専用コマンドと、その限界。</li>
+  </ul>
+
+  <h2>手口の仕組み</h2>
+  <ul>
+    <li><a href="/ja/guides/git-hooks-in-a-zip/">zip 内の git フック</a>：クローンではありえないのに、zip にしたリポジトリでは最初の git コマンドでコードが実行される理由。<code>core.hooksPath</code>、<code>core.fsmonitor</code>、ベアリポジトリについても扱います。</li>
+    <li><a href="/ja/guides/the-other-branch-trick/">別ブランチの手口</a>：見せられたブランチがクリーンな理由、<code>git checkout</code>、<code>git stash</code>、<code>git reset --hard</code> がディスク上に何を戻すのか、そしてどう対処するか。</li>
+    <li><a href="/ja/guides/npm-install-scripts/">npm install が実際に実行するもの</a>：npm、Yarn、pnpm、bun におけるインストールスクリプト、依存関係、パッケージマネージャの設定、ロックファイル、そして <code>--ignore-scripts</code> では防げないもの。</li>
+  </ul>
+
+  <h2>関連情報</h2>
+  <ul>
+    <li><a href="/ja/fake-job-interview-scam/">偽の採用面接詐欺の手口</a>：最初のメッセージから窃取まで。</li>
+    <li><a href="/ja/if-you-ran-it/">すでに実行してしまった場合の対処法</a>：手順ごとに解説。</li>
+    <li><a href="/docs/">GitStrip のドキュメント</a>：<a href="/docs/how-it-works/">仕組み</a>や<a href="/docs/sandbox/">サンドボックス</a>の説明もあります。</li>
+    <li><a href="/rules/">GitStrip が確認するすべてのルール</a>：それぞれが何を見つけ、GitStrip がどう対処するか。</li>
+  </ul>
+</article>

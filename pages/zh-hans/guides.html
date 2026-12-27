@@ -1,0 +1,28 @@
+title: 指南：运行编程测试之前先检查
+description: 写给收到带回家任务的开发者的实用指南：检查清单、手动检查、zip 中的 git 钩子、另一个分支的把戏，以及 npm 安装脚本。
+---
+<article class="prose">
+  <h1>指南</h1>
+  <p class="lede">写给收到陌生人发来的项目的开发者的实用指南。每一篇都会讲解虚假求职面试中用到的一种手法、如何在不运行任何东西的情况下发现它，以及应该怎么做。</p>
+
+  <h2>打开任何东西之前</h2>
+  <ul>
+    <li><a href="/zh-hans/guides/is-this-coding-test-safe/">这份编程测试安全吗？打开之前的检查清单</a>：招聘者、文件和指示中有哪些地方值得留意，以及发现不对劲时该怎么办。</li>
+    <li><a href="/zh-hans/guides/check-a-project-by-hand/">如何在不运行项目的情况下手动检查它</a>：适用于 macOS 和 Linux 的只读命令，用来找出钩子、编辑器任务、安装脚本和伪装的文件，以及这些命令的局限。</li>
+  </ul>
+
+  <h2>这些手法的原理</h2>
+  <ul>
+    <li><a href="/zh-hans/guides/git-hooks-in-a-zip/">zip 中的 git 钩子</a>：为什么打包成 zip 的仓库能在你执行第一条 git 命令时运行代码，而克隆下来的仓库却不能，涉及 <code>core.hooksPath</code>、<code>core.fsmonitor</code> 和裸仓库。</li>
+    <li><a href="/zh-hans/guides/the-other-branch-trick/">另一个分支的把戏</a>：为什么给你看的分支是干净的，<code>git checkout</code>、<code>git stash</code> 和 <code>git reset --hard</code> 会把什么带回磁盘，以及该如何应对。</li>
+    <li><a href="/zh-hans/guides/npm-install-scripts/">npm install 实际上会运行什么</a>：npm、Yarn、pnpm 和 bun 中的安装脚本、依赖、包管理器设置和锁文件，以及 <code>--ignore-scripts</code> 管不到的地方。</li>
+  </ul>
+
+  <h2>更多内容</h2>
+  <ul>
+    <li><a href="/zh-hans/fake-job-interview-scam/">虚假求职面试骗局如何运作</a>，从第一条消息到窃取。</li>
+    <li><a href="/zh-hans/if-you-ran-it/">如果你已经运行了，该怎么办</a>，分步说明。</li>
+    <li><a href="/docs/">GitStrip 的文档</a>，包括<a href="/docs/how-it-works/">工作原理</a>和<a href="/docs/sandbox/">沙盒</a>。</li>
+    <li><a href="/rules/">GitStrip 检查的所有规则</a>，包括每条规则能发现什么，以及 GitStrip 会如何处理。</li>
+  </ul>
+</article>

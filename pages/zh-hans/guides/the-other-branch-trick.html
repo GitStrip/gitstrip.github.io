@@ -1,0 +1,63 @@
+title: 另一个分支的把戏：为什么“git checkout docs”才是危险的一步
+description: 为什么招聘者的仓库在你切换分支之前看起来是干净的，git checkout、stash 和 reset 会把什么带回磁盘，以及如何安全地应对。
+---
+<article class="prose">
+  <h1>另一个分支的把戏：为什么“git checkout docs”才是危险的一步</h1>
+  <p class="lede">给你看的分支是干净的。你读了一遍，什么也没发现，然后按照下一条指示操作：“配置说明在 <code>docs</code> 分支上”。正是切换分支这一步，把载荷放到了你的磁盘上。</p>
+
+  <h2>为什么你看到的分支可以是干净的</h2>
+  <p>一个 git 仓库包含所有分支、标签和储藏，但同一时间只有一个分支会被检出为文件。其他一切都压缩存放在 <code>.git/objects</code> 中。当你查看一个项目时，无论是在托管网站上、在 zip 中还是在访达中，你看到的都只是一个分支，看不到其他分支的任何内容。</p>
+  <p>骗子正是利用了这一点。默认分支上是一个看起来很可信、没有任何会自行运行的内容的应用，所以粗略看一眼，或者用只读取磁盘上文件的扫描器扫描，都发现不了什么。载荷放在另一个名字平淡无奇的分支上，比如 <code>docs</code>、<code>dev</code>、<code>setup</code> 或 <code>feature/auth</code>，然后由指示把你引过去。</p>
+
+  <h2>切换分支会把什么带到磁盘上</h2>
+  <p><code>git checkout docs</code> 或 <code>git switch docs</code> 会用该分支的文件替换文件夹中的文件。这个分支新增的任何东西都会立即出现在磁盘上，例如：</p>
+  <ul>
+    <li><strong>编辑器设置</strong>，比如一个在下次打开文件夹时运行命令的 <code>.vscode/tasks.json</code>，或一个 JetBrains 运行配置（<a href="/rules/vscode/">VS Code 设置</a>、<a href="/rules/jetbrains/">JetBrains 设置</a>）。</li>
+    <li><strong>一个新的 <code>package.json</code></strong>，带有 <code>postinstall</code> 脚本，紧接着就是“现在运行 <code>npm install</code>”（<a href="/rules/npm-lifecycle/">npm 安装脚本</a>）。参见 <a href="/zh-hans/guides/npm-install-scripts/">npm install 实际上会运行什么</a>。</li>
+    <li><strong>项目中的钩子文件夹</strong>，例如 <code>.husky</code> 或 <code>.githooks</code>。提交到分支上的钩子文件不会自行运行：git 只从 hooks 文件夹，或 <code>core.hooksPath</code> 指向的位置运行钩子。但只要有一个安装脚本把 <code>core.hooksPath</code> 设为那个文件夹，它们就会生效（<a href="/rules/project-hook-folder/">项目钩子文件夹</a>、<a href="/rules/project-hook-folder/">启用钩子的脚本</a>）。</li>
+    <li><strong>一个按 git 仓库结构布置的文件夹</strong>，有它自己的配置和钩子，等着有人在其中运行 git。</li>
+    <li><strong>一个压缩包</strong>，有时被改名成看起来像数据文件，之后由项目的代码解压（<a href="/rules/nested-archive/">压缩包里的压缩包</a>）。</li>
+    <li><strong>构建工具的包装器和设置</strong>，例如一个不从 Gradle 官方服务器、而是从别处下载 Gradle 的 Gradle 包装器（<a href="/rules/gradle-wrapper-url/">Gradle 包装器</a>）。</li>
+  </ul>
+  <p>如果项目是以带有 <code>.git</code> 文件夹的 zip 形式发来的，检出操作本身也可能运行代码：<code>.git/hooks</code> 中的 <code>post-checkout</code> 钩子会在你每次切换分支时运行。那是另一种手法，在 <a href="/zh-hans/guides/git-hooks-in-a-zip/">zip 中的 git 钩子</a>中有介绍。</p>
+
+  <h2>被删除后又回来的文件</h2>
+  <p>从磁盘上的文件中删除一个可疑的文件夹，并不会把它从 git 中删除。如果 <code>.vscode</code> 已被提交，而你删除了它，git 会把这次删除视为一个尚未保存的更改，而好几条普通命令都会撤销它：</p>
+  <ul>
+    <li><code>git checkout -- .</code> 或 <code>git restore .</code> 会恢复你删除的每一个被跟踪的文件。</li>
+    <li><code>git stash</code> 会把你的更改储藏起来，并把文件夹恢复到上一次提交的状态，于是被删除的文件又出现了。</li>
+    <li><code>git reset --hard</code> 效果相同，而 <code>git reset --hard ORIG_HEAD</code> 可能会把你带到一个不属于任何分支的提交上。</li>
+    <li>对随仓库一起发来的储藏执行 <code>git stash pop</code> 或 <code>git stash apply</code>，会应用发送者存在其中的任何内容。</li>
+  </ul>
+  <p>这些命令看起来像是在整理，而招聘者可以用和“切换分支”一样的语气要求你执行它们。</p>
+
+  <h2>不用 git 查看有哪些分支</h2>
+  <p>你可以通过读取文件来列出分支和标签的名字，而无需在文件夹中运行 git（参见<a href="/zh-hans/guides/check-a-project-by-hand/">手动检查项目</a>）：</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>这只会显示名字，不会显示内容。较新的仓库可能会把引用存放在 <code>.git/reftable</code> 文件夹中，那不是纯文本。要查看一个分支包含什么，你需要 git，而在一个未经检查的仓库中，git 恰恰是你不应该运行的。</p>
+
+  <h2>GitStrip 如何处理其他分支</h2>
+  <ul>
+    <li><strong>带有 <code>.git</code> 文件夹的 zip 或文件夹。</strong>检查完磁盘上的文件之后，GitStrip 会读取每个分支、远程跟踪分支、标签和储藏，以及暂存区，并用同样的规则检查它们，包括其中的压缩包。它使用 git 的只读命令，作用于它自己构建的一份私有引用副本，因此仓库自身的配置和钩子从不会被使用，也不会检出任何东西。它还会读取 <code>ORIG_HEAD</code> 和 <code>FETCH_HEAD</code> 等文件中记录的提交。</li>
+    <li><strong>GitHub、GitLab 或 Bitbucket 链接。</strong>GitStrip 会向托管方请求分支列表，并下载每个分支的快照，最多 20 个，对每一个都完整扫描。如果还有更多，它会告诉你。不会克隆任何东西。</li>
+    <li><strong>会回来的文件。</strong>如果 GitStrip 删除了 git 仍在跟踪的东西，它会列出 <code>git checkout -- .</code>、<code>git stash</code> 或 <code>git reset --hard</code> 会恢复的文件。</li>
+  </ul>
+  <p>GitStrip 无法删除存储在 git 历史中的内容，所以这些是警告：结果会列出每个分支的名字及其包含的内容（<a href="/rules/git-history/">其他分支上的风险内容</a>）。如果没有安装 git，或者仓库已损坏，GitStrip 会说明其他分支未被检查（<a href="/rules/git-history-unchecked/">无法检查的分支</a>）。它检查的是分支的最新提交、标签和储藏，而不是每一个较早的提交，所以对旧提交执行 <code>git checkout &lt;commit&gt;</code> 不在覆盖范围内。更多细节请参见<a href="/docs/how-it-works/">工作原理</a>。</p>
+
+  <h2>安全地应对</h2>
+  <ol class="steps">
+    <li><strong>在切换任何东西之前先检查项目。</strong>将 zip、文件夹或链接拖到 GitStrip 上。如果是链接，请告诉它你被要求使用的分支：在<a href="/docs/command-line/">命令行</a>中运行 <code>gitstrip-scan https://github.com/owner/task --ref docs</code> 效果相同。</li>
+    <li><strong>不要切换到 GitStrip 发出警告的分支</strong>，也不要在那个仓库中弹出储藏或恢复被删除的文件。</li>
+    <li><strong>如有需要，在托管网站上阅读另一个分支。</strong>在网页中浏览文件不会在你的电脑上运行任何东西。看看这个分支相比默认分支新增了什么。</li>
+    <li><strong>请对方用别的方式提供说明。</strong>“能否把配置说明放在主分支的 README 里，或者作为文档发给我？”是一个合理的请求。真正的评审者不会介意。</li>
+    <li><strong>只在沙盒中运行它。</strong>如果你必须在那个分支上工作，请在 GitStrip 的<a href="/docs/sandbox/">沙盒</a>、虚拟机，或一个没有登录你任何账户的云环境中进行。</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>在清理后的副本中切换分支。</strong>GitStrip 会清空每个 hooks 文件夹，并根据一份简短的安全列表重建每个 git 配置，所以在清理过的仓库中检出任何分支都不会运行 git 钩子。但分支带来的文件中仍可能有编辑器任务和安装脚本，这就是这些警告之所以重要的原因。</p>
+  </div>
+
+  <p class="quiet">已经切换了分支并运行了某些东西？请按照<a href="/zh-hans/if-you-ran-it/">如果你已经运行了，该怎么办</a>操作。</p>
+</article>

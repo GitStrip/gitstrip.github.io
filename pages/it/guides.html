@@ -1,0 +1,28 @@
+title: Guide: controllare un test di programmazione prima di eseguirlo
+description: Guide pratiche per chi riceve un compito da svolgere a casa: checklist, controlli a mano, hook di git negli zip, il trucco dell’altro branch e gli script di npm.
+---
+<article class="prose">
+  <h1>Guide</h1>
+  <p class="lede">Guide pratiche per sviluppatori che hanno ricevuto un progetto da qualcuno che non conoscono. Ognuna spiega un trucco usato nei falsi colloqui di lavoro, come riconoscerlo senza eseguire niente e cosa fare invece.</p>
+
+  <h2>Prima di aprire qualsiasi cosa</h2>
+  <ul>
+    <li><a href="/it/guides/is-this-coding-test-safe/">Questo test di programmazione è sicuro? Una checklist prima di aprirlo</a>: cosa guardare nel recruiter, nei file e nelle istruzioni, e cosa fare se qualcosa non torna.</li>
+    <li><a href="/it/guides/check-a-project-by-hand/">Come controllare un progetto a mano senza eseguirlo</a>: comandi di sola lettura per macOS e Linux che trovano hook, task dell’editor, script di installazione e file camuffati, e dove non bastano.</li>
+  </ul>
+
+  <h2>Come funzionano i trucchi</h2>
+  <ul>
+    <li><a href="/it/guides/git-hooks-in-a-zip/">Hook di git in uno zip</a>: perché un repository compresso in uno zip può eseguire codice al tuo primo comando git mentre un clone non può, compresi <code>core.hooksPath</code>, <code>core.fsmonitor</code> e i repository bare.</li>
+    <li><a href="/it/guides/the-other-branch-trick/">Il trucco dell’altro branch</a>: perché il branch che ti mostrano è pulito, cosa riportano sul disco <code>git checkout</code>, <code>git stash</code> e <code>git reset --hard</code>, e come comportarti.</li>
+    <li><a href="/it/guides/npm-install-scripts/">Cosa esegue davvero npm install</a>: script di installazione, dipendenze, impostazioni dei gestori di pacchetti e lock file in npm, Yarn, pnpm e bun, e cosa non copre <code>--ignore-scripts</code>.</li>
+  </ul>
+
+  <h2>Altro</h2>
+  <ul>
+    <li><a href="/it/fake-job-interview-scam/">Come funziona la truffa del falso colloquio di lavoro</a>, dal primo messaggio al furto.</li>
+    <li><a href="/it/if-you-ran-it/">Cosa fare se l’hai già eseguito</a>, passo dopo passo.</li>
+    <li><a href="/docs/">La documentazione di GitStrip</a>, compresi <a href="/docs/how-it-works/">come funziona</a> e la <a href="/docs/sandbox/">sandbox</a>.</li>
+    <li><a href="/rules/">Ogni regola che GitStrip controlla</a>, con cosa trova ciascuna e cosa fa GitStrip al riguardo.</li>
+  </ul>
+</article>

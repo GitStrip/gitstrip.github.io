@@ -1,0 +1,69 @@
+title: Ist dieser Programmiertest sicher? Eine Checkliste, bevor du ihn öffnest
+description: Eine praktische Checkliste für Entwickler mit Probeaufgabe oder Interviewprojekt: was du beim Recruiter, bei den Dateien und bei den Anweisungen prüfen solltest.
+---
+<article class="prose">
+  <h1>Ist dieser Programmiertest sicher? Eine Checkliste, bevor du ihn öffnest</h1>
+  <p class="lede">Geh diese Liste durch, bevor du ein Projekt, das dir jemand geschickt hat, entpackst, klonst, öffnest oder ausführst. Das dauert zehn Minuten. Für keinen der Punkte musst du etwas ausführen, und jeder Punkt, den du abhakst, ist ein Grund, langsamer zu machen – kein Beweis für Betrug.</p>
+
+  <p>Echte Arbeitgeber verschicken durchaus Probeaufgaben, und die meisten sind harmlos. Der <a href="/de/fake-job-interview-scam/">Betrug mit gefälschten Vorstellungsgesprächen</a> funktioniert, weil er sie genau nachahmt. Die Fragen unten zielen auf die Details, in denen er sich unterscheidet.</p>
+
+  <h2>Der Recruiter und die Firma</h2>
+  <ul>
+    <li>Der erste Kontakt kam aus dem Nichts, über LinkedIn, Telegram, Discord, Slack, X oder eine private E-Mail-Adresse.</li>
+    <li>Die Stelle ist remote, senior und weit über Marktniveau bezahlt, und kaum jemand hat nach deiner Erfahrung gefragt.</li>
+    <li>Der Prozess überspringt Schritte: kein Gespräch mit einem Entwickler, keine Beschreibung des Teams, direkt zum Test.</li>
+    <li>Das Profil des Recruiters ist neu, hat kaum echte Kontakte oder nutzt ein Foto, das auch unter anderen Namen auftaucht.</li>
+    <li>Die Website der Firma ist neu, ihre Mitarbeitenden lassen sich nirgendwo sonst finden, oder ihre Domain passt nicht zu der E-Mail-Adresse, von der aus du kontaktiert wurdest.</li>
+    <li>Auf eine einfache Frage zur Stelle bekommst du eine vage Antwort, oder das Gespräch kehrt sofort zum Test zurück.</li>
+  </ul>
+  <p class="quiet">Prüfe die Firma über einen Weg, den du selbst gefunden hast: ihre offizielle Website, eine bekannte Mitarbeiterin oder einen bekannten Mitarbeiter oder ein Handelsregister. Verlass dich nicht auf Links, die der Recruiter geschickt hat.</p>
+
+  <h2>Das Projekt</h2>
+  <p>Die meisten dieser Fragen kannst du allein anhand der Dateiliste beantworten. <a href="/de/guides/check-a-project-by-hand/">Ein Projekt von Hand prüfen</a> zeigt, wie du den Inhalt eines Archivs auflistest, ohne es zu entpacken.</p>
+  <ul>
+    <li>Es ist ein Zip, das einen <code>.git</code>-Ordner enthält. Ein als Zip heruntergeladenes Repository bringt seine Hooks und Einstellungen mit, was ein Klon nie tut. Siehe <a href="/de/guides/git-hooks-in-a-zip/">warum Git-Hooks in einem Zip gefährlich sind</a>.</li>
+    <li>Es enthält <code>node_modules</code>, ein <code>.venv</code> oder Build-Ausgaben wie <code>.next</code> oder <code>dist</code>. Eine echte Aufgabe hat keinen Grund, sie mitzuliefern, und sie können alles Mögliche enthalten (<a href="/rules/node-modules/">mitgelieferte node_modules</a>, <a href="/rules/python-venv/">mitgelieferte Python-Umgebungen</a>, <a href="/rules/build-output/">Build-Ausgaben</a>).</li>
+    <li>Es enthält einen <code>.vscode</code>- oder <code>.idea</code>-Ordner, ein <code>.devcontainer</code> oder Einstellungen für einen KI-Programmierassistenten. Diese können Befehle ausführen, sobald sich der Ordner öffnet (<a href="/rules/vscode/">VS Code</a>, <a href="/rules/jetbrains/">JetBrains</a>, <a href="/rules/devcontainer/">Dev-Container</a>, <a href="/rules/ai-assistant/">KI-Assistenten</a>).</li>
+    <li><code>package.json</code> hat ein <code>preinstall</code>-, <code>postinstall</code>- oder <code>prepare</code>-Skript, oder das Projekt hat eine <code>.npmrc</code>, <code>.yarnrc.yml</code> oder <code>.pnpmfile.cjs</code>. Siehe <a href="/de/guides/npm-install-scripts/">was npm install wirklich ausführt</a>.</li>
+    <li>Es gibt Dateien ohne erkennbaren Zweck: eine Schrift, ein Bild oder eine Datendatei an einem seltsamen Ort, eine große Binärdatei oder ein Archiv im Archiv.</li>
+    <li>Das Archiv ist passwortgeschützt oder kommt als Disk-Image (<code>.dmg</code>) oder Installationspaket (<code>.pkg</code>). Für ein Code-Review braucht man keins von beiden.</li>
+    <li>Das Projekt ist ein Link zu einem Repository, dessen Standard-Branch fast leer ist, während die „eigentliche“ Arbeit auf einem anderen Branch liegt.</li>
+  </ul>
+
+  <h2>Die Anweisungen</h2>
+  <ul>
+    <li>Du sollst das Projekt noch vor jedem technischen Gespräch ausführen, oft „nur um zu prüfen, ob es läuft“.</li>
+    <li>Du sollst den Branch wechseln, zum Beispiel mit <code>git checkout docs</code> „für die Hinweise zur Einrichtung“. Das ist <a href="/de/guides/the-other-branch-trick/">der Trick mit dem anderen Branch</a>.</li>
+    <li>Du sollst es in einem bestimmten Editor öffnen und dem Ordner oder den Autoren vertrauen, wenn du gefragt wirst.</li>
+    <li>Du sollst ein Setup-Skript, einen <code>curl … | sh</code>-Befehl oder einen Befehl ausführen, den du vorher nicht lesen kannst.</li>
+    <li>Du sollst den Virenschutz, Gatekeeper oder eine andere Sicherheitsprüfung abschalten, weil das Projekt „fälschlicherweise gemeldet wird“.</li>
+    <li>Das Projekt braucht eine <code>.env</code>-Datei oder einen API-Schlüssel, den der Recruiter separat schickt.</li>
+    <li>Von dir wird erwartet, all das während einer Bildschirmfreigabe zu erledigen, während jemand zusieht und die Uhr läuft.</li>
+    <li>Die Aufgabe besteht darin, einen Fehler zu beheben oder eine Funktion hinzuzufügen, aber die Anweisungen beschäftigen sich mehr damit, wie das Projekt gestartet wird, als mit dem eigentlichen Problem.</li>
+  </ul>
+
+  <h2>Fragen, die du dem Recruiter stellen solltest</h2>
+  <p>Fragen kosten einen echten Arbeitgeber nichts. Ein Betrüger antwortet oft einfach nicht mehr.</p>
+  <ul>
+    <li>Wer hat die Aufgabe geschrieben, und wer bespricht sie mit mir?</li>
+    <li>Kann ich den Code lesen und meine Lösung schicken, ohne ihn auf meinem eigenen Computer auszuführen?</li>
+    <li>Können die Hinweise zur Einrichtung in die README auf dem Haupt-Branch?</li>
+    <li>Kann ich das Projekt stattdessen in einer virtuellen Maschine oder einer Cloud-Umgebung ausführen?</li>
+  </ul>
+
+  <h2>Wenn du etwas davon abgehakt hast</h2>
+  <ol class="steps">
+    <li><strong>Entpacke, öffne und führe noch nichts aus.</strong> Lass das Zip gezippt und das Repository ungeklont.</li>
+    <li><strong>Prüfe es mit GitStrip.</strong> Lege das Zip, den Ordner oder den Link auf der App ab, oder führe unter Linux <code>gitstrip-scan task.zip</code> aus. GitStrip zeigt jeden Hook, jede Einstellung und jedes Skript, das laufen würde, als reinen Text an, prüft die anderen Branches und erstellt eine bereinigte Kopie. Siehe <a href="/docs/using-the-app/">die App verwenden</a> und <a href="/docs/command-line/">die Befehlszeile</a>.</li>
+    <li><strong>Lies den Code, den du ausführen würdest.</strong> Eine bereinigte Kopie enthält nichts, was von selbst läuft, aber der eigene Code des Projekts kann trotzdem bösartig sein (<a href="/rules/residual-project-code/">was GitStrip nicht abdecken kann</a>). Sieh dir die Startdateien an und alles, was etwas herunterlädt, decodiert oder ausführt.</li>
+    <li><strong>Führe es nur in einer Sandbox aus.</strong> Die <a href="/docs/sandbox/">Sandbox</a> von GitStrip führt das Projekt in einer virtuellen Linux-Maschine aus, die eine Kopie des Projekts sieht und sonst nichts von deinem Computer.</li>
+    <li><strong>Bewahre die Nachrichten auf.</strong> Stellt sich heraus, dass es Betrug ist, sind die Nachrichten, das Profil des Recruiters und die Datei Beweise. GitStrip bewahrt ein verschlüsseltes Protokoll auf, das du als PDF exportieren kannst (<a href="/docs/evidence-and-reporting/">Beweise und Meldung</a>).</li>
+    <li><strong>Lass es bleiben, wenn die Antworten nicht zusammenpassen.</strong> Ein verpasstes Vorstellungsgespräch kostet dich weit weniger als deine Schlüssel, Accounts oder deine Wallet.</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>Schon ausgeführt?</strong> Hör hier auf und folge der Anleitung <a href="/de/if-you-ran-it/">was zu tun ist, wenn du den Programmiertest ausgeführt hast</a>. Fang auf einem anderen Gerät an.</p>
+  </div>
+
+  <p class="quiet">Auch ein unauffälliges Ergebnis bei dieser Checkliste ist keine Garantie. Betrüger passen sich an, und manche Aufgaben sehen völlig normal aus. Jedes Projekt vor dem Öffnen zu prüfen kostet weniger, als zu beurteilen, welche verdächtig aussehen.</p>
+</article>

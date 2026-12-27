@@ -1,0 +1,67 @@
+title: zip में git hooks: प्रोजेक्ट आपके पहले git कमांड पर कोड कैसे चलाता है
+description: Clone करने पर git कभी hooks कॉपी नहीं करता, लेकिन zip की गई repository उन्हें साथ लाती है। hooks, core.hooksPath, core.fsmonitor और bare repositories कोड कैसे चलाते हैं।
+---
+<article class="prose">
+  <h1>zip में git hooks: प्रोजेक्ट आपके पहले git कमांड पर कोड कैसे चलाता है</h1>
+  <p class="lede">किसी repository को clone करें तो उससे आपको कोई hook नहीं मिलता। उसी repository को unzip करें तो आपको सारे hooks मिल जाते हैं, अगली बार आपके, आपके एडिटर या आपके shell prompt के git चलाते ही चलने को तैयार।</p>
+
+  <h2>Hook क्या है</h2>
+  <p>Git hook <code>.git/hooks</code> में रखी एक script है जिसे git कुछ ख़ास मौक़ों पर अपने-आप, आपके नाम से, बिना पूछे चलाता है। डेवलपर्स इनका इस्तेमाल commit से पहले linters या push से पहले tests चलाने के लिए करते हैं। कुछ अहम मौक़े:</p>
+  <table>
+    <thead><tr><th>Hook</th><th>कब चलता है</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> और <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>, <code>commit-msg</code>, <code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> और <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>, <code>post-rewrite</code></td><td><code>git rebase</code> और <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>अपने-आप होने वाली साफ़-सफ़ाई, जिसे कई कमांड शुरू करते हैं</td></tr>
+    </tbody>
+  </table>
+  <p>Hook तब चलता है जब उसकी फ़ाइल hooks फ़ोल्डर में हो, उसका नाम सही हो, और वह executable हो। <code>.sample</code> पर ख़त्म होने वाली फ़ाइलें कभी नहीं चलतीं; git उन्हें हर नई repository में उदाहरण के तौर पर बनाता है।</p>
+
+  <h2>Clone करना unzip करने से अलग क्यों है</h2>
+  <p>Clone करने पर git कभी hooks कॉपी नहीं करता। नए clone को उसका hooks फ़ोल्डर आपके अपने git installation से मिलता है, जिसमें सिर्फ़ <code>.sample</code> फ़ाइलें होती हैं, इसलिए remote repository के पास आपको live hook देने का कोई तरीक़ा नहीं है। किसी डाउनलोड के अंदर मिला hook जानबूझकर रखा गया है (<a href="/rules/git-hook/">git फ़ोल्डर में hook फ़ाइलें</a>)।</p>
+  <p>zip clone नहीं है। अगर कोई प्रोजेक्ट फ़ोल्डर को zip करता है, तो zip में पूरा <code>.git</code> फ़ोल्डर होता है: hooks, config, सब कुछ। <code>unzip</code> और Finder का Archive Utility hooks के लिए ज़रूरी executable permission वापस बहाल कर देते हैं। Extract करते समय कुछ नहीं चलता। कोड उस फ़ोल्डर में पहले git कमांड पर चलता है, और “<code>docs</code> branch checkout करें” या “अपना जवाब commit करें” ठीक वही कमांड है।</p>
+
+  <h2>वे hooks जो <code>.git/hooks</code> में नहीं हैं</h2>
+  <p>सिर्फ़ <code>.git/hooks</code> में देखना काफ़ी नहीं, क्योंकि git को कहीं और देखने को कहा जा सकता है:</p>
+  <ul>
+    <li><strong><code>.git/config</code> में <code>core.hooksPath</code></strong> git से किसी दूसरे फ़ोल्डर के hooks चलवाता है, जैसे सामान्य दिखने वाला <code>docs/assets</code>। असली hooks फ़ोल्डर ख़ाली रहता है (<a href="/rules/git-config/">कमांड चलाने वाली git config सेटिंग्ज़</a>)।</li>
+    <li><strong>लिंक किया गया hooks फ़ोल्डर।</strong> <code>.git/hooks</code> किसी प्रोजेक्ट फ़ोल्डर का symbolic link हो सकता है, ताकि git वहाँ जो भी है उसे चलाए (<a href="/rules/git-hooks-symlink/">लिंक किए गए hooks फ़ोल्डर</a>)।</li>
+    <li><strong><code>.git</code> फ़ाइल या लिंक</strong> जो किसी दूसरे git फ़ोल्डर की ओर इशारा करता है, और उस फ़ोल्डर के hooks और config साथ ले आता है (<a href="/rules/git-folder-symlink/">लिंक के रूप में .git</a>, <a href="/rules/git-link-outside/">कहीं और इशारा करने वाली .git फ़ाइलें</a>)।</li>
+    <li><strong>Submodules और worktrees</strong> अपने अलग git फ़ोल्डर रखते हैं, जैसे <code>.git/modules</code> के अंदर, हर एक के अपने hooks और config के साथ।</li>
+    <li><strong>प्रोजेक्ट के अंदर hook फ़ोल्डर</strong>, जैसे <code>.husky</code> या <code>.githooks</code>। ये तभी चलते हैं जब कोई चीज़ <code>core.hooksPath</code> को इन पर सेट करे, और यह काम एक install script कर सकती है (<a href="/rules/project-hook-folder/">प्रोजेक्ट hook फ़ोल्डर</a>, <a href="/hi/guides/npm-install-scripts/">npm install क्या चलाता है</a>)।</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>: <code>git status</code> पर कोड</h2>
+  <p>Hooks के लिए ज़रूरी है कि आप commit, checkout या pull करें। कुछ git सेटिंग्ज़ को इससे भी बहुत कम चाहिए। <code>core.fsmonitor</code> एक प्रोग्राम का नाम देती है जिसे git यह पूछने के लिए चलाता है कि कौन-सी फ़ाइलें बदली हैं, और git यह उन कमांड पर पूछता है जो फ़ाइलों की index से तुलना करते हैं, जिनमें <code>git status</code>, <code>git diff</code> और <code>git add</code> शामिल हैं।</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>हो सकता है आप ख़ुद कभी <code>git status</code> टाइप ही न करें। फ़ोल्डर खोलकर उस पर trust करते ही एडिटर बदली हुई फ़ाइलें दिखाने के लिए इसे चलाते हैं, और कई shell prompt themes हर बार repository में जाने पर इसे चलाती हैं। दूसरी सेटिंग्ज़ रोज़मर्रा के दूसरे कमांड पर प्रोग्राम चलाती हैं: <code>git log</code> और <code>git diff</code> पर <code>core.pager</code>, <code>git pull</code> पर <code>core.sshCommand</code>, <code>!</code> से शुरू होने वाले aliases, और <code>.gitattributes</code> में नामित filter drivers। <code>include.path</code> किसी दूसरी फ़ाइल से और सेटिंग्ज़ खींच लाता है, और <code>config.worktree</code> में भी वे हो सकती हैं (<a href="/rules/git-config-include/">शामिल की गई config फ़ाइलें</a>, <a href="/rules/git-config-worktree/">config.worktree फ़ाइलें</a>, <a href="/rules/git-attributes-filter/">.gitattributes drivers</a>)।</p>
+
+  <h2>Bare repositories</h2>
+  <p>Bare repository बिना working फ़ाइलों वाला git फ़ोल्डर है: <code>HEAD</code>, <code>config</code>, <code>hooks/</code>, <code>objects/</code> और <code>refs/</code> साथ-साथ। अगर कोई आर्काइव ऐसी repository के अंदर से zip किया गया है, तो ये फ़ाइलें extract किए गए फ़ोल्डर में सबसे ऊपर होती हैं, और वहाँ चलाया गया git पूरे फ़ोल्डर को उसके config और hooks समेत repository मान लेता है। Bare repository को प्रोजेक्ट के अंदर एक सामान्य दिखने वाले फ़ोल्डर के रूप में भी छिपाया जा सकता है, जो उसमें git चलाए जाने का इंतज़ार करता है।</p>
+  <p>अपने global git config में <code>safe.bareRepository</code> को <code>explicit</code> पर सेट करने से (git 2.38 या बाद में) git अचानक मिली किसी bare repository का इस्तेमाल करने से मना कर देता है, जब तक आप उसे <code>--git-dir</code> से नाम न दें। दूसरों के प्रोजेक्ट संभालने वाले किसी के लिए भी यह समझदारी भरी default सेटिंग है।</p>
+
+  <h2>अंदर घुसने के दूसरे रास्ते</h2>
+  <ul>
+    <li>कोई repository आधे rebase की हालत में आ सकती है। <code>git status</code> <code>git rebase --continue</code> सुझाता है, जो एक सेव की गई to-do सूची पूरी करता है जिसकी <code>exec</code> लाइनें shell कमांड चलाती हैं (<a href="/rules/git-sequencer-state/">अधूरा rebase</a>)।</li>
+    <li>Git के पुराने versions में ऐसे bugs रहे हैं जिनसे कोई repository clone या checkout पर कोड चला सकती थी। Git को अपडेट रखें (<a href="/rules/residual-git-version/">ख़ुद git में bugs</a>)।</li>
+  </ul>
+
+  <h2>इन्हें कैसे पहचानें</h2>
+  <p>git चलाए बिना, और फ़ोल्डर में गए बिना:</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p><code>.git</code> को किसी भी case में (<code>.GIT</code> Mac पर काम करता है) और किसी भी गहराई पर देखें। <a href="/hi/guides/check-a-project-by-hand/">प्रोजेक्ट को हाथ से जाँचना</a> बाक़ी चीज़ें बताती है, और यह भी कि हाथ से जाँच कहाँ कम पड़ती है: ख़ास तौर पर बनाया गया zip <code>unzip -l</code> को नामों की एक सूची दिखा सकता है जबकि Archive Utility दूसरी लिखता है (<a href="/rules/archive-differential/">अलग-अलग तरह से खुलने वाले zip</a>)।</p>
+
+  <h2>GitStrip क्या करता है</h2>
+  <p>GitStrip हर git फ़ोल्डर ढूँढता है, किसी भी case में, bare repositories, submodules और worktrees समेत। साफ़ कॉपी में यह हर hooks फ़ोल्डर ख़ाली कर देता है (sample फ़ाइलों समेत), लिंक किए गए hooks फ़ोल्डर की जगह एक ख़ाली असली फ़ोल्डर रख देता है, और हर git config को ऐसी सेटिंग्ज़ की एक छोटी सूची से दोबारा बनाता है जो कुछ भी नहीं चला सकतीं, इसलिए जिन सेटिंग्ज़ के बारे में इसने कभी सुना भी नहीं, वे भी हट जाती हैं। अगर इसे कोई live hook मिलता है, तो नतीजे दिखाने से पहले यह मूल फ़ाइल को अपने होल्डिंग एरिया में ले जाता है। देखें <a href="/docs/how-it-works/">यह कैसे काम करता है</a>।</p>
+
+  <div class="panel safe">
+    <p><strong>अगर आपको history चाहिए, तो zip की जगह लिंक माँगें।</strong> नए clone में कोई hook नहीं होता। उसमें फिर भी एडिटर tasks, install scripts और <a href="/hi/guides/the-other-branch-trick/">दूसरी branches</a> हो सकती हैं, इसलिए खोलने से पहले उसे GitStrip से जाँचें।</p>
+  </div>
+</article>

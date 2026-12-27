@@ -1,0 +1,69 @@
+title: Este teste de programação é seguro? Um checklist antes de abri-lo
+description: Checklist prático para quem recebeu uma tarefa para fazer em casa ou um projeto de entrevista: o que verificar no recrutador, nos arquivos e nas instruções.
+---
+<article class="prose">
+  <h1>Este teste de programação é seguro? Um checklist antes de abri-lo</h1>
+  <p class="lede">Percorra esta lista antes de extrair, clonar, abrir ou executar um projeto que alguém enviou a você. Leva dez minutos. Nenhuma das verificações exige executar nada, e cada item que você marcar é um motivo para ir com calma, não uma prova de golpe.</p>
+
+  <p>Empregadores de verdade enviam tarefas para fazer em casa, e a maioria é inofensiva. O <a href="/pt-br/fake-job-interview-scam/">golpe da entrevista de emprego falsa</a> funciona porque as imita de perto. As perguntas abaixo tratam dos detalhes que mudam.</p>
+
+  <h2>O recrutador e a empresa</h2>
+  <ul>
+    <li>O primeiro contato veio do nada, pelo LinkedIn, Telegram, Discord, Slack, X ou por um endereço de e-mail pessoal.</li>
+    <li>A vaga é remota, sênior e paga bem acima do mercado, e ninguém perguntou muito sobre a sua experiência.</li>
+    <li>O processo pula etapas: nenhuma conversa com um engenheiro, nenhuma descrição da equipe, direto para um teste.</li>
+    <li>O perfil do recrutador é novo, tem poucas conexões reais ou usa uma foto que aparece com outros nomes.</li>
+    <li>O site da empresa é recente, os funcionários não aparecem em nenhum outro lugar, ou o domínio não corresponde ao endereço de e-mail que entrou em contato com você.</li>
+    <li>Quando você faz uma pergunta simples sobre a vaga, a resposta é vaga ou o assunto volta para o teste.</li>
+  </ul>
+  <p class="quiet">Verifique a empresa por um caminho que você mesmo encontrou: o site oficial, um funcionário que você conhece ou um registro de empresas. Não confie nos links que o recrutador enviou.</p>
+
+  <h2>O projeto</h2>
+  <p>Dá para responder à maioria destas só pela lista de arquivos. <a href="/pt-br/guides/check-a-project-by-hand/">Verificar um projeto manualmente</a> mostra como listar um arquivo compactado sem extraí-lo.</p>
+  <ul>
+    <li>É um zip que contém uma pasta <code>.git</code>. Um repositório baixado como zip traz seus hooks e configurações, o que um clone nunca faz. Veja <a href="/pt-br/guides/git-hooks-in-a-zip/">por que hooks do git em um zip são perigosos</a>.</li>
+    <li>Inclui <code>node_modules</code>, um <code>.venv</code> ou saída de build como <code>.next</code> ou <code>dist</code>. Uma tarefa de verdade não tem motivo para trazê-los, e eles podem conter qualquer coisa (<a href="/rules/node-modules/">node_modules incluídos</a>, <a href="/rules/python-venv/">ambientes Python incluídos</a>, <a href="/rules/build-output/">saída de build</a>).</li>
+    <li>Contém uma pasta <code>.vscode</code> ou <code>.idea</code>, um <code>.devcontainer</code> ou configurações de um assistente de programação com IA. Eles podem executar comandos quando a pasta é aberta (<a href="/rules/vscode/">VS Code</a>, <a href="/rules/jetbrains/">JetBrains</a>, <a href="/rules/devcontainer/">dev containers</a>, <a href="/rules/ai-assistant/">assistentes de IA</a>).</li>
+    <li>O <code>package.json</code> tem um script <code>preinstall</code>, <code>postinstall</code> ou <code>prepare</code>, ou o projeto tem um <code>.npmrc</code>, <code>.yarnrc.yml</code> ou <code>.pnpmfile.cjs</code>. Veja <a href="/pt-br/guides/npm-install-scripts/">o que o npm install realmente executa</a>.</li>
+    <li>Há arquivos sem propósito óbvio: uma fonte, imagem ou arquivo de dados num lugar estranho, um binário grande ou um arquivo compactado dentro do arquivo compactado.</li>
+    <li>O arquivo compactado é protegido por senha, ou vem como imagem de disco (<code>.dmg</code>) ou instalador (<code>.pkg</code>). Uma revisão de código nunca precisa de nenhum dos dois.</li>
+    <li>O projeto é um link para um repositório cujo branch padrão está quase vazio, com o trabalho “de verdade” em outro branch.</li>
+  </ul>
+
+  <h2>As instruções</h2>
+  <ul>
+    <li>Você precisa executar o projeto antes de qualquer conversa técnica, muitas vezes “só para ver se funciona”.</li>
+    <li>Pedem que você troque de branch, por exemplo <code>git checkout docs</code> “para ver as instruções de configuração”. Esse é <a href="/pt-br/guides/the-other-branch-trick/">o truque do outro branch</a>.</li>
+    <li>Pedem que você abra o projeto em um editor específico e confie na pasta ou nos autores quando o editor perguntar.</li>
+    <li>Pedem que você rode um script de configuração, um comando <code>curl … | sh</code> ou um comando que você não consegue ler antes.</li>
+    <li>Pedem que você desative o antivírus, o Gatekeeper ou outra verificação de segurança porque o projeto “é marcado por engano”.</li>
+    <li>O projeto precisa de um arquivo <code>.env</code> ou de uma chave de API que o recrutador vai enviar separadamente.</li>
+    <li>Esperam que você faça tudo isso compartilhando a tela, com alguém olhando e o relógio correndo.</li>
+    <li>A tarefa é corrigir um bug ou adicionar uma funcionalidade, mas as instruções falam mais de como executar o projeto do que do problema.</li>
+  </ul>
+
+  <h2>Perguntas que vale a pena fazer ao recrutador</h2>
+  <p>Fazer perguntas não custa nada a um empregador de verdade. Um golpista muitas vezes para de responder.</p>
+  <ul>
+    <li>Quem escreveu a tarefa e quem vai revisá-la comigo?</li>
+    <li>Posso ler o código e enviar minha resposta sem executá-lo no meu próprio computador?</li>
+    <li>As instruções de configuração podem ficar no README do branch principal?</li>
+    <li>Posso executá-lo em uma máquina virtual ou em um ambiente na nuvem?</li>
+  </ul>
+
+  <h2>Se você marcou algum destes itens</h2>
+  <ol class="steps">
+    <li><strong>Não extraia, não abra e não execute nada ainda.</strong> Deixe o zip compactado e o repositório sem clonar.</li>
+    <li><strong>Verifique com o GitStrip.</strong> Solte o zip, a pasta ou o link no app, ou rode <code>gitstrip-scan task.zip</code> no Linux. Ele mostra cada hook, configuração e script que seria executado, como texto simples, verifica os outros branches e cria uma cópia limpa. Veja <a href="/docs/using-the-app/">como usar o app</a> e <a href="/docs/command-line/">a linha de comando</a>.</li>
+    <li><strong>Leia o código que você executaria.</strong> Uma cópia limpa não tem nada que seja executado sozinho, mas o próprio código do projeto ainda pode ser malicioso (<a href="/rules/residual-project-code/">o que o GitStrip não consegue cobrir</a>). Olhe os arquivos de inicialização e qualquer coisa que baixe, decodifique ou execute algo.</li>
+    <li><strong>Execute apenas em uma sandbox.</strong> A <a href="/docs/sandbox/">sandbox</a> do GitStrip executa o projeto em uma máquina virtual Linux que vê uma cópia do projeto e nada mais do seu computador.</li>
+    <li><strong>Guarde as mensagens.</strong> Se for um golpe, as mensagens, o perfil do recrutador e o arquivo são evidências. O GitStrip guarda um registro criptografado que você pode exportar como PDF (<a href="/docs/evidence-and-reporting/">evidências e denúncias</a>).</li>
+    <li><strong>Desista se as respostas não fizerem sentido.</strong> Perder uma entrevista custa muito menos do que perder suas chaves, contas ou carteira.</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>Já executou?</strong> Pare aqui e siga <a href="/pt-br/if-you-ran-it/">o que fazer se você executou o teste de programação</a>. Comece em outro dispositivo.</p>
+  </div>
+
+  <p class="quiet">Passar limpo por este checklist também não é garantia. Golpistas se adaptam, e algumas tarefas parecem totalmente normais. Verificar cada projeto antes de abri-lo sai mais barato do que tentar julgar quais parecem suspeitos.</p>
+</article>

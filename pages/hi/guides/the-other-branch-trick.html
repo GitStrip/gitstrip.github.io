@@ -1,0 +1,63 @@
+title: दूसरी branch वाली चाल: "git checkout docs" ही ख़तरनाक कदम क्यों है
+description: Recruiter की repository branch बदलने तक साफ़ क्यों दिखती है, git checkout, stash और reset डिस्क पर क्या वापस लाते हैं, और इससे सुरक्षित रूप से कैसे निपटें।
+---
+<article class="prose">
+  <h1>दूसरी branch वाली चाल: “git checkout docs” ही ख़तरनाक कदम क्यों है</h1>
+  <p class="lede">आपको दिखाई गई branch साफ़ है। आप उसे पढ़ते हैं, कुछ नहीं मिलता, और फिर अगला निर्देश मानते हैं: “setup notes <code>docs</code> branch पर हैं”। Branch बदलना ही वह कदम है जो payload को आपकी डिस्क पर ले आता है।</p>
+
+  <h2>आपको दिखने वाली branch साफ़ क्यों हो सकती है</h2>
+  <p>एक git repository में हर branch, tag और stash होता है, लेकिन एक समय में सिर्फ़ एक branch फ़ाइलों के रूप में checkout होती है। बाक़ी सब <code>.git/objects</code> के अंदर compressed रूप में रहता है। जब आप किसी प्रोजेक्ट को देखते हैं, चाहे host की वेबसाइट पर, zip में या Finder में, तो आपको एक branch दिखती है और बाक़ियों का कुछ भी नहीं।</p>
+  <p>स्कैमर इसी का फ़ायदा उठाते हैं। Default branch में एक भरोसेमंद ऐप होता है जिसमें अपने-आप चलने वाली कोई चीज़ नहीं होती, इसलिए सरसरी नज़र, या सिर्फ़ डिस्क की फ़ाइलें पढ़ने वाला scanner, कुछ नहीं पाता। Payload किसी दूसरी branch पर होता है जिसका नाम <code>docs</code>, <code>dev</code>, <code>setup</code> या <code>feature/auth</code> जैसा मामूली होता है, और निर्देश आपको वहीं भेजते हैं।</p>
+
+  <h2>Branch बदलने से डिस्क पर क्या आता है</h2>
+  <p><code>git checkout docs</code> या <code>git switch docs</code> फ़ोल्डर की फ़ाइलों को उस branch की फ़ाइलों से बदल देता है। Branch जो कुछ भी जोड़ती है, वह तुरंत डिस्क पर आ जाता है, जैसे:</p>
+  <ul>
+    <li><strong>एडिटर सेटिंग्ज़</strong>, जैसे एक <code>.vscode/tasks.json</code> जो अगली बार फ़ोल्डर खुलने पर कोई कमांड चलाता है, या एक JetBrains run configuration (<a href="/rules/vscode/">VS Code सेटिंग्ज़</a>, <a href="/rules/jetbrains/">JetBrains सेटिंग्ज़</a>)।</li>
+    <li><strong>एक नई <code>package.json</code></strong> जिसमें <code>postinstall</code> script है, और उसके बाद “अब <code>npm install</code> चलाएँ” (<a href="/rules/npm-lifecycle/">npm install scripts</a>)। देखें <a href="/hi/guides/npm-install-scripts/">npm install असल में क्या चलाता है</a>।</li>
+    <li><strong>प्रोजेक्ट के अंदर एक hook फ़ोल्डर</strong>, जैसे <code>.husky</code> या <code>.githooks</code>। किसी branch में commit की गई hook फ़ाइलें अपने-आप नहीं चलतीं: git hooks सिर्फ़ hooks फ़ोल्डर से चलाता है, या वहाँ से जहाँ <code>core.hooksPath</code> इशारा करता है। लेकिन एक install script जो <code>core.hooksPath</code> को उस फ़ोल्डर पर सेट कर दे, उन्हें live बना देती है (<a href="/rules/project-hook-folder/">प्रोजेक्ट hook फ़ोल्डर</a>, <a href="/rules/project-hook-folder/">hooks चालू करने वाली scripts</a>)।</li>
+    <li><strong>git repository की तरह बना एक फ़ोल्डर</strong>, अपने config और hooks के साथ, जो अपने अंदर git चलाए जाने का इंतज़ार करता है।</li>
+    <li><strong>एक आर्काइव</strong>, कभी-कभी डेटा जैसा दिखने के लिए नाम बदला हुआ, जिसे प्रोजेक्ट का कोड बाद में खोलता है (<a href="/rules/nested-archive/">आर्काइव के अंदर आर्काइव</a>)।</li>
+    <li><strong>Build tool wrappers और सेटिंग्ज़</strong>, जैसे एक Gradle wrapper जो Gradle को Gradle के अपने सर्वर के बजाय कहीं और से डाउनलोड करता है (<a href="/rules/gradle-wrapper-url/">Gradle wrapper</a>)।</li>
+  </ul>
+  <p>अगर प्रोजेक्ट अपने <code>.git</code> फ़ोल्डर के साथ zip के रूप में आया है, तो checkout ख़ुद भी कोड चला सकता है: <code>.git/hooks</code> में एक <code>post-checkout</code> hook हर बार branch बदलने पर चलता है। यह एक अलग चाल है, जिसे <a href="/hi/guides/git-hooks-in-a-zip/">zip में git hooks</a> में समझाया गया है।</p>
+
+  <h2>हटाई गई फ़ाइलें जो वापस आ जाती हैं</h2>
+  <p>डिस्क की फ़ाइलों से किसी संदिग्ध फ़ोल्डर को delete करने से वह git से delete नहीं होता। अगर <code>.vscode</code> commit किया गया था और आप उसे हटाते हैं, तो git उस हटाने को एक ऐसा बदलाव मानता है जिसे आपने सेव नहीं किया, और कई सामान्य कमांड उसे पलट देते हैं:</p>
+  <ul>
+    <li><code>git checkout -- .</code> या <code>git restore .</code> आपकी delete की गई हर tracked फ़ाइल वापस रख देते हैं।</li>
+    <li><code>git stash</code> आपके बदलाव अलग सेव कर देता है और फ़ोल्डर को आख़िरी commit पर लौटा देता है, इसलिए delete की गई फ़ाइलें फिर दिखने लगती हैं।</li>
+    <li><code>git reset --hard</code> भी यही करता है, और <code>git reset --hard ORIG_HEAD</code> आपको ऐसे commit पर ले जा सकता है जो किसी branch पर नहीं है।</li>
+    <li>Repository के साथ आए stash पर <code>git stash pop</code> या <code>git stash apply</code> वह सब लागू कर देता है जो भेजने वाले ने उसमें सेव किया था।</li>
+  </ul>
+  <p>ये कमांड साफ़-सफ़ाई जैसे लगते हैं, और recruiter इन्हें उसी लहज़े में माँग सकता है जैसे “branch बदलें”।</p>
+
+  <h2>git के बिना यह देखना कि कौन-सी branches हैं</h2>
+  <p>आप फ़ोल्डर में git चलाए बिना, फ़ाइलें पढ़कर branch और tag के नामों की सूची देख सकते हैं (देखें <a href="/hi/guides/check-a-project-by-hand/">प्रोजेक्ट को हाथ से जाँचना</a>):</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>इससे नाम दिखते हैं, सामग्री नहीं। नई repositories अपने refs इसकी जगह <code>.git/reftable</code> फ़ोल्डर में रख सकती हैं, जो सादा टेक्स्ट नहीं है। किसी branch में क्या है यह देखने के लिए आपको git चाहिए, और ठीक यही वह चीज़ है जिसे आपको बिना जाँची repository में नहीं चलाना चाहिए।</p>
+
+  <h2>GitStrip दूसरी branches को कैसे संभालता है</h2>
+  <ul>
+    <li><strong><code>.git</code> फ़ोल्डर वाला zip या फ़ोल्डर।</strong> डिस्क की फ़ाइलें जाँचने के बाद, GitStrip हर branch, remote-tracking branch, tag और stash, और staging area पढ़ता है, और उन्हें उन्हीं नियमों से जाँचता है, आर्काइव समेत। यह ऐसा git के सिर्फ़ पढ़ने वाले कमांड से, refs की एक निजी कॉपी पर करता है जिसे यह ख़ुद बनाता है, इसलिए repository का अपना config और hooks कभी इस्तेमाल नहीं होते और कुछ भी checkout नहीं होता। यह <code>ORIG_HEAD</code> और <code>FETCH_HEAD</code> जैसी फ़ाइलों में नामित commits भी पढ़ता है।</li>
+    <li><strong>GitHub, GitLab या Bitbucket लिंक।</strong> GitStrip host से branches की सूची माँगता है और हर branch का snapshot डाउनलोड करता है, 20 तक, और हर एक को पूरी तरह स्कैन करता है। ज़्यादा हों तो यह बता देता है। कुछ भी clone नहीं होता।</li>
+    <li><strong>वापस आ सकने वाली फ़ाइलें।</strong> अगर GitStrip कोई ऐसी चीज़ हटाता है जिसे git अब भी track करता है, तो यह उन फ़ाइलों की सूची देता है जिन्हें <code>git checkout -- .</code>, <code>git stash</code> या <code>git reset --hard</code> वापस ले आएँगे।</li>
+  </ul>
+  <p>GitStrip git की history में रखी चीज़ें नहीं हटा सकता, इसलिए ये चेतावनियाँ हैं: नतीजे में हर branch का नाम और उसमें क्या है, यह बताया जाता है (<a href="/rules/git-history/">दूसरी branches पर जोखिम भरी सामग्री</a>)। अगर git इंस्टॉल नहीं है, या repository ख़राब है, तो GitStrip बताता है कि दूसरी branches नहीं जाँची गईं (<a href="/rules/git-history-unchecked/">वे branches जो जाँची नहीं जा सकीं</a>)। यह branch tips, tags और stashes जाँचता है, हर पुराना commit नहीं, इसलिए किसी पुराने commit पर <code>git checkout &lt;commit&gt;</code> कवर नहीं होता। ज़्यादा जानकारी <a href="/docs/how-it-works/">यह कैसे काम करता है</a> में है।</p>
+
+  <h2>इससे सुरक्षित रूप से निपटना</h2>
+  <ol class="steps">
+    <li><strong>कुछ भी बदलने से पहले प्रोजेक्ट जाँचें।</strong> zip, फ़ोल्डर या लिंक GitStrip पर डालें। लिंक के लिए, उसे वह branch दें जिसका इस्तेमाल करने को कहा गया है: <a href="/docs/command-line/">command line</a> पर <code>gitstrip-scan https://github.com/owner/task --ref docs</code> भी यही करता है।</li>
+    <li><strong>जिस branch के बारे में GitStrip चेतावनी दे, उस पर न जाएँ</strong>, और उस repository में stashes pop न करें और delete की गई फ़ाइलें restore न करें।</li>
+    <li><strong>ज़रूरत हो तो दूसरी branch host की वेबसाइट पर पढ़ें।</strong> वेब पेज में फ़ाइलें देखने से आपके कंप्यूटर पर कुछ नहीं चलता। देखें कि default branch की तुलना में वह branch क्या जोड़ती है।</li>
+    <li><strong>Notes किसी और तरीक़े से माँगें।</strong> “क्या आप setup notes main branch की README में रख सकते हैं, या उन्हें एक दस्तावेज़ के रूप में भेज सकते हैं?” एक वाजिब अनुरोध है। किसी असली reviewer को इससे कोई आपत्ति नहीं होगी।</li>
+    <li><strong>इसे सिर्फ़ सैंडबॉक्स में चलाएँ।</strong> अगर उस branch पर काम करना ही है, तो GitStrip के <a href="/docs/sandbox/">सैंडबॉक्स</a>, किसी वर्चुअल मशीन, या ऐसे cloud एनवायरनमेंट में करें जिसमें आपका कोई अकाउंट साइन इन न हो।</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>साफ़ कॉपी में branch बदलना।</strong> GitStrip हर hooks फ़ोल्डर ख़ाली कर देता है और हर git config को एक छोटी सुरक्षित सूची से दोबारा बनाता है, इसलिए साफ़ की गई repository की किसी भी branch को checkout करने पर कोई git hook नहीं चलता। Branch जो फ़ाइलें लाती है उनमें फिर भी एडिटर tasks और install scripts हो सकती हैं, इसीलिए चेतावनियाँ मायने रखती हैं।</p>
+  </div>
+
+  <p class="quiet">पहले ही branch बदलकर कुछ चला दिया? <a href="/hi/if-you-ran-it/">अगर आपने चला दिया तो क्या करें</a> का पालन करें।</p>
+</article>

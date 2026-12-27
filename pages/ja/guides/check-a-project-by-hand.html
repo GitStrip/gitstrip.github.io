@@ -1,0 +1,78 @@
+title: プロジェクトを実行せずに手作業で確認する方法
+description: macOS や Linux で読み取り専用のコマンドだけを使って zip やリポジトリの中身を確認し、git フック、エディタのタスク、インストールスクリプト、偽装ファイルを見つける方法。
+---
+<article class="prose">
+  <h1>プロジェクトを実行せずに手作業で確認する方法</h1>
+  <p class="lede">いくつかの読み取り専用コマンドだけで、プロジェクトについて多くのことがわかります：<code>unzip -l</code>、<code>ls</code>、<code>find</code>、<code>file</code>、<code>grep</code>、<code>less</code> です。このガイドでは、macOS と Linux でどこを見ればよいか、そして手作業での確認がどこで通用しなくなるかを説明します。</p>
+
+  <div class="panel warn">
+    <p><strong>確認中のフォルダの中で、git、エディタ、パッケージマネージャ、プロジェクトのスクリプトを決して実行しないでください。</strong><code>git status</code>、<code>git log</code>、さらには <code>git config</code> でさえリポジトリ自身の設定を読み込み、その設定の中にはプログラムを実行するものがあります。エディタはフォルダを開いた瞬間に git やタスクを実行します。<code>npm</code>、<code>yarn</code>、<code>pnpm</code>、<code>pip</code>、<code>make</code>、<code>direnv</code> は、プロジェクトが指示するものを何でも実行します。</p>
+  </div>
+
+  <h2>始める前に</h2>
+  <ul>
+    <li><strong>フォルダの外にとどまります。</strong>多くのシェルプロンプト（Oh My Zsh のテーマ、Starship、Powerlevel10k など）はリポジトリに入るたびに <code>git status</code> を実行し、direnv や mise などのツールはフォルダに移動すると反応します。以下の例のように、すべてのコマンドを親フォルダから実行し、パスを指定してください。</li>
+    <li><strong>ファイルは <code>less</code> か <code>cat -v</code> で読みます。</strong>ファイルには端末の制御文字が含まれていることがあり、どちらのコマンドもそれを解釈せずに表示します。Linux では <code>less -L</code> を使い、システムに設定されている <code>LESSOPEN</code> プリプロセッサを <code>less</code> が無視するようにしてください。</li>
+    <li><strong>リンクを送られた場合は、クローンしないでください。</strong>指定されたブランチを、ホスティングサービスの Web サイトから zip としてダウンロードします。その zip には <code>.git</code> フォルダがないので、フックもありません。ほかのブランチも含まれません。それについては<a href="/ja/guides/the-other-branch-trick/">別ブランチの手口</a>を参照してください。</li>
+  </ul>
+
+  <h2>1. アーカイブを展開せずに一覧表示する</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>Linux では、<code>bsdtar</code> は <code>libarchive-tools</code> パッケージに含まれています。一覧の中で、場所を問わず <code>.git/</code>、<code>.vscode/</code>、<code>.idea/</code>、<code>.devcontainer/</code> のような隠しフォルダ、<code>node_modules/</code>、アーカイブ内のアーカイブ、実行可能になっているファイルを探してください。</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>展開するだけでは何も実行されません。<code>find</code> や <code>file</code> を使いたい場合は、<code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code> で新しい空のフォルダに展開してください。このコマンドは、そのフォルダの外に書き込もうとするエントリを拒否します。作業は引き続き <code>~/inspect</code> から行ってください。</p>
+
+  <h2>2. すべての git フォルダとフックを探す</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p><code>hooks</code> の中で <code>.sample</code> で終わらないファイルはすべて有効なフックです：git はコミット、チェックアウト、マージ、プルなどのときにそれを実行します。フォルダではなくファイルになっている <code>.git</code> は別の場所を指しています（<code>gitdir: …</code>）。<code>cat</code> で読んでください。サブモジュールは独自のフックを <code>.git/modules/*/hooks</code> に置いています。それぞれがなぜ重要かは <a href="/ja/guides/git-hooks-in-a-zip/">zip 内の git フック</a>を、また<a href="/rules/git-hook/">フックファイル</a>、<a href="/rules/git-hooks-symlink/">リンクされたフックフォルダ</a>、<a href="/rules/git-link-outside/">別の場所を指す .git ファイル</a>のルールを参照してください。</p>
+
+  <h2>3. git の設定を読む</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>クローンしたばかりのリポジトリの設定には、<code>[core]</code>、<code>[remote "origin"]</code>、<code>[branch "main"]</code> があるだけで、ほかにはほとんど何もありません。<code>core.hooksPath</code>、<code>core.fsmonitor</code>、<code>core.pager</code>、<code>!</code> で始まるエイリアス、<code>include.path</code> などの設定は、git にプログラムを実行させたり、さらに設定を読み込ませたりします（<a href="/rules/git-config/">コマンドを実行する git 設定</a>、<a href="/rules/git-config-include/">インクルードされる設定ファイル</a>）。<code>rebase-merge</code> フォルダがあれば、リポジトリはリベースの途中の状態で届いており、その to-do リストにはコマンドを含められます（<a href="/rules/git-sequencer-state/">中断されたリベース</a>）。</p>
+
+  <h2>4. エディタ、ツール、アシスタントの設定</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p><code>"runOn": "folderOpen"</code> が指定された VS Code のタスクは、フォルダを開いて信頼した瞬間に実行されます。<code>.vscode/settings.json</code>（VS Code に別の git やシェルを使わせることができます）、<code>*.code-workspace</code> ファイル、<code>.idea/</code>、<code>.devcontainer/</code>、そして <code>.claude</code>、<code>.cursor</code>、<code>.github/hooks</code> などのアシスタント用フォルダも読んでください。フォルダ用ツールもコードを実行します：<code>.envrc</code>（direnv）、<code>mise.toml</code> と <code>.tool-versions</code>、<code>.Rprofile</code> です。<a href="/rules/vscode/">VS Code</a>、<a href="/rules/other-editors/">その他のエディタ</a>、<a href="/rules/shell-env/">フォルダ用の環境ツール</a>、<a href="/rules/editor-auto-build/">開くとエディタがビルドするプロジェクト</a>を参照してください。</p>
+
+  <h2>5. パッケージのスクリプトと設定</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>スクリプトの行だけでなく、そのスクリプトが実行するファイルも読んでください。何を探せばよいかは <a href="/ja/guides/npm-install-scripts/">npm install が実際に実行するもの</a>で説明しています。ほかのエコシステムでは、<code>composer.json</code> のスクリプト、<code>Makefile</code>、<code>.cargo/config.toml</code>、<code>gradle/wrapper/gradle-wrapper.properties</code> を読んでください（<a href="/rules/composer-scripts/">Composer のスクリプト</a>、<a href="/rules/cargo-config/">Cargo の設定</a>、<a href="/rules/gradle-wrapper-url/">Gradle ラッパー</a>）。</p>
+
+  <h2>6. 見かけと中身が違うファイル</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> は名前ではなく、先頭のバイトを読みます。<code>file</code> が Mach-O や ELF の実行ファイル、zip、シェルスクリプトだと判定した「フォント」や「画像」は、詳しく調べる価値があります。<code>xxd</code> では、プログラムは <code>cffa edfe</code> か <code>cafe babe</code>（macOS）、<code>7f45 4c46</code>（Linux）、<code>4d5a</code>（Windows）で始まり、zip は <code>504b</code> で始まります。<code>~/.ssh</code> やプロジェクトの外を指すリンクがあると、プロジェクト自体のコードがあなたのファイルを読めるようになります。<a href="/rules/disguised-file/">偽装ファイル</a>、<a href="/rules/embedded-executable/">コンパイル済みプログラム</a>、<a href="/rules/symlink-outside/">プロジェクトの外を指すリンク</a>を参照してください。</p>
+
+  <h2>7. 見えない位置に押しやられたコード</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>よくある手口は、普通のコードの行の後に何百個もの空白を置き、はるか右側にペイロードを置くものです。折り返しをオフにしたエディタではそこが表示されません。設定ファイルやデータファイル内の長い base64 文字列や、何かをデコードして <code>eval</code> や <code>Function</code> に渡すコードは、時間をかけて読む価値があります。よく隠し場所になるのは起動ファイル（<code>server.js</code>、<code>index.js</code>、<code>app.js</code>、サーバが読み込む設定ファイル）です（<a href="/rules/encoded-payload/">エンコードされたペイロード</a>、<a href="/rules/suspicious-source/">疑わしいソースコード</a>）。</p>
+
+  <h2>手作業での確認の限界</h2>
+  <ul>
+    <li><strong>ほかのブランチ、タグ、stash</strong> は <code>.git/objects</code> に圧縮して保存されています。git なしでは読めませんが、フォルダ内で git を実行することこそ避けたいことです。<a href="/rules/git-history/">ほかのブランチにある危険な内容</a>を参照してください。</li>
+    <li><strong>ツールを欺くように作られたアーカイブ。</strong>zip は各ファイルの名前を 2 か所に記録しており、細工された zip は <code>unzip -l</code> には無害な名前を見せながら、Finder のアーカイブユーティリティにはフックを書き込ませることができます（<a href="/rules/archive-differential/">展開結果が異なる zip</a>）。破損したアーカイブは、あるツールでは開けても別のツールでは開けないことがあります（<a href="/rules/archive-unreadable/">スキャナを壊すように作られたアーカイブ</a>）。</li>
+    <li><strong>変わった書き方の git 設定。</strong>git はセクション見出しと同じ行に書かれた設定や、複数行にまたがる値を受け付けるため、簡単な <code>grep</code> では見落とすことがあります（<a href="/rules/git-config-formatting/">変わった書き方の設定</a>）。</li>
+    <li><strong>難読化。</strong>エンコード、反転、分割された文字列、アーカイブ内のアーカイブ、画像の終端の後ろに隠されたデータは、目で見つけるのが困難です。</li>
+    <li><strong>時間と集中力。</strong>確認すべき場所は何十もあり、リクルーターは返事を待っています。</li>
+  </ul>
+  <p>GitStrip は、このページのすべての確認とそれ以上のことを行います。zip の両方のファイル一覧を読み、アーカイブ内のアーカイブを開き、リポジトリの設定を使わずにほかのブランチを読み、プロジェクトのものは一切実行しません。<a href="/docs/how-it-works/">仕組み</a>と<a href="/rules/">ルールの一覧</a>を参照してください。それでも、プロジェクト自体のコードが悪意のあるものである可能性はあります：コードを読み、実行するのは<a href="/docs/sandbox/">サンドボックス</a>の中だけにしてください。</p>
+</article>

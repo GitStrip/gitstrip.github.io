@@ -1,0 +1,63 @@
+title: La ruse de l’autre branche : pourquoi « git checkout docs » est l’étape dangereuse
+description: Pourquoi le dépôt d’un recruteur semble propre jusqu’au changement de branche, ce que git checkout, stash et reset remettent sur le disque, et comment réagir.
+---
+<article class="prose">
+  <h1>La ruse de l’autre branche : pourquoi « git checkout docs » est l’étape dangereuse</h1>
+  <p class="lede">La branche qu’on vous montre est propre. Vous la lisez, ne trouvez rien, puis suivez la consigne suivante : « les notes d’installation sont sur la branche <code>docs</code> ». C’est le changement de branche qui dépose la charge malveillante sur votre disque.</p>
+
+  <h2>Pourquoi la branche que vous voyez peut être propre</h2>
+  <p>Un dépôt git contient toutes les branches, tous les tags et tous les stashs, mais une seule branche à la fois est extraite sous forme de fichiers. Tout le reste est stocké compressé dans <code>.git/objects</code>. Quand vous regardez un projet, que ce soit sur le site de l’hébergeur, dans un zip ou dans le Finder, vous voyez une seule branche et rien des autres.</p>
+  <p>Les escrocs en profitent. La branche par défaut contient une application plausible sans rien qui s’exécute de soi-même, si bien qu’un coup d’œil rapide, ou un analyseur qui ne lit que les fichiers sur le disque, ne trouve rien. La charge malveillante se trouve sur une autre branche au nom banal comme <code>docs</code>, <code>dev</code>, <code>setup</code> ou <code>feature/auth</code>, et les consignes vous y envoient.</p>
+
+  <h2>Ce que le changement de branche dépose sur le disque</h2>
+  <p><code>git checkout docs</code> ou <code>git switch docs</code> remplace les fichiers du dossier par ceux de cette branche. Tout ce que la branche ajoute apparaît immédiatement sur le disque, par exemple :</p>
+  <ul>
+    <li><strong>Des réglages d’éditeur</strong>, comme un <code>.vscode/tasks.json</code> qui lance une commande à la prochaine ouverture du dossier, ou une configuration d’exécution JetBrains (<a href="/rules/vscode/">réglages VS Code</a>, <a href="/rules/jetbrains/">réglages JetBrains</a>).</li>
+    <li><strong>Un nouveau <code>package.json</code></strong> avec un script <code>postinstall</code>, suivi de « maintenant, lancez <code>npm install</code> » (<a href="/rules/npm-lifecycle/">scripts d’installation npm</a>). Voir <a href="/fr/guides/npm-install-scripts/">ce que npm install exécute vraiment</a>.</li>
+    <li><strong>Un dossier de hooks dans le projet</strong>, comme <code>.husky</code> ou <code>.githooks</code>. Les fichiers de hook commités sur une branche ne s’exécutent pas d’eux-mêmes : git n’exécute les hooks que depuis le dossier hooks, ou depuis l’endroit indiqué par <code>core.hooksPath</code>. Mais un script d’installation qui fait pointer <code>core.hooksPath</code> vers ce dossier les rend actifs (<a href="/rules/project-hook-folder/">dossiers de hooks du projet</a>, <a href="/rules/project-hook-folder/">scripts qui activent les hooks</a>).</li>
+    <li><strong>Un dossier organisé comme un dépôt git</strong>, avec sa propre configuration et ses propres hooks, qui attend que git soit lancé à l’intérieur.</li>
+    <li><strong>Une archive</strong>, parfois renommée pour ressembler à des données, que le code du projet décompresse plus tard (<a href="/rules/nested-archive/">archives dans l’archive</a>).</li>
+    <li><strong>Des wrappers et réglages d’outils de build</strong>, comme un wrapper Gradle qui télécharge Gradle ailleurs que sur le serveur officiel de Gradle (<a href="/rules/gradle-wrapper-url/">wrapper Gradle</a>).</li>
+  </ul>
+  <p>Si le projet est arrivé sous forme de zip avec son dossier <code>.git</code>, le checkout lui-même peut aussi exécuter du code : un hook <code>post-checkout</code> dans <code>.git/hooks</code> s’exécute à chaque changement de branche. C’est une autre ruse, traitée dans <a href="/fr/guides/git-hooks-in-a-zip/">des hooks git dans un zip</a>.</p>
+
+  <h2>Des fichiers supprimés qui reviennent</h2>
+  <p>Supprimer un dossier suspect des fichiers sur le disque ne le supprime pas de git. Si <code>.vscode</code> a été commité et que vous le supprimez, git considère cette suppression comme une modification non enregistrée, et plusieurs commandes ordinaires l’annulent :</p>
+  <ul>
+    <li><code>git checkout -- .</code> ou <code>git restore .</code> remettent en place chaque fichier suivi que vous avez supprimé.</li>
+    <li><code>git stash</code> met vos modifications de côté et ramène le dossier au dernier commit : les fichiers supprimés réapparaissent.</li>
+    <li><code>git reset --hard</code> fait de même, et <code>git reset --hard ORIG_HEAD</code> peut vous placer sur un commit qui n’appartient à aucune branche.</li>
+    <li><code>git stash pop</code> ou <code>git stash apply</code> sur un stash fourni avec le dépôt applique tout ce que l’expéditeur y a mis.</li>
+  </ul>
+  <p>Ces commandes ont l’air de simples opérations de rangement, et un recruteur peut les demander sur le même ton que « changez de branche ».</p>
+
+  <h2>Voir quelles branches existent, sans git</h2>
+  <p>Vous pouvez lister les noms des branches et des tags en lisant des fichiers, sans exécuter git dans le dossier (voir <a href="/fr/guides/check-a-project-by-hand/">vérifier un projet à la main</a>) :</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>Cela montre les noms, pas le contenu. Les dépôts plus récents peuvent stocker leurs références dans un dossier <code>.git/reftable</code>, qui n’est pas du texte brut. Pour voir ce que contient une branche, il faut git, c’est-à-dire exactement ce que vous ne devez pas exécuter dans un dépôt que vous n’avez pas vérifié.</p>
+
+  <h2>Comment GitStrip gère les autres branches</h2>
+  <ul>
+    <li><strong>Un zip ou un dossier avec un dossier <code>.git</code>.</strong> Après avoir vérifié les fichiers sur le disque, GitStrip lit chaque branche, chaque branche de suivi distante, chaque tag et chaque stash, ainsi que la zone de staging, et les vérifie avec les mêmes règles, archives comprises. Il utilise pour cela les commandes git en lecture seule sur une copie privée des références qu’il construit lui-même : la configuration et les hooks du dépôt ne sont donc jamais utilisés, et rien n’est extrait. Il lit aussi les commits mentionnés dans des fichiers comme <code>ORIG_HEAD</code> et <code>FETCH_HEAD</code>.</li>
+    <li><strong>Un lien GitHub, GitLab ou Bitbucket.</strong> GitStrip demande à l’hébergeur la liste des branches et télécharge un instantané de chacune, jusqu’à 20, en analysant chacune entièrement. Il vous prévient s’il y en a davantage. Rien n’est cloné.</li>
+    <li><strong>Les fichiers qui reviendraient.</strong> Si GitStrip supprime quelque chose que git suit encore, il liste les fichiers que <code>git checkout -- .</code>, <code>git stash</code> ou <code>git reset --hard</code> restaureraient.</li>
+  </ul>
+  <p>GitStrip ne peut pas supprimer ce qui est stocké dans l’historique de git : ce sont donc des avertissements, et le résultat nomme chaque branche et ce qu’elle contient (<a href="/rules/git-history/">contenu risqué sur d’autres branches</a>). Si git n’est pas installé, ou si le dépôt est endommagé, GitStrip indique que les autres branches n’ont pas été vérifiées (<a href="/rules/git-history-unchecked/">branches qui n’ont pas pu être vérifiées</a>). Il vérifie le dernier commit de chaque branche, les tags et les stashs, pas chaque commit antérieur : <code>git checkout &lt;commit&gt;</code> sur un ancien commit n’est donc pas couvert. Plus de détails dans <a href="/docs/how-it-works/">son fonctionnement</a>.</p>
+
+  <h2>S’en protéger</h2>
+  <ol class="steps">
+    <li><strong>Vérifiez le projet avant de changer quoi que ce soit.</strong> Déposez le zip, le dossier ou le lien sur GitStrip. Pour un lien, indiquez la branche qu’on vous a demandé d’utiliser : <code>gitstrip-scan https://github.com/owner/task --ref docs</code> fait la même chose en <a href="/docs/command-line/">ligne de commande</a>.</li>
+    <li><strong>Ne passez pas sur une branche signalée par GitStrip</strong>, et n’appliquez pas de stash ni ne restaurez de fichiers supprimés dans ce dépôt.</li>
+    <li><strong>Lisez l’autre branche sur le site de l’hébergeur si nécessaire.</strong> Parcourir des fichiers dans une page web n’exécute rien sur votre ordinateur. Regardez ce que la branche ajoute par rapport à la branche par défaut.</li>
+    <li><strong>Demandez les notes autrement.</strong> « Pourriez-vous mettre les notes d’installation dans le README de la branche principale, ou me les envoyer sous forme de document ? » est une demande raisonnable. Un vrai relecteur n’y verra pas d’inconvénient.</li>
+    <li><strong>Ne l’exécutez que dans un bac à sable.</strong> Si vous devez travailler sur cette branche, faites-le dans le <a href="/docs/sandbox/">bac à sable</a> de GitStrip, dans une machine virtuelle ou dans un environnement cloud où aucun de vos comptes n’est connecté.</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>Changer de branche dans une copie nettoyée.</strong> GitStrip vide chaque dossier de hooks et reconstruit chaque configuration git à partir d’une courte liste de réglages sûrs : passer sur n’importe quelle branche d’un dépôt nettoyé n’exécute donc aucun hook git. Les fichiers apportés par la branche peuvent toutefois contenir des tâches d’éditeur et des scripts d’installation, d’où l’importance des avertissements.</p>
+  </div>
+
+  <p class="quiet">Vous avez déjà changé de branche et exécuté quelque chose ? Suivez <a href="/fr/if-you-ran-it/">que faire si vous l’avez exécuté</a>.</p>
+</article>

@@ -86,14 +86,14 @@ def app_dir() -> Path | None:
     return None
 
 
-def trail_for(path: str, title: str, meta: dict) -> list:
+def trail_for(path: str, title: str, meta: dict, labels: dict) -> list:
     """Breadcrumbs (name, path) from the top for a page in a folder; empty for top-level pages."""
     if "crumbs" in meta:
         return meta["crumbs"]
     if "/" not in path:
         return []
     folder = path.split("/")[0]
-    return [(folder.capitalize(), folder), (title, path)]
+    return [(labels.get(folder, folder.capitalize()), folder), (title, path)]
 
 
 def crumb_schema(lang: str, trail: list) -> str:
@@ -162,7 +162,7 @@ def build() -> None:
                 meta, body = generated[path]
             else:
                 meta, body = read_page(ROOT / "pages" / lang / f"{path}.html")
-            trail = trail_for(path, meta["title"], meta)
+            trail = trail_for(path, meta["title"], meta, dict(strings["nav"]))
             if trail and "crumbs" not in meta and "<h1" in body:  # hand-written pages in folders
                 body = body.replace("<h1", crumbs_html(lang, trail) + "<h1", 1)
             title = meta["title"]

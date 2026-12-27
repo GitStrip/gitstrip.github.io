@@ -1,0 +1,67 @@
+title: Des hooks git dans un zip : comment un projet exécute du code dès votre première commande git
+description: Git ne copie jamais les hooks lors d’un clone, mais un dépôt zippé les emporte. Comment hooks, core.hooksPath, core.fsmonitor et dépôts nus exécutent du code.
+---
+<article class="prose">
+  <h1>Des hooks git dans un zip : comment un projet exécute du code dès votre première commande git</h1>
+  <p class="lede">Clonez un dépôt et vous n’en recevez aucun hook. Décompressez le même dépôt et vous les recevez tous, prêts à s’exécuter la prochaine fois que vous, votre éditeur ou votre invite de shell lancerez git.</p>
+
+  <h2>Qu’est-ce qu’un hook ?</h2>
+  <p>Un hook git est un script placé dans <code>.git/hooks</code> que git exécute de lui-même à certains moments, en votre nom, sans rien demander. Les développeurs s’en servent pour lancer des linters avant un commit ou des tests avant un push. Quelques-uns des moments qui comptent :</p>
+  <table>
+    <thead><tr><th>Hook</th><th>S’exécute lors de</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> et <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>, <code>commit-msg</code>, <code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> et <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>, <code>post-rewrite</code></td><td><code>git rebase</code> et <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>l’entretien automatique que de nombreuses commandes déclenchent</td></tr>
+    </tbody>
+  </table>
+  <p>Un hook s’exécute si son fichier se trouve dans le dossier hooks, porte le bon nom et est exécutable. Les fichiers qui se terminent par <code>.sample</code> ne s’exécutent jamais ; git les crée en exemple dans chaque nouveau dépôt.</p>
+
+  <h2>Pourquoi cloner n’est pas décompresser</h2>
+  <p>Git ne copie jamais les hooks lors d’un clone. Un nouveau clone reçoit son dossier hooks de votre propre installation de git, qui ne contient que les fichiers <code>.sample</code> : un dépôt distant n’a donc aucun moyen de vous transmettre un hook actif. Un hook présent dans un téléchargement y a été placé délibérément (<a href="/rules/git-hook/">fichiers de hook dans un dossier git</a>).</p>
+  <p>Un zip n’est pas un clone. Si quelqu’un zippe le dossier d’un projet, le zip contient tout le dossier <code>.git</code> : hooks, configuration et le reste. <code>unzip</code> et l’Utilitaire d’archive du Finder rétablissent la permission d’exécution dont les hooks ont besoin. Rien ne s’exécute pendant l’extraction. Le code s’exécute à la première commande git lancée dans ce dossier, et « passez sur la branche <code>docs</code> » ou « commitez votre réponse » est précisément cette commande.</p>
+
+  <h2>Des hooks qui ne sont pas dans <code>.git/hooks</code></h2>
+  <p>Regarder dans <code>.git/hooks</code> ne suffit pas, car on peut demander à git de chercher ailleurs :</p>
+  <ul>
+    <li><strong><code>core.hooksPath</code></strong> dans <code>.git/config</code> fait exécuter à git les hooks d’un autre dossier, par exemple un <code>docs/assets</code> d’apparence ordinaire. Le vrai dossier hooks reste vide (<a href="/rules/git-config/">réglages git qui exécutent des commandes</a>).</li>
+    <li><strong>Un dossier de hooks lié.</strong> <code>.git/hooks</code> peut être un lien symbolique vers un dossier du projet, et git exécute alors tout ce qui s’y trouve (<a href="/rules/git-hooks-symlink/">dossiers de hooks liés</a>).</li>
+    <li><strong>Un fichier ou un lien <code>.git</code></strong> qui pointe vers un autre dossier git, ce qui apporte les hooks et la configuration de ce dossier (<a href="/rules/git-folder-symlink/">.git sous forme de lien</a>, <a href="/rules/git-link-outside/">fichiers .git qui pointent ailleurs</a>).</li>
+    <li><strong>Les sous-modules et les worktrees</strong> ont leurs propres dossiers git, par exemple dans <code>.git/modules</code>, chacun avec ses propres hooks et sa propre configuration.</li>
+    <li><strong>Les dossiers de hooks du projet</strong>, comme <code>.husky</code> ou <code>.githooks</code>. Ils ne s’exécutent qu’une fois que quelque chose fait pointer <code>core.hooksPath</code> vers eux, ce qu’un script d’installation peut faire (<a href="/rules/project-hook-folder/">dossiers de hooks du projet</a>, <a href="/fr/guides/npm-install-scripts/">ce que npm install exécute</a>).</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code> : du code dès <code>git status</code></h2>
+  <p>Les hooks exigent que vous fassiez un commit, un checkout ou un pull. Certains réglages git en demandent beaucoup moins. <code>core.fsmonitor</code> désigne un programme que git lance pour savoir quels fichiers ont changé, et git le consulte lors des commandes qui comparent les fichiers à l’index, notamment <code>git status</code>, <code>git diff</code> et <code>git add</code>.</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>Vous ne tapez peut-être jamais <code>git status</code> vous-même. Les éditeurs le lancent pour afficher les fichiers modifiés dès que vous ouvrez un dossier et lui faites confiance, et de nombreux thèmes d’invite de shell le lancent chaque fois que vous entrez dans un dépôt. D’autres réglages exécutent des programmes lors d’autres commandes courantes : <code>core.pager</code> lors de <code>git log</code> et <code>git diff</code>, <code>core.sshCommand</code> lors de <code>git pull</code>, les alias qui commencent par <code>!</code>, et les pilotes de filtre déclarés dans <code>.gitattributes</code>. <code>include.path</code> charge d’autres réglages depuis un autre fichier, et <code>config.worktree</code> peut aussi en contenir (<a href="/rules/git-config-include/">fichiers de configuration inclus</a>, <a href="/rules/git-config-worktree/">fichiers config.worktree</a>, <a href="/rules/git-attributes-filter/">pilotes .gitattributes</a>).</p>
+
+  <h2>Les dépôts nus</h2>
+  <p>Un dépôt nu (bare) est un dossier git sans fichiers de travail : <code>HEAD</code>, <code>config</code>, <code>hooks/</code>, <code>objects/</code> et <code>refs/</code> côte à côte. Si une archive a été créée depuis l’intérieur d’un tel dépôt, ces fichiers se retrouvent à la racine du dossier décompressé, et git lancé à cet endroit considère tout le dossier comme le dépôt, avec sa configuration et ses hooks. Un dépôt nu peut aussi être glissé dans le projet sous l’apparence d’un dossier ordinaire, en attendant que git soit lancé à l’intérieur.</p>
+  <p>Régler <code>safe.bareRepository</code> sur <code>explicit</code> dans votre propre configuration git globale (git 2.38 ou ultérieur) fait refuser à git tout dépôt nu sur lequel il tombe, sauf si vous le désignez avec <code>--git-dir</code>. C’est un réglage par défaut raisonnable pour quiconque manipule les projets d’autres personnes.</p>
+
+  <h2>Autres points d’entrée</h2>
+  <ul>
+    <li>Un dépôt peut arriver en plein milieu d’un rebase. <code>git status</code> suggère alors <code>git rebase --continue</code>, qui exécute une liste d’actions enregistrée dont les lignes <code>exec</code> lancent des commandes shell (<a href="/rules/git-sequencer-state/">rebase interrompu</a>).</li>
+    <li>D’anciennes versions de git ont eu des bugs permettant à un dépôt d’exécuter du code lors d’un clone ou d’un checkout. Tenez git à jour (<a href="/rules/residual-git-version/">bugs de git lui-même</a>).</li>
+  </ul>
+
+  <h2>Comment les repérer</h2>
+  <p>Sans exécuter git, et sans vous placer dans le dossier :</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p>Cherchez <code>.git</code> quelle que soit la casse (<code>.GIT</code> fonctionne sur un Mac) et à n’importe quelle profondeur. <a href="/fr/guides/check-a-project-by-hand/">Vérifier un projet à la main</a> passe en revue le reste, et indique où s’arrêtent les vérifications à la main : un zip forgé peut montrer à <code>unzip -l</code> une liste de noms pendant que l’Utilitaire d’archive en écrit une autre (<a href="/rules/archive-differential/">zips qui se décompressent différemment</a>).</p>
+
+  <h2>Ce que fait GitStrip</h2>
+  <p>GitStrip trouve chaque dossier git, quelle que soit la casse, y compris les dépôts nus, les sous-modules et les worktrees. Dans la copie nettoyée, il vide chaque dossier de hooks (fichiers d’exemple compris), remplace un dossier de hooks lié par un vrai dossier vide, et reconstruit chaque configuration git à partir d’une courte liste de réglages qui ne peuvent rien exécuter : les réglages qu’il ne connaît pas sont donc eux aussi écartés. S’il trouve un hook actif, il déplace l’original dans sa zone de quarantaine avant de vous montrer les résultats. Voir <a href="/docs/how-it-works/">son fonctionnement</a>.</p>
+
+  <div class="panel safe">
+    <p><strong>Si vous voulez l’historique, demandez un lien plutôt qu’un zip.</strong> Un clone tout neuf n’apporte aucun hook. Il peut cependant apporter des tâches d’éditeur, des scripts d’installation et d’<a href="/fr/guides/the-other-branch-trick/">autres branches</a> : vérifiez-le donc avec GitStrip avant de l’ouvrir.</p>
+  </div>
+</article>

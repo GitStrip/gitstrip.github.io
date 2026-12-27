@@ -1,0 +1,69 @@
+title: 这份编程测试安全吗？打开之前的检查清单
+description: 写给收到带回家任务或面试项目的开发者的实用检查清单：招聘者、文件和指示分别要检查什么。
+---
+<article class="prose">
+  <h1>这份编程测试安全吗？打开之前的检查清单</h1>
+  <p class="lede">在解压、克隆、打开或运行别人发给你的项目之前，先过一遍这份清单。只需要十分钟。所有检查都不需要你运行任何东西；每勾中一项，都是放慢脚步的理由，而不是骗局的证据。</p>
+
+  <p>真正的雇主确实会发带回家完成的任务，而且大多数是无害的。<a href="/zh-hans/fake-job-interview-scam/">虚假求职面试骗局</a>之所以奏效，正是因为它模仿得很像。下面的问题针对的是那些不一样的细节。</p>
+
+  <h2>招聘者和公司</h2>
+  <ul>
+    <li>第一次联系毫无预兆，来自 LinkedIn、Telegram、Discord、Slack、X 或个人邮箱。</li>
+    <li>职位是远程的高级岗位，薪酬远高于市场水平，却没有人认真问过你的经历。</li>
+    <li>流程跳过了一些步骤：没有和工程师交流，没有介绍团队，直接就是测试。</li>
+    <li>招聘者的个人资料是新建的，几乎没有真实的人脉，或者头像照片还以其他名字出现在别处。</li>
+    <li>公司网站刚建不久，在其他地方找不到它的员工，或者它的域名和联系你的邮箱地址对不上。</li>
+    <li>你就职位问一个简单的问题，得到的回答含糊其辞，或者话题又被拉回到测试上。</li>
+  </ul>
+  <p class="quiet">通过你自己找到的途径核实这家公司：它的官方网站、一位你认识的员工，或公司登记信息。不要依赖招聘者发来的链接。</p>
+
+  <h2>项目本身</h2>
+  <p>这些问题大多只看文件列表就能回答。<a href="/zh-hans/guides/check-a-project-by-hand/">手动检查项目</a>介绍了如何在不解压的情况下列出压缩包内容。</p>
+  <ul>
+    <li>它是一个包含 <code>.git</code> 文件夹的 zip。以 zip 形式下载的仓库会带着它的钩子和设置，而克隆永远不会带上这些。参见<a href="/zh-hans/guides/git-hooks-in-a-zip/">为什么 zip 中的 git 钩子很危险</a>。</li>
+    <li>它包含 <code>node_modules</code>、<code>.venv</code>，或 <code>.next</code>、<code>dist</code> 之类的构建产物。真正的任务没有理由附带这些，而它们里面可以装任何东西（<a href="/rules/node-modules/">随附的 node_modules</a>、<a href="/rules/python-venv/">随附的 Python 环境</a>、<a href="/rules/build-output/">构建产物</a>）。</li>
+    <li>它包含 <code>.vscode</code> 或 <code>.idea</code> 文件夹、<code>.devcontainer</code>，或 AI 编程助手的设置。这些都可能在文件夹打开时运行命令（<a href="/rules/vscode/">VS Code</a>、<a href="/rules/jetbrains/">JetBrains</a>、<a href="/rules/devcontainer/">开发容器</a>、<a href="/rules/ai-assistant/">AI 助手</a>）。</li>
+    <li><code>package.json</code> 中有 <code>preinstall</code>、<code>postinstall</code> 或 <code>prepare</code> 脚本，或者项目中有 <code>.npmrc</code>、<code>.yarnrc.yml</code> 或 <code>.pnpmfile.cjs</code>。参见 <a href="/zh-hans/guides/npm-install-scripts/">npm install 实际上会运行什么</a>。</li>
+    <li>有些文件看不出用途：放在奇怪位置的字体、图像或数据文件，一个很大的二进制文件，或者压缩包里还套着压缩包。</li>
+    <li>压缩包有密码保护，或者以磁盘映像（<code>.dmg</code>）或安装器（<code>.pkg</code>）的形式发来。代码审查从来不需要这两种东西。</li>
+    <li>项目是一个仓库链接，其默认分支几乎是空的，“真正的”工作在另一个分支上。</li>
+  </ul>
+
+  <h2>指示</h2>
+  <ul>
+    <li>在任何技术交流之前，你必须先运行项目，理由常常是“只是确认一下能跑起来”。</li>
+    <li>对方让你切换分支，例如运行 <code>git checkout docs</code>“查看配置说明”。这就是<a href="/zh-hans/guides/the-other-branch-trick/">另一个分支的把戏</a>。</li>
+    <li>对方让你用某个特定的编辑器打开它，并在被询问时信任该文件夹或作者。</li>
+    <li>对方让你运行一个配置脚本、一条 <code>curl … | sh</code> 命令，或一条你无法事先阅读的命令。</li>
+    <li>对方让你关闭杀毒软件、Gatekeeper 或其他安全检查，理由是项目“会被误报”。</li>
+    <li>项目需要一个由招聘者另外发送的 <code>.env</code> 文件或 API 密钥。</li>
+    <li>对方希望你在共享屏幕时完成这一切，有人在旁边看着，时间还在倒计时。</li>
+    <li>任务是修复一个 bug 或添加一个功能，但指示中讲怎么运行项目的篇幅比讲问题本身还多。</li>
+  </ul>
+
+  <h2>值得问招聘者的问题</h2>
+  <p>提问对真正的雇主来说毫无成本。骗子则往往就此不再回复。</p>
+  <ul>
+    <li>这个任务是谁出的？谁会和我一起评审？</li>
+    <li>我能否只阅读代码并提交答案，而不在自己的电脑上运行它？</li>
+    <li>配置说明能不能放在主分支的 README 里？</li>
+    <li>我能否改为在虚拟机或云环境中运行它？</li>
+  </ul>
+
+  <h2>如果你勾中了其中任何一项</h2>
+  <ol class="steps">
+    <li><strong>先不要解压、打开或运行任何东西。</strong>zip 保持不解压，仓库保持不克隆。</li>
+    <li><strong>用 GitStrip 检查它。</strong>将 zip、文件夹或链接拖到应用上，或在 Linux 上运行 <code>gitstrip-scan task.zip</code>。它会以纯文本显示每一个会运行的钩子、设置和脚本，检查其他分支，并生成一份干净的副本。参见<a href="/docs/using-the-app/">使用应用</a>和<a href="/docs/command-line/">命令行</a>。</li>
+    <li><strong>阅读你将要运行的代码。</strong>干净的副本中没有会自行运行的内容，但项目自身的代码仍可能是恶意的（<a href="/rules/residual-project-code/">GitStrip 无法覆盖的部分</a>）。查看启动文件，以及任何会下载、解码或运行东西的代码。</li>
+    <li><strong>只在沙盒中运行它。</strong>GitStrip 的<a href="/docs/sandbox/">沙盒</a>会在一台 Linux 虚拟机中运行项目，这台虚拟机只能看到项目的副本，看不到你电脑上的其他任何东西。</li>
+    <li><strong>保留消息记录。</strong>如果最终证实是骗局，这些消息、招聘者的个人资料和文件都是证据。GitStrip 会保留一份加密记录，你可以将其导出为 PDF（<a href="/docs/evidence-and-reporting/">证据与举报</a>）。</li>
+    <li><strong>如果回答说不通，就放弃。</strong>错过一次面试的代价，远比丢掉你的密钥、账户或钱包小得多。</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>已经运行了？</strong>请停在这里，按照<a href="/zh-hans/if-you-ran-it/">运行了编程测试之后该怎么办</a>操作。请从另一台设备开始。</p>
+  </div>
+
+  <p class="quiet">在这份清单上一项都没勾中，也不代表万无一失。骗子会不断调整手法，有些任务看起来完全正常。在打开之前检查每一个项目，比判断哪些项目看起来可疑更省事。</p>
+</article>

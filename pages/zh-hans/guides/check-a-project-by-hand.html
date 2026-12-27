@@ -1,0 +1,78 @@
+title: 如何在不运行项目的情况下手动检查它
+description: 在 macOS 或 Linux 上只用只读命令查看 zip 或仓库的内部：找出 git 钩子、编辑器任务、安装脚本和伪装的文件。
+---
+<article class="prose">
+  <h1>如何在不运行项目的情况下手动检查它</h1>
+  <p class="lede">只用几条只读命令，就能对一个项目了解很多：<code>unzip -l</code>、<code>ls</code>、<code>find</code>、<code>file</code>、<code>grep</code> 和 <code>less</code>。本指南介绍在 macOS 和 Linux 上该看哪些地方，以及手动查看在什么时候就不够用了。</p>
+
+  <div class="panel warn">
+    <p><strong>绝不要在你正在检查的文件夹中运行 git、编辑器、包管理器或任何项目脚本。</strong><code>git status</code>、<code>git log</code>，甚至 <code>git config</code> 都会读取仓库自己的设置，而其中一些设置会运行程序。编辑器在文件夹一打开时就会运行 git 和任务。<code>npm</code>、<code>yarn</code>、<code>pnpm</code>、<code>pip</code>、<code>make</code> 和 <code>direnv</code> 会运行项目让它们运行的任何东西。</p>
+  </div>
+
+  <h2>开始之前</h2>
+  <ul>
+    <li><strong>待在文件夹外面。</strong>很多 shell 提示符（Oh My Zsh 主题、Starship、Powerlevel10k 等）每次进入仓库时都会运行 <code>git status</code>，而 direnv 和 mise 之类的工具会在你切换到某个文件夹时做出反应。像下面的示例那样，在上一级文件夹中运行每条命令，并给出路径。</li>
+    <li><strong>用 <code>less</code> 或 <code>cat -v</code> 阅读文件。</strong>文件中可能包含终端控制字符；这两个命令会把它们显示出来，而不是执行它们。在 Linux 上，请使用 <code>less -L</code>，让 <code>less</code> 忽略系统中设置的任何 <code>LESSOPEN</code> 预处理程序。</li>
+    <li><strong>如果你收到的是链接，不要克隆它。</strong>从托管网站上把你被要求使用的分支下载为 zip。这个 zip 没有 <code>.git</code> 文件夹，所以没有钩子。它也没有其他分支；关于其他分支，请参见<a href="/zh-hans/guides/the-other-branch-trick/">另一个分支的把戏</a>。</li>
+  </ul>
+
+  <h2>1. 不解压，直接列出压缩包内容</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>在 Linux 上，<code>bsdtar</code> 包含在 <code>libarchive-tools</code> 软件包中。在列表中查找任何位置的 <code>.git/</code>、<code>.vscode/</code>、<code>.idea/</code> 和 <code>.devcontainer/</code> 等隐藏文件夹、<code>node_modules/</code>、压缩包里的压缩包，以及标记为可执行的文件。</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>解压本身不会运行任何东西。如果你想使用 <code>find</code> 和 <code>file</code>，请用 <code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code> 解压到一个新的空文件夹中，它会拒绝试图写到该文件夹之外的条目。之后一直在 <code>~/inspect</code> 中操作。</p>
+
+  <h2>2. 找出每个 git 文件夹和钩子</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p><code>hooks</code> 中任何不以 <code>.sample</code> 结尾的文件都是会生效的钩子：git 会在提交、检出、合并、拉取等操作时运行它。如果 <code>.git</code> 是一个文件而不是文件夹，它会指向别处（<code>gitdir: …</code>）；用 <code>cat</code> 读一下。子模块在 <code>.git/modules/*/hooks</code> 下有自己的钩子。关于这些为什么重要，请参见 <a href="/zh-hans/guides/git-hooks-in-a-zip/">zip 中的 git 钩子</a>，以及关于<a href="/rules/git-hook/">钩子文件</a>、<a href="/rules/git-hooks-symlink/">链接的 hooks 文件夹</a>和<a href="/rules/git-link-outside/">指向别处的 .git 文件</a>的规则。</p>
+
+  <h2>3. 阅读 git 配置</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>刚克隆的仓库，其配置中只有 <code>[core]</code>、<code>[remote "origin"]</code> 和 <code>[branch "main"]</code>，几乎没有别的。<code>core.hooksPath</code>、<code>core.fsmonitor</code>、<code>core.pager</code>、以 <code>!</code> 开头的别名以及 <code>include.path</code> 之类的设置会让 git 运行程序或读取更多设置（<a href="/rules/git-config/">会运行命令的 git 配置设置</a>、<a href="/rules/git-config-include/">被包含的配置文件</a>）。<code>rebase-merge</code> 文件夹意味着这个仓库到你手上时正处于变基的中途，而它的待办列表中可能包含命令（<a href="/rules/git-sequencer-state/">中断的变基</a>）。</p>
+
+  <h2>4. 编辑器、工具和助手的设置</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p>带有 <code>"runOn": "folderOpen"</code> 的 VS Code 任务会在文件夹被打开并受信任后立即运行。还要阅读 <code>.vscode/settings.json</code>（它可以让 VS Code 使用另一个 git 或 shell）、任何 <code>*.code-workspace</code> 文件、<code>.idea/</code>、<code>.devcontainer/</code>，以及 <code>.claude</code>、<code>.cursor</code> 和 <code>.github/hooks</code> 等助手文件夹。文件夹工具也会运行代码：<code>.envrc</code>（direnv）、<code>mise.toml</code> 和 <code>.tool-versions</code>，以及 <code>.Rprofile</code>。参见 <a href="/rules/vscode/">VS Code</a>、<a href="/rules/other-editors/">其他编辑器</a>、<a href="/rules/shell-env/">文件夹环境工具</a>和<a href="/rules/editor-auto-build/">编辑器打开时就会构建的项目</a>。</p>
+
+  <h2>5. 包脚本和设置</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>要阅读每个脚本所运行的文件，而不只是脚本那一行。<a href="/zh-hans/guides/npm-install-scripts/">npm install 实际上会运行什么</a>介绍了要留意哪些内容。对于其他生态系统，请阅读 <code>composer.json</code> 中的脚本、<code>Makefile</code>、<code>.cargo/config.toml</code> 和 <code>gradle/wrapper/gradle-wrapper.properties</code>（<a href="/rules/composer-scripts/">Composer 脚本</a>、<a href="/rules/cargo-config/">Cargo 设置</a>、<a href="/rules/gradle-wrapper-url/">Gradle 包装器</a>）。</p>
+
+  <h2>6. 名不副实的文件</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> 读取的是文件开头的字节，而不是文件名。如果一个“字体”或“图像”被 <code>file</code> 识别为 Mach-O 或 ELF 可执行文件、zip 或 shell 脚本，就值得仔细看看。在 <code>xxd</code> 中，程序以 <code>cffa edfe</code> 或 <code>cafe babe</code>（macOS）、<code>7f45 4c46</code>（Linux）或 <code>4d5a</code>（Windows）开头，zip 则以 <code>504b</code> 开头。指向 <code>~/.ssh</code> 或项目之外的链接，会让项目自身的代码读取你的文件。参见<a href="/rules/disguised-file/">伪装的文件</a>、<a href="/rules/embedded-executable/">编译好的程序</a>和<a href="/rules/symlink-outside/">指向项目之外的链接</a>。</p>
+
+  <h2>7. 被推到视线之外的代码</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>一种常见的手法是：一行普通的代码后面跟着几百个空格，载荷远远地放在右边，在没有开启自动换行的编辑器中根本看不到。配置文件或数据文件中很长的 base64 字符串，以及先解码某些内容再交给 <code>eval</code> 或 <code>Function</code> 的代码，都值得慢慢读。启动文件（<code>server.js</code>、<code>index.js</code>、<code>app.js</code>、服务器加载的配置文件）是最常见的藏身之处（<a href="/rules/encoded-payload/">编码的载荷</a>、<a href="/rules/suspicious-source/">可疑的源代码</a>）。</p>
+
+  <h2>手动检查的局限</h2>
+  <ul>
+    <li><strong>其他分支、标签和储藏</strong>以压缩形式存放在 <code>.git/objects</code> 中。不用 git 就无法读取它们，而在文件夹中运行 git 正是你要避免的。参见<a href="/rules/git-history/">其他分支上的风险内容</a>。</li>
+    <li><strong>专门用来欺骗工具的压缩包。</strong>zip 会把每个文件的名字记录两次，精心构造的 zip 可以让 <code>unzip -l</code> 显示一个无害的名字，而访达的“归档实用工具”却写出一个钩子（<a href="/rules/archive-differential/">解压结果不一致的 zip</a>）。损坏的压缩包可能在一个工具中能打开，在另一个工具中却打不开（<a href="/rules/archive-unreadable/">专门用来让扫描器出错的压缩包</a>）。</li>
+    <li><strong>非常规的 git 配置。</strong>git 接受写在节标题同一行的设置，以及跨行续写的值，简单的 <code>grep</code> 可能会漏掉这些（<a href="/rules/git-config-formatting/">以非常规方式书写的配置</a>）。</li>
+    <li><strong>混淆。</strong>经过编码、反转或拆分的字符串，压缩包里套压缩包，以及藏在图像末尾之后的数据，都很难用肉眼发现。</li>
+    <li><strong>时间和注意力。</strong>要查看的地方有几十处，而招聘者还在等着。</li>
+  </ul>
+  <p>GitStrip 会完成本页的所有检查，甚至更多：它会读取 zip 的两份文件列表，打开压缩包里的压缩包，在不使用仓库自身设置的情况下读取其他分支，而且从不运行项目中的任何东西。参见<a href="/docs/how-it-works/">工作原理</a>和<a href="/rules/">完整的规则列表</a>。即便如此，项目自身的代码仍可能是恶意的：请阅读它，并且只在<a href="/docs/sandbox/">沙盒</a>中运行它。</p>
+</article>

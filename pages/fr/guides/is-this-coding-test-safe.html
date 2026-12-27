@@ -1,0 +1,69 @@
+title: Ce test de code est-il sûr ? Une liste de contrôle avant de l’ouvrir
+description: Une liste de contrôle pour les développeurs qui reçoivent un exercice à faire chez soi : ce qu’il faut vérifier du recruteur, des fichiers et des consignes.
+---
+<article class="prose">
+  <h1>Ce test de code est-il sûr ? Une liste de contrôle avant de l’ouvrir</h1>
+  <p class="lede">Parcourez cette liste avant d’extraire, de cloner, d’ouvrir ou d’exécuter un projet qu’on vous a envoyé. Cela prend dix minutes. Aucune vérification ne vous demande d’exécuter quoi que ce soit, et chaque point que vous cochez est une raison de ralentir, pas la preuve d’une arnaque.</p>
+
+  <p>Les vrais employeurs envoient bel et bien des exercices à faire chez soi, et la plupart sont inoffensifs. L’<a href="/fr/fake-job-interview-scam/">arnaque au faux entretien d’embauche</a> fonctionne justement parce qu’elle les imite de près. Les questions ci-dessous portent sur les détails qui diffèrent.</p>
+
+  <h2>Le recruteur et l’entreprise</h2>
+  <ul>
+    <li>Le premier contact est arrivé de nulle part, sur LinkedIn, Telegram, Discord, Slack, X ou depuis une adresse e-mail personnelle.</li>
+    <li>Le poste est en télétravail, senior et payé bien au-dessus du marché, et personne ne vous a vraiment interrogé sur votre expérience.</li>
+    <li>Le processus saute des étapes : aucune discussion avec un ingénieur, aucune description de l’équipe, on passe directement au test.</li>
+    <li>Le profil du recruteur est récent, compte peu de vraies relations, ou utilise une photo qui apparaît sous d’autres noms.</li>
+    <li>Le site web de l’entreprise est récent, ses employés sont introuvables ailleurs, ou son domaine ne correspond pas à l’adresse e-mail qui vous a contacté.</li>
+    <li>Quand vous posez une question simple sur le poste, la réponse reste vague ou la conversation revient au test.</li>
+  </ul>
+  <p class="quiet">Vérifiez l’entreprise par un moyen que vous avez trouvé vous-même : son site officiel, un employé que vous connaissez, ou un registre des sociétés. Ne vous fiez pas aux liens envoyés par le recruteur.</p>
+
+  <h2>Le projet</h2>
+  <p>La simple liste des fichiers suffit à répondre à la plupart de ces questions. <a href="/fr/guides/check-a-project-by-hand/">Vérifier un projet à la main</a> montre comment lister le contenu d’une archive sans l’extraire.</p>
+  <ul>
+    <li>C’est un zip qui contient un dossier <code>.git</code>. Un dépôt téléchargé en zip emporte ses hooks et ses réglages, ce qu’un clone ne fait jamais. Voir <a href="/fr/guides/git-hooks-in-a-zip/">pourquoi les hooks git dans un zip sont dangereux</a>.</li>
+    <li>Il inclut <code>node_modules</code>, un <code>.venv</code>, ou des fichiers de build comme <code>.next</code> ou <code>dist</code>. Un vrai exercice n’a aucune raison de les fournir, et ils peuvent contenir n’importe quoi (<a href="/rules/node-modules/">node_modules fournis</a>, <a href="/rules/python-venv/">environnements Python fournis</a>, <a href="/rules/build-output/">fichiers de build</a>).</li>
+    <li>Il contient un dossier <code>.vscode</code> ou <code>.idea</code>, un <code>.devcontainer</code>, ou des réglages pour un assistant de code IA. Ceux-ci peuvent exécuter des commandes à l’ouverture du dossier (<a href="/rules/vscode/">VS Code</a>, <a href="/rules/jetbrains/">JetBrains</a>, <a href="/rules/devcontainer/">dev containers</a>, <a href="/rules/ai-assistant/">assistants IA</a>).</li>
+    <li><code>package.json</code> contient un script <code>preinstall</code>, <code>postinstall</code> ou <code>prepare</code>, ou le projet contient un <code>.npmrc</code>, un <code>.yarnrc.yml</code> ou un <code>.pnpmfile.cjs</code>. Voir <a href="/fr/guides/npm-install-scripts/">ce que npm install exécute vraiment</a>.</li>
+    <li>Certains fichiers n’ont pas d’utilité évidente : une police, une image ou un fichier de données à un endroit inattendu, un gros binaire, ou une archive dans l’archive.</li>
+    <li>L’archive est protégée par un mot de passe, ou arrive sous forme d’image disque (<code>.dmg</code>) ou de programme d’installation (<code>.pkg</code>). Une revue de code n’a jamais besoin ni de l’un ni de l’autre.</li>
+    <li>Le projet est un lien vers un dépôt dont la branche par défaut est presque vide, le « vrai » travail se trouvant sur une autre branche.</li>
+  </ul>
+
+  <h2>Les consignes</h2>
+  <ul>
+    <li>Vous devez exécuter le projet avant toute discussion technique, souvent « juste pour vérifier qu’il fonctionne ».</li>
+    <li>On vous demande de changer de branche, par exemple <code>git checkout docs</code> « pour les notes d’installation ». C’est <a href="/fr/guides/the-other-branch-trick/">la ruse de l’autre branche</a>.</li>
+    <li>On vous demande de l’ouvrir dans un éditeur précis et de faire confiance au dossier ou à ses auteurs quand l’éditeur vous le demande.</li>
+    <li>On vous demande de lancer un script d’installation, une commande <code>curl … | sh</code>, ou une commande que vous ne pouvez pas lire au préalable.</li>
+    <li>On vous demande de désactiver l’antivirus, Gatekeeper ou une autre protection, parce que le projet « est signalé par erreur ».</li>
+    <li>Le projet a besoin d’un fichier <code>.env</code> ou d’une clé d’API que le recruteur enverra séparément.</li>
+    <li>On attend de vous que vous fassiez tout cela en partage d’écran, sous le regard de quelqu’un et avec le chronomètre qui tourne.</li>
+    <li>L’exercice consiste à corriger un bug ou à ajouter une fonctionnalité, mais les consignes s’attardent davantage sur la façon d’exécuter le projet que sur le problème.</li>
+  </ul>
+
+  <h2>Questions à poser au recruteur</h2>
+  <p>Poser des questions ne coûte rien à un vrai employeur. Un escroc, lui, cesse souvent de répondre.</p>
+  <ul>
+    <li>Qui a écrit l’exercice, et qui le passera en revue avec moi ?</li>
+    <li>Puis-je lire le code et envoyer ma réponse sans l’exécuter sur mon propre ordinateur ?</li>
+    <li>Les notes d’installation peuvent-elles figurer dans le README de la branche principale ?</li>
+    <li>Puis-je plutôt l’exécuter dans une machine virtuelle ou un environnement cloud ?</li>
+  </ul>
+
+  <h2>Si vous avez coché l’un de ces points</h2>
+  <ol class="steps">
+    <li><strong>N’extrayez, n’ouvrez et n’exécutez rien pour l’instant.</strong> Laissez le zip fermé et le dépôt non cloné.</li>
+    <li><strong>Vérifiez-le avec GitStrip.</strong> Déposez le zip, le dossier ou le lien sur l’app, ou lancez <code>gitstrip-scan task.zip</code> sous Linux. Elle montre chaque hook, réglage et script qui s’exécuterait, en texte brut, vérifie les autres branches et crée une copie propre. Voir <a href="/docs/using-the-app/">utiliser l’app</a> et <a href="/docs/command-line/">la ligne de commande</a>.</li>
+    <li><strong>Lisez le code que vous allez exécuter.</strong> Une copie propre ne contient rien qui s’exécute de soi-même, mais le code du projet lui-même peut encore être malveillant (<a href="/rules/residual-project-code/">ce que GitStrip ne peut pas couvrir</a>). Regardez les fichiers de démarrage et tout ce qui télécharge, décode ou exécute quelque chose.</li>
+    <li><strong>Ne l’exécutez que dans un bac à sable.</strong> Le <a href="/docs/sandbox/">bac à sable</a> de GitStrip exécute le projet dans une machine virtuelle Linux qui voit une copie du projet et rien d’autre de votre ordinateur.</li>
+    <li><strong>Conservez les messages.</strong> S’il s’avère que c’est une arnaque, les messages, le profil du recruteur et le fichier sont des preuves. GitStrip conserve un dossier chiffré que vous pouvez exporter en PDF (<a href="/docs/evidence-and-reporting/">preuves et signalement</a>).</li>
+    <li><strong>Renoncez si les réponses ne collent pas.</strong> Perdre un entretien coûte bien moins cher que perdre vos clés, vos comptes ou votre portefeuille.</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>Vous l’avez déjà exécuté ?</strong> Arrêtez-vous ici et suivez <a href="/fr/if-you-ran-it/">que faire si vous avez exécuté le test de code</a>. Commencez sur un autre appareil.</p>
+  </div>
+
+  <p class="quiet">Un résultat rassurant sur cette liste n’est pas non plus une garantie. Les escrocs s’adaptent, et certains exercices semblent parfaitement normaux. Vérifier chaque projet avant de l’ouvrir coûte moins cher que de deviner lesquels ont l’air suspects.</p>
+</article>

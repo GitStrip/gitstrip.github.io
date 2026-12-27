@@ -1,0 +1,63 @@
+title: 別ブランチの手口：「git checkout docs」が危険な一歩である理由
+description: リクルーターのリポジトリがブランチを切り替えるまでクリーンに見える理由、git checkout、stash、reset がディスク上に戻すもの、そして安全な対処法。
+---
+<article class="prose">
+  <h1>別ブランチの手口：「git checkout docs」が危険な一歩である理由</h1>
+  <p class="lede">見せられたブランチはクリーンです。読んでみても何も見つからず、次の指示に従います：「セットアップの説明は <code>docs</code> ブランチにあります」。ブランチを切り替えることこそが、ペイロードをディスク上に置く操作なのです。</p>
+
+  <h2>見えているブランチがクリーンでありうる理由</h2>
+  <p>git リポジトリはすべてのブランチ、タグ、stash を保持していますが、ファイルとしてチェックアウトされるのは一度に 1 つのブランチだけです。それ以外はすべて <code>.git/objects</code> の中に圧縮されて保存されています。ホスティングサービスの Web サイト、zip、Finder のどれでプロジェクトを見ても、見えるのは 1 つのブランチだけで、ほかのブランチは何も見えません。</p>
+  <p>詐欺師はこれを利用します。デフォルトブランチには自動的に実行されるものが何もない、もっともらしいアプリを置いておくので、ざっと見ても、ディスク上のファイルしか読まないスキャナでも何も見つかりません。ペイロードは <code>docs</code>、<code>dev</code>、<code>setup</code>、<code>feature/auth</code> のような地味な名前の別のブランチにあり、指示があなたをそこへ誘導します。</p>
+
+  <h2>ブランチを切り替えるとディスク上に何が置かれるか</h2>
+  <p><code>git checkout docs</code> や <code>git switch docs</code> は、フォルダ内のファイルをそのブランチのファイルに置き換えます。そのブランチが追加するものはすべて、即座にディスク上に現れます。たとえば：</p>
+  <ul>
+    <li><strong>エディタの設定</strong>：次にフォルダを開いたときにコマンドを実行する <code>.vscode/tasks.json</code> や、JetBrains の実行構成など（<a href="/rules/vscode/">VS Code の設定</a>、<a href="/rules/jetbrains/">JetBrains の設定</a>）。</li>
+    <li><strong>新しい <code>package.json</code></strong>：<code>postinstall</code> スクリプトを含み、その後に「では <code>npm install</code> を実行してください」と続きます（<a href="/rules/npm-lifecycle/">npm のインストールスクリプト</a>）。<a href="/ja/guides/npm-install-scripts/">npm install が実際に実行するもの</a>を参照してください。</li>
+    <li><strong>プロジェクト内のフックフォルダ</strong>：<code>.husky</code> や <code>.githooks</code> など。ブランチにコミットされたフックファイルは、それだけでは実行されません：git がフックを実行するのは、フックフォルダか <code>core.hooksPath</code> が指す場所からだけです。しかし、インストールスクリプトが <code>core.hooksPath</code> をそのフォルダに設定すると、フックが有効になります（<a href="/rules/project-hook-folder/">プロジェクトのフックフォルダ</a>、<a href="/rules/project-hook-folder/">フックを有効にするスクリプト</a>）。</li>
+    <li><strong>git リポジトリの構成になっているフォルダ</strong>：独自の設定とフックを持ち、その中で git が実行されるのを待っています。</li>
+    <li><strong>アーカイブ</strong>：データに見えるよう名前を変えられていることもあり、後でプロジェクトのコードが展開します（<a href="/rules/nested-archive/">アーカイブ内のアーカイブ</a>）。</li>
+    <li><strong>ビルドツールのラッパーと設定</strong>：Gradle 公式のサーバ以外から Gradle をダウンロードする Gradle ラッパーなど（<a href="/rules/gradle-wrapper-url/">Gradle ラッパー</a>）。</li>
+  </ul>
+  <p>プロジェクトが <code>.git</code> フォルダ付きの zip で届いた場合は、チェックアウトそのものもコードを実行しえます：<code>.git/hooks</code> 内の <code>post-checkout</code> フックは、ブランチを切り替えるたびに実行されます。これは別の手口で、<a href="/ja/guides/git-hooks-in-a-zip/">zip 内の git フック</a>で説明しています。</p>
+
+  <h2>削除したファイルが戻ってくる</h2>
+  <p>怪しいフォルダをディスク上のファイルから削除しても、git からは削除されません。<code>.vscode</code> がコミットされていて、それを削除した場合、git はその削除を未保存の変更とみなし、いくつかのごく普通のコマンドがそれを元に戻します：</p>
+  <ul>
+    <li><code>git checkout -- .</code> や <code>git restore .</code> は、削除した追跡対象のファイルをすべて元に戻します。</li>
+    <li><code>git stash</code> は変更を退避してフォルダを最後のコミットの状態に戻すので、削除したファイルが再び現れます。</li>
+    <li><code>git reset --hard</code> も同じことをし、<code>git reset --hard ORIG_HEAD</code> はどのブランチにも属さないコミットに移動させることがあります。</li>
+    <li>リポジトリに最初から含まれていた stash に対する <code>git stash pop</code> や <code>git stash apply</code> は、送り主がそこに保存したものを何でも適用します。</li>
+  </ul>
+  <p>これらのコマンドは後片付けのように見え、リクルーターは「ブランチを切り替えて」と同じ調子でこれらを求めることができます。</p>
+
+  <h2>git を使わずに、どのブランチがあるかを確認する</h2>
+  <p>フォルダ内で git を実行しなくても、ファイルを読むだけでブランチとタグの名前を一覧表示できます（<a href="/ja/guides/check-a-project-by-hand/">プロジェクトを手作業で確認する</a>を参照）：</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>わかるのは名前だけで、中身はわかりません。新しいリポジトリでは、参照をプレーンテキストではない <code>.git/reftable</code> フォルダに保存している場合もあります。ブランチの中身を見るには git が必要ですが、それこそ確認していないリポジトリで実行すべきでないものです。</p>
+
+  <h2>GitStrip はほかのブランチをどう扱うか</h2>
+  <ul>
+    <li><strong><code>.git</code> フォルダを含む zip やフォルダ。</strong>ディスク上のファイルを確認した後、GitStrip はすべてのブランチ、リモート追跡ブランチ、タグ、stash、そしてステージングエリアを読み、アーカイブも含めて同じルールで確認します。これは、GitStrip が自分で作る非公開の参照のコピーに対して git の読み取り専用コマンドを使って行うので、リポジトリ自身の設定やフックが使われることはなく、何もチェックアウトされません。<code>ORIG_HEAD</code> や <code>FETCH_HEAD</code> などのファイルに記載されたコミットも読みます。</li>
+    <li><strong>GitHub、GitLab、Bitbucket のリンク。</strong>GitStrip はホスティングサービスにブランチの一覧を問い合わせ、各ブランチのスナップショットを最大 20 個までダウンロードし、それぞれを完全にスキャンします。それ以上ある場合はお知らせします。クローンは一切しません。</li>
+    <li><strong>戻ってくるファイル。</strong>git がまだ追跡しているものを GitStrip が削除した場合、<code>git checkout -- .</code>、<code>git stash</code>、<code>git reset --hard</code> で復元されるファイルを一覧表示します。</li>
+  </ul>
+  <p>GitStrip は git の履歴に保存されているものを削除できないため、これらは警告になります：結果には各ブランチの名前とその中身が示されます（<a href="/rules/git-history/">ほかのブランチにある危険な内容</a>）。git がインストールされていない場合やリポジトリが破損している場合は、ほかのブランチを確認できなかったことを伝えます（<a href="/rules/git-history-unchecked/">確認できなかったブランチ</a>）。確認するのはブランチの先端、タグ、stash で、古いコミットすべてではないため、古いコミットへの <code>git checkout &lt;commit&gt;</code> は対象外です。詳しくは<a href="/docs/how-it-works/">仕組み</a>を参照してください。</p>
+
+  <h2>安全な対処法</h2>
+  <ol class="steps">
+    <li><strong>何かを切り替える前にプロジェクトを確認します。</strong>zip、フォルダ、リンクを GitStrip にドロップしてください。リンクの場合は、使うよう言われたブランチを指定します：<a href="/docs/command-line/">コマンドライン</a>では <code>gitstrip-scan https://github.com/owner/task --ref docs</code> で同じことができます。</li>
+    <li><strong>GitStrip が警告したブランチには切り替えないでください。</strong>そのリポジトリでは、stash を pop したり、削除したファイルを復元したりもしないでください。</li>
+    <li><strong>必要なら、ほかのブランチはホスティングサービスの Web サイトで読みます。</strong>Web ページでファイルを閲覧しても、あなたのコンピュータでは何も実行されません。デフォルトブランチと比べて、そのブランチが何を追加しているかを見てください。</li>
+    <li><strong>説明は別の方法で求めます。</strong>「セットアップの説明をメインブランチの README に書くか、ドキュメントとして送っていただけますか？」は妥当なお願いです。本物のレビュアーなら気にしません。</li>
+    <li><strong>実行するのはサンドボックスの中だけにします。</strong>そのブランチで作業しなければならない場合は、GitStrip の<a href="/docs/sandbox/">サンドボックス</a>、仮想マシン、または自分のアカウントに一切サインインしていないクラウド環境で行ってください。</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>クリーンなコピーでブランチを切り替える場合。</strong>GitStrip はすべてのフックフォルダを空にし、すべての git 設定を安全な設定の短いリストから作り直すので、クリーンにしたリポジトリでどのブランチをチェックアウトしても git フックは実行されません。それでもブランチが持ち込むファイルにはエディタのタスクやインストールスクリプトが含まれうるため、警告が重要なのです。</p>
+  </div>
+
+  <p class="quiet">すでにブランチを切り替えて何かを実行してしまいましたか？<a href="/ja/if-you-ran-it/">実行してしまった場合の対処法</a>に従ってください。</p>
+</article>

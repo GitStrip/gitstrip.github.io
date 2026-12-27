@@ -1,0 +1,28 @@
+title: गाइड: कोडिंग टेस्ट चलाने से पहले उसे जाँचना
+description: take-home task पाने वाले डेवलपर्स के लिए practical गाइड: checklist, हाथ से जाँच, zip में git hooks, दूसरी branch वाली चाल और npm install scripts।
+---
+<article class="prose">
+  <h1>गाइड</h1>
+  <p class="lede">उन डेवलपर्स के लिए practical गाइड जिन्हें किसी अनजान व्यक्ति ने कोई प्रोजेक्ट भेजा है। हर गाइड नकली जॉब इंटरव्यू में इस्तेमाल होने वाली एक चाल समझाती है, बताती है कि कुछ भी चलाए बिना उसे कैसे पहचानें, और उसकी जगह क्या करें।</p>
+
+  <h2>कुछ भी खोलने से पहले</h2>
+  <ul>
+    <li><a href="/hi/guides/is-this-coding-test-safe/">क्या यह कोडिंग टेस्ट सुरक्षित है? खोलने से पहले एक checklist</a>: recruiter, फ़ाइलों और निर्देशों में क्या देखें, और कुछ ठीक न लगे तो क्या करें।</li>
+    <li><a href="/hi/guides/check-a-project-by-hand/">किसी प्रोजेक्ट को चलाए बिना हाथ से कैसे जाँचें</a>: macOS और Linux के लिए सिर्फ़ पढ़ने वाले कमांड जो hooks, एडिटर tasks, install scripts और भेस बदली फ़ाइलें ढूँढते हैं, और उनकी सीमाएँ कहाँ हैं।</li>
+  </ul>
+
+  <h2>ये चालें कैसे काम करती हैं</h2>
+  <ul>
+    <li><a href="/hi/guides/git-hooks-in-a-zip/">zip में git hooks</a>: zip की गई repository आपके पहले git कमांड पर कोड क्यों चला सकती है जबकि clone नहीं, <code>core.hooksPath</code>, <code>core.fsmonitor</code> और bare repositories समेत।</li>
+    <li><a href="/hi/guides/the-other-branch-trick/">दूसरी branch वाली चाल</a>: आपको दिखाई गई branch साफ़ क्यों होती है, <code>git checkout</code>, <code>git stash</code> और <code>git reset --hard</code> डिस्क पर क्या वापस ले आते हैं, और इससे कैसे निपटें।</li>
+    <li><a href="/hi/guides/npm-install-scripts/">npm install असल में क्या चलाता है</a>: npm, Yarn, pnpm और bun में install scripts, dependencies, package-manager सेटिंग्ज़ और lock फ़ाइलें, और <code>--ignore-scripts</code> किन चीज़ों से नहीं बचाता।</li>
+  </ul>
+
+  <h2>और जानकारी</h2>
+  <ul>
+    <li><a href="/hi/fake-job-interview-scam/">नकली जॉब इंटरव्यू स्कैम कैसे काम करता है</a>, पहले message से लेकर चोरी तक।</li>
+    <li><a href="/hi/if-you-ran-it/">अगर आपने पहले ही चला दिया है तो क्या करें</a>, कदम-दर-कदम।</li>
+    <li><a href="/docs/">GitStrip के दस्तावेज़</a>, जिनमें <a href="/docs/how-it-works/">यह कैसे काम करता है</a> और <a href="/docs/sandbox/">सैंडबॉक्स</a> शामिल हैं।</li>
+    <li><a href="/rules/">GitStrip जो भी नियम जाँचता है</a>, हर नियम क्या ढूँढता है और GitStrip उसके बारे में क्या करता है।</li>
+  </ul>
+</article>

@@ -1,0 +1,63 @@
+title: El truco de la otra rama: por qué “git checkout docs” es el paso peligroso
+description: Por qué el repositorio de un reclutador parece limpio hasta que cambias de rama, qué devuelven al disco git checkout, stash y reset, y cómo evitarlo.
+---
+<article class="prose">
+  <h1>El truco de la otra rama: por qué “git checkout docs” es el paso peligroso</h1>
+  <p class="lede">La rama que te enseñan está limpia. La lees, no encuentras nada y sigues la siguiente instrucción: “las notas de configuración están en la rama <code>docs</code>”. Cambiar de rama es lo que pone la carga maliciosa en tu disco.</p>
+
+  <h2>Por qué la rama que ves puede estar limpia</h2>
+  <p>Un repositorio git contiene todas las ramas, etiquetas y stashes, pero solo una rama está extraída como archivos en cada momento. Todo lo demás vive comprimido dentro de <code>.git/objects</code>. Cuando miras un proyecto, ya sea en la web del servicio, en un zip o en Finder, ves una rama y nada de las demás.</p>
+  <p>Los estafadores se aprovechan de esto. La rama predeterminada contiene una app creíble sin nada que se ejecute por sí solo, así que un vistazo rápido, o un escáner que solo lee los archivos del disco, no encuentra nada. La carga maliciosa está en otra rama con un nombre anodino como <code>docs</code>, <code>dev</code>, <code>setup</code> o <code>feature/auth</code>, y las instrucciones te mandan allí.</p>
+
+  <h2>Qué trae al disco cambiar de rama</h2>
+  <p><code>git checkout docs</code> o <code>git switch docs</code> sustituye los archivos de la carpeta por los de esa rama. Todo lo que añada la rama aparece en el disco al instante, por ejemplo:</p>
+  <ul>
+    <li><strong>Ajustes del editor</strong>, como un <code>.vscode/tasks.json</code> que ejecuta un comando la próxima vez que se abra la carpeta, o una configuración de ejecución de JetBrains (<a href="/rules/vscode/">ajustes de VS Code</a>, <a href="/rules/jetbrains/">ajustes de JetBrains</a>).</li>
+    <li><strong>Un <code>package.json</code> nuevo</strong> con un script <code>postinstall</code>, seguido de “ahora ejecuta <code>npm install</code>” (<a href="/rules/npm-lifecycle/">scripts de instalación de npm</a>). Consulta <a href="/es/guides/npm-install-scripts/">lo que ejecuta de verdad npm install</a>.</li>
+    <li><strong>Una carpeta de hooks en el proyecto</strong>, como <code>.husky</code> o <code>.githooks</code>. Los archivos de hooks confirmados en una rama no se ejecutan por sí solos: git solo ejecuta hooks desde la carpeta de hooks, o desde donde apunte <code>core.hooksPath</code>. Pero un script de instalación que apunte <code>core.hooksPath</code> a esa carpeta los activa (<a href="/rules/project-hook-folder/">carpetas de hooks del proyecto</a>, <a href="/rules/project-hook-folder/">scripts que activan los hooks</a>).</li>
+    <li><strong>Una carpeta organizada como un repositorio git</strong>, con su propia configuración y sus hooks, esperando a que se ejecute git dentro de ella.</li>
+    <li><strong>Un archivo comprimido</strong>, a veces renombrado para que parezca un archivo de datos, que el código del proyecto descomprime más tarde (<a href="/rules/nested-archive/">archivos comprimidos dentro del archivo comprimido</a>).</li>
+    <li><strong>Wrappers y ajustes de herramientas de compilación</strong>, como un wrapper de Gradle que descarga Gradle desde un sitio que no es el servidor oficial de Gradle (<a href="/rules/gradle-wrapper-url/">wrapper de Gradle</a>).</li>
+  </ul>
+  <p>Si el proyecto llegó como un zip con su carpeta <code>.git</code>, el propio checkout también puede ejecutar código: un hook <code>post-checkout</code> en <code>.git/hooks</code> se ejecuta cada vez que cambias de rama. Es otro truco distinto, que se explica en <a href="/es/guides/git-hooks-in-a-zip/">hooks de git en un zip</a>.</p>
+
+  <h2>Archivos eliminados que vuelven</h2>
+  <p>Borrar una carpeta sospechosa de los archivos del disco no la borra de git. Si <code>.vscode</code> estaba confirmada y la eliminas, git ve la eliminación como un cambio que no has guardado, y varios comandos corrientes la deshacen:</p>
+  <ul>
+    <li><code>git checkout -- .</code> o <code>git restore .</code> devuelven todos los archivos con seguimiento que hayas borrado.</li>
+    <li><code>git stash</code> aparta tus cambios y devuelve la carpeta al último commit, así que los archivos borrados reaparecen.</li>
+    <li><code>git reset --hard</code> hace lo mismo, y <code>git reset --hard ORIG_HEAD</code> puede llevarte a un commit que no está en ninguna rama.</li>
+    <li><code>git stash pop</code> o <code>git stash apply</code> sobre un stash que venía con el repositorio aplican lo que el remitente guardara en él.</li>
+  </ul>
+  <p>Estos comandos parecen de limpieza, y un reclutador puede pedírtelos con el mismo tono que “cambia de rama”.</p>
+
+  <h2>Ver qué ramas existen, sin git</h2>
+  <p>Puedes listar los nombres de las ramas y etiquetas leyendo archivos, sin ejecutar git en la carpeta (consulta <a href="/es/guides/check-a-project-by-hand/">comprobar un proyecto a mano</a>):</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>Esto muestra nombres, no contenido. Los repositorios más recientes pueden guardar sus referencias en una carpeta <code>.git/reftable</code>, que no es texto sin formato. Para ver qué contiene una rama necesitas git, que es precisamente lo que no deberías ejecutar en un repositorio que no has comprobado.</p>
+
+  <h2>Cómo trata GitStrip las demás ramas</h2>
+  <ul>
+    <li><strong>Un zip o una carpeta con una carpeta <code>.git</code>.</strong> Después de comprobar los archivos del disco, GitStrip lee todas las ramas, ramas de seguimiento remoto, etiquetas y stashes, además del área de preparación, y los comprueba con las mismas reglas, archivos comprimidos incluidos. Lo hace con los comandos de solo lectura de git sobre una copia privada de las referencias que construye él mismo, así que nunca se usan la configuración ni los hooks del propio repositorio y no se extrae nada. También lee los commits indicados en archivos como <code>ORIG_HEAD</code> y <code>FETCH_HEAD</code>.</li>
+    <li><strong>Un enlace de GitHub, GitLab o Bitbucket.</strong> GitStrip pide al servicio la lista de ramas y descarga una instantánea de cada rama, hasta 20, y analiza cada una por completo. Te avisa si hay más. No se clona nada.</li>
+    <li><strong>Archivos que volverían.</strong> Si GitStrip elimina algo que git todavía sigue, enumera los archivos que restaurarían <code>git checkout -- .</code>, <code>git stash</code> o <code>git reset --hard</code>.</li>
+  </ul>
+  <p>GitStrip no puede eliminar lo que está guardado en el historial de git, así que esto son avisos: el resultado nombra cada rama y lo que contiene (<a href="/rules/git-history/">contenido de riesgo en otras ramas</a>). Si git no está instalado, o el repositorio está dañado, GitStrip indica que no se han comprobado las demás ramas (<a href="/rules/git-history-unchecked/">ramas que no se pudieron comprobar</a>). Comprueba las puntas de las ramas, las etiquetas y los stashes, no todos los commits anteriores, así que <code>git checkout &lt;commit&gt;</code> sobre un commit antiguo no está cubierto. Tienes más detalles en <a href="/docs/how-it-works/">cómo funciona</a>.</p>
+
+  <h2>Cómo manejarlo con seguridad</h2>
+  <ol class="steps">
+    <li><strong>Comprueba el proyecto antes de cambiar nada.</strong> Suelta el zip, la carpeta o el enlace en GitStrip. Si es un enlace, indícale la rama que te dijeron que usaras: <code>gitstrip-scan https://github.com/owner/task --ref docs</code> en la <a href="/docs/command-line/">línea de comandos</a> hace lo mismo.</li>
+    <li><strong>No cambies a una rama sobre la que GitStrip te avise</strong>, y no recuperes stashes ni restaures archivos borrados en ese repositorio.</li>
+    <li><strong>Si lo necesitas, lee la otra rama en la web del servicio.</strong> Ver archivos en una página web no ejecuta nada en tu ordenador. Fíjate en lo que añade la rama respecto a la rama predeterminada.</li>
+    <li><strong>Pide las notas de otra manera.</strong> “¿Podrías poner las notas de configuración en el README de la rama principal, o enviármelas como documento?” es una petición razonable. A un revisor de verdad no le importará.</li>
+    <li><strong>Ejecútalo solo en un sandbox.</strong> Si tienes que trabajar en esa rama, hazlo en el <a href="/docs/sandbox/">sandbox</a> de GitStrip, en una máquina virtual o en un entorno en la nube sin ninguna de tus cuentas abiertas.</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>Cambiar de rama en una copia limpia.</strong> GitStrip vacía todas las carpetas de hooks y reconstruye cada configuración de git a partir de una breve lista de ajustes seguros, así que extraer cualquier rama de un repositorio limpio no ejecuta ningún hook de git. Los archivos que trae la rama aún pueden incluir tareas del editor y scripts de instalación, y por eso importan los avisos.</p>
+  </div>
+
+  <p class="quiet">¿Ya cambiaste de rama y ejecutaste algo? Sigue <a href="/es/if-you-ran-it/">qué hacer si ya lo ejecutaste</a>.</p>
+</article>

@@ -1,0 +1,67 @@
+title: Git-хуки в zip: як проєкт запускає код під час вашої першої команди git
+description: Git ніколи не копіює хуки під час клонування, але заархівований репозиторій їх несе. Як хуки, core.hooksPath, core.fsmonitor і голі репозиторії запускають код.
+---
+<article class="prose">
+  <h1>Git-хуки в zip: як проєкт запускає код під час вашої першої команди git</h1>
+  <p class="lede">Клонуйте репозиторій — і не отримаєте з нього жодного хука. Розпакуйте той самий репозиторій із zip — і отримаєте їх усі, готові запуститися, щойно ви, ваш редактор чи запрошення оболонки запустять git.</p>
+
+  <h2>Що таке хук</h2>
+  <p>Git-хук — це скрипт у <code>.git/hooks</code>, який git запускає сам у певні моменти, від вашого імені, нічого не питаючи. Розробники використовують їх, щоб запускати лінтери перед commit чи тести перед push. Кілька важливих моментів:</p>
+  <table>
+    <thead><tr><th>Хук</th><th>Коли запускається</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> і <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>, <code>commit-msg</code>, <code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> і <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>, <code>post-rewrite</code></td><td><code>git rebase</code> і <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>автоматичне прибирання, яке запускають багато команд</td></tr>
+    </tbody>
+  </table>
+  <p>Хук запускається, якщо його файл лежить у папці хуків, має правильну назву й є виконуваним. Файли з закінченням <code>.sample</code> ніколи не запускаються; git створює їх у кожному новому репозиторії як приклади.</p>
+
+  <h2>Чому клонування відрізняється від розпакування</h2>
+  <p>Git ніколи не копіює хуки під час клонування. Новий клон отримує папку хуків із вашої власної інсталяції git, де є лише файли <code>.sample</code>, тож віддалений репозиторій не має способу передати вам робочий хук. Хук у завантаженні поклали туди навмисно (<a href="/rules/git-hook/">файли хуків у папці git</a>).</p>
+  <p>Zip — це не клон. Якщо хтось архівує папку проєкту, zip містить усю папку <code>.git</code>: хуки, конфігурацію й решту. <code>unzip</code> і Archive Utility у Finder відновлюють дозвіл на виконання, потрібний хукам. Під час розпакування нічого не запускається. Запуск відбувається під час першої команди git у цій папці, а «перейдіть на гілку <code>docs</code>» чи «закомітьте свою відповідь» — саме така команда.</p>
+
+  <h2>Хуки, яких немає в <code>.git/hooks</code></h2>
+  <p>Заглянути в <code>.git/hooks</code> недостатньо, бо git можна змусити шукати деінде:</p>
+  <ul>
+    <li><strong><code>core.hooksPath</code></strong> у <code>.git/config</code> змушує git запускати хуки з іншої папки, наприклад звичайної на вигляд <code>docs/assets</code>. Справжня папка хуків залишається порожньою (<a href="/rules/git-config/">налаштування git, що запускають команди</a>).</li>
+    <li><strong>Папка хуків-посилання.</strong> <code>.git/hooks</code> може бути символьним посиланням на папку проєкту, тож git запускає все, що там лежить (<a href="/rules/git-hooks-symlink/">папки хуків-посилання</a>).</li>
+    <li><strong>Файл чи посилання <code>.git</code></strong>, що вказує на іншу папку git і тим самим підтягує її хуки й конфігурацію (<a href="/rules/git-folder-symlink/">.git як посилання</a>, <a href="/rules/git-link-outside/">файли .git, що вказують деінде</a>).</li>
+    <li><strong>Підмодулі й worktree</strong> мають власні папки git, наприклад у <code>.git/modules</code>, кожна з власними хуками й конфігурацією.</li>
+    <li><strong>Папки хуків у проєкті</strong>, як-от <code>.husky</code> чи <code>.githooks</code>. Вони запускаються, лише коли щось спрямує на них <code>core.hooksPath</code>, а це може зробити скрипт встановлення (<a href="/rules/project-hook-folder/">папки хуків у проєкті</a>, <a href="/uk/guides/npm-install-scripts/">що запускає npm install</a>).</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>: код на <code>git status</code></h2>
+  <p>Хуки чекають, доки ви зробите commit, checkout чи pull. Деяким налаштуванням git потрібно набагато менше. <code>core.fsmonitor</code> вказує програму, яку git запускає, щоб дізнатися, які файли змінилися, і git питає про це в командах, що порівнюють файли з індексом, зокрема <code>git status</code>, <code>git diff</code> і <code>git add</code>.</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>Можливо, ви ніколи самі не вводите <code>git status</code>. Редактори запускають його, щоб показати змінені файли, щойно ви відкриєте папку й довіритеся їй, а багато тем запрошення оболонки запускають його щоразу, коли ви переходите в репозиторій. Інші налаштування запускають програми під час інших щоденних команд: <code>core.pager</code> — на <code>git log</code> і <code>git diff</code>, <code>core.sshCommand</code> — на <code>git pull</code>, а також аліаси, що починаються з <code>!</code>, і драйвери фільтрів, указані в <code>.gitattributes</code>. <code>include.path</code> підтягує додаткові налаштування з іншого файлу, і <code>config.worktree</code> теж може їх містити (<a href="/rules/git-config-include/">підключені файли конфігурації</a>, <a href="/rules/git-config-worktree/">файли config.worktree</a>, <a href="/rules/git-attributes-filter/">драйвери .gitattributes</a>).</p>
+
+  <h2>Голі репозиторії</h2>
+  <p>Голий (bare) репозиторій — це папка git без робочих файлів: <code>HEAD</code>, <code>config</code>, <code>hooks/</code>, <code>objects/</code> і <code>refs/</code> поруч. Якщо архів створено зсередини такої папки, ці файли опиняються на верхньому рівні розпакованої папки, і git, запущений там, вважає всю папку репозиторієм — з її конфігурацією й хуками. Голий репозиторій також можна сховати всередині проєкту як звичайну на вигляд папку, яка чекає, поки в ній запустять git.</p>
+  <p>Якщо встановити <code>safe.bareRepository</code> у значення <code>explicit</code> у вашій глобальній конфігурації git (git 2.38 чи новіший), git відмовлятиметься використовувати голий репозиторій, на який випадково натрапить, якщо ви не вкажете його через <code>--git-dir</code>. Це розумне налаштування за замовчуванням для кожного, хто працює з чужими проєктами.</p>
+
+  <h2>Інші шляхи</h2>
+  <ul>
+    <li>Репозиторій може надійти посеред rebase. <code>git status</code> пропонує <code>git rebase --continue</code>, і ця команда виконує збережений список дій, рядки <code>exec</code> якого запускають команди оболонки (<a href="/rules/git-sequencer-state/">перерваний rebase</a>).</li>
+    <li>У старих версіях git траплялися помилки, через які репозиторій міг запустити код під час clone чи checkout. Оновлюйте git (<a href="/rules/residual-git-version/">помилки в самому git</a>).</li>
+  </ul>
+
+  <h2>Як їх помітити</h2>
+  <p>Не запускаючи git і не переходячи в папку:</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p>Шукайте <code>.git</code> у будь-якому регістрі (<code>.GIT</code> працює на Mac) і на будь-якій глибині. <a href="/uk/guides/check-a-project-by-hand/">Ручна перевірка проєкту</a> розповідає про решту й про те, де ручних перевірок замало: підготовлений zip може показати <code>unzip -l</code> один список назв, тоді як Archive Utility запише інший (<a href="/rules/archive-differential/">zip, що розпаковуються по-різному</a>).</p>
+
+  <h2>Що робить GitStrip</h2>
+  <p>GitStrip знаходить кожну папку git у будь-якому регістрі, зокрема голі репозиторії, підмодулі й worktree. У чистій копії він спорожнює кожну папку хуків (разом із файлами-прикладами), замінює папку хуків-посилання порожньою справжньою папкою і заново збирає кожну конфігурацію git із короткого списку налаштувань, які нічого не можуть запустити, тож відкидаються й налаштування, про які він ніколи не чув. Якщо він знаходить робочий хук, то переміщує оригінал у зону ізоляції, перш ніж показати вам результати. Див. <a href="/docs/how-it-works/">як він працює</a>.</p>
+
+  <div class="panel safe">
+    <p><strong>Якщо вам потрібна історія, попросіть посилання замість zip.</strong> Свіжий клон не несе хуків. Але він усе ще може нести завдання редактора, скрипти встановлення й <a href="/uk/guides/the-other-branch-trick/">інші гілки</a>, тож перевірте його в GitStrip, перш ніж відкривати.</p>
+  </div>
+</article>

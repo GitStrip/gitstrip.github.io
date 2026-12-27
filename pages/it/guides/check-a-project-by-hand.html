@@ -1,0 +1,78 @@
+title: Come controllare un progetto a mano senza eseguirlo
+description: Guarda dentro uno zip o un repository su macOS o Linux con comandi di sola lettura: trova hook di git, task dell’editor, script di installazione e file camuffati.
+---
+<article class="prose">
+  <h1>Come controllare un progetto a mano senza eseguirlo</h1>
+  <p class="lede">Puoi scoprire molto su un progetto con una manciata di comandi di sola lettura: <code>unzip -l</code>, <code>ls</code>, <code>find</code>, <code>file</code>, <code>grep</code> e <code>less</code>. Questa guida mostra dove guardare su macOS e Linux, e quando guardare a mano smette di bastare.</p>
+
+  <div class="panel warn">
+    <p><strong>Non eseguire mai git, un editor, un gestore di pacchetti o uno script del progetto dentro la cartella che stai controllando.</strong> <code>git status</code>, <code>git log</code> e perfino <code>git config</code> leggono le impostazioni del repository stesso, e alcune di queste impostazioni eseguono programmi. Gli editor eseguono git e i task non appena una cartella si apre. <code>npm</code>, <code>yarn</code>, <code>pnpm</code>, <code>pip</code>, <code>make</code> e <code>direnv</code> eseguono qualsiasi cosa il progetto dica loro di eseguire.</p>
+  </div>
+
+  <h2>Prima di cominciare</h2>
+  <ul>
+    <li><strong>Resta fuori dalla cartella.</strong> Molti prompt della shell (i temi di Oh My Zsh, Starship, Powerlevel10k e altri) eseguono <code>git status</code> ogni volta che entri in un repository, e strumenti come direnv e mise reagiscono quando ti sposti in una cartella. Esegui ogni comando dalla cartella superiore indicando il percorso, come negli esempi qui sotto.</li>
+    <li><strong>Leggi i file con <code>less</code> o <code>cat -v</code>.</strong> Un file può contenere caratteri di controllo del terminale; entrambi li mostrano invece di eseguirli. Su Linux, usa <code>less -L</code> così <code>less</code> ignora qualsiasi preprocessore <code>LESSOPEN</code> configurato sul tuo sistema.</li>
+    <li><strong>Se ti hanno mandato un link, non clonarlo.</strong> Scarica come zip dal sito dell’hosting il branch che ti hanno detto di usare. Lo zip non ha una cartella <code>.git</code>, quindi non ha hook. Non ha nemmeno gli altri branch; per quelli vedi <a href="/it/guides/the-other-branch-trick/">il trucco dell’altro branch</a>.</li>
+  </ul>
+
+  <h2>1. Elenca il contenuto dell’archivio senza estrarlo</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>Su Linux, <code>bsdtar</code> si trova nel pacchetto <code>libarchive-tools</code>. Cerca <code>.git/</code> in qualsiasi punto dell’elenco, cartelle nascoste come <code>.vscode/</code>, <code>.idea/</code> e <code>.devcontainer/</code>, <code>node_modules/</code>, archivi dentro l’archivio e file contrassegnati come eseguibili.</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>Estrarre non esegue niente di per sé. Se vuoi usare <code>find</code> e <code>file</code>, estrai in una cartella nuova e vuota con <code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code>, che rifiuta le voci che tentano di scrivere fuori da quella cartella. Continua a lavorare da <code>~/inspect</code>.</p>
+
+  <h2>2. Trova ogni cartella git e ogni hook</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p>Qualsiasi file in <code>hooks</code> che non finisce con <code>.sample</code> è un hook attivo: git lo esegue a ogni commit, checkout, merge, pull e altro ancora. Un <code>.git</code> che è un file anziché una cartella punta da un’altra parte (<code>gitdir: …</code>); leggilo con <code>cat</code>. I submodule tengono i propri hook in <code>.git/modules/*/hooks</code>. Vedi <a href="/it/guides/git-hooks-in-a-zip/">hook di git in uno zip</a> per capire perché ognuno di questi conta, e le regole per <a href="/rules/git-hook/">i file di hook</a>, <a href="/rules/git-hooks-symlink/">le cartelle di hook collegate</a> e <a href="/rules/git-link-outside/">i file .git che puntano altrove</a>.</p>
+
+  <h2>3. Leggi la configurazione di git</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>La configurazione di un clone appena fatto contiene <code>[core]</code>, <code>[remote "origin"]</code> e <code>[branch "main"]</code>, e poco altro. Impostazioni come <code>core.hooksPath</code>, <code>core.fsmonitor</code>, <code>core.pager</code>, gli alias che iniziano con <code>!</code> e <code>include.path</code> fanno eseguire programmi a git o gli fanno leggere altre impostazioni (<a href="/rules/git-config/">impostazioni di git che eseguono comandi</a>, <a href="/rules/git-config-include/">file di configurazione inclusi</a>). Una cartella <code>rebase-merge</code> significa che il repository arriva a metà di un rebase, e la sua lista di operazioni può contenere comandi (<a href="/rules/git-sequencer-state/">rebase interrotto</a>).</p>
+
+  <h2>4. Impostazioni di editor, strumenti e assistenti</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p>Un task di VS Code con <code>"runOn": "folderOpen"</code> si esegue non appena la cartella viene aperta e le viene data fiducia. Leggi anche <code>.vscode/settings.json</code> (può indicare a VS Code un git o una shell diversi), qualsiasi file <code>*.code-workspace</code>, <code>.idea/</code>, <code>.devcontainer/</code> e le cartelle degli assistenti come <code>.claude</code>, <code>.cursor</code> e <code>.github/hooks</code>. Anche gli strumenti di cartella eseguono codice: <code>.envrc</code> (direnv), <code>mise.toml</code> e <code>.tool-versions</code>, e <code>.Rprofile</code>. Vedi <a href="/rules/vscode/">VS Code</a>, <a href="/rules/other-editors/">altri editor</a>, <a href="/rules/shell-env/">strumenti di ambiente per cartella</a> e <a href="/rules/editor-auto-build/">progetti che l’editor compila all’apertura</a>.</p>
+
+  <h2>5. Script e impostazioni dei pacchetti</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>Leggi il file che ogni script esegue, non solo la riga dello script. <a href="/it/guides/npm-install-scripts/">Cosa esegue davvero npm install</a> spiega cosa cercare. Per altri ecosistemi, leggi gli script di <code>composer.json</code>, il <code>Makefile</code>, <code>.cargo/config.toml</code> e <code>gradle/wrapper/gradle-wrapper.properties</code> (<a href="/rules/composer-scripts/">script di Composer</a>, <a href="/rules/cargo-config/">impostazioni di Cargo</a>, <a href="/rules/gradle-wrapper-url/">wrapper Gradle</a>).</p>
+
+  <h2>6. File che non sono ciò che dichiarano</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> legge i primi byte, non il nome. Un “font” o un’“immagine” che secondo <code>file</code> è un eseguibile Mach-O o ELF, uno zip o uno script di shell merita un’occhiata più attenta. In <code>xxd</code>, i programmi iniziano con <code>cffa edfe</code> o <code>cafe babe</code> (macOS), <code>7f45 4c46</code> (Linux) o <code>4d5a</code> (Windows), e gli zip con <code>504b</code>. Un link che punta a <code>~/.ssh</code> o fuori dal progetto permette al codice stesso del progetto di leggere i tuoi file. Vedi <a href="/rules/disguised-file/">file camuffati</a>, <a href="/rules/embedded-executable/">programmi compilati</a> e <a href="/rules/symlink-outside/">link fuori dal progetto</a>.</p>
+
+  <h2>7. Codice spinto fuori dalla vista</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>Un trucco comune è una riga di codice normale seguita da centinaia di spazi e da un payload molto a destra, dove un editor senza a capo automatico non lo mostra mai. Le lunghe stringhe base64 nei file di configurazione o di dati, e il codice che decodifica qualcosa e lo passa a <code>eval</code> o <code>Function</code>, vanno lette con calma. I file di avvio (<code>server.js</code>, <code>index.js</code>, <code>app.js</code>, i file di configurazione che il server carica) sono il nascondiglio abituale (<a href="/rules/encoded-payload/">payload codificati</a>, <a href="/rules/suspicious-source/">codice sorgente sospetto</a>).</p>
+
+  <h2>Dove il controllo a mano non basta</h2>
+  <ul>
+    <li><strong>Altri branch, tag e stash</strong> sono salvati compressi in <code>.git/objects</code>. Non puoi leggerli senza git, ed eseguire git nella cartella è proprio ciò che stai cercando di evitare. Vedi <a href="/rules/git-history/">contenuti rischiosi su altri branch</a>.</li>
+    <li><strong>Archivi costruiti per ingannare gli strumenti.</strong> Uno zip registra il nome di ogni file due volte, e uno zip confezionato ad arte può mostrare un nome innocuo a <code>unzip -l</code> mentre Utility Archivio del Finder scrive un hook (<a href="/rules/archive-differential/">zip che si estraggono in modo diverso</a>). Gli archivi danneggiati possono aprirsi con uno strumento e non con un altro (<a href="/rules/archive-unreadable/">archivi costruiti per mandare in errore gli scanner</a>).</li>
+    <li><strong>Configurazioni di git insolite.</strong> Git accetta impostazioni sulla stessa riga dell’intestazione della sezione e valori che proseguono su più righe, cosa che un rapido <code>grep</code> può non vedere (<a href="/rules/git-config-formatting/">configurazione scritta in modo insolito</a>).</li>
+    <li><strong>Offuscamento.</strong> Stringhe codificate, invertite o spezzate, archivi dentro archivi e dati nascosti dopo la fine di un’immagine sono difficili da notare a occhio.</li>
+    <li><strong>Tempo e attenzione.</strong> I posti in cui guardare sono decine, e il recruiter sta aspettando.</li>
+  </ul>
+  <p>GitStrip fa ogni controllo di questa pagina e altri ancora, legge entrambi gli elenchi di file di uno zip, apre gli archivi dentro gli archivi, legge gli altri branch senza usare le impostazioni del repository e non esegue mai niente del progetto. Vedi <a href="/docs/how-it-works/">come funziona</a> e l’<a href="/rules/">elenco completo delle regole</a>. Anche così, il codice stesso del progetto può essere dannoso: leggilo, ed eseguilo solo nella <a href="/docs/sandbox/">sandbox</a>.</p>
+</article>

@@ -1,0 +1,78 @@
+title: Як перевірити проєкт вручну, не запускаючи його
+description: Загляньте всередину zip чи репозиторію на macOS або Linux лише командами для читання: знайдіть git-хуки, завдання редактора, скрипти встановлення й замасковані файли.
+---
+<article class="prose">
+  <h1>Як перевірити проєкт вручну, не запускаючи його</h1>
+  <p class="lede">Кілька команд лише для читання розкажуть про проєкт чимало: <code>unzip -l</code>, <code>ls</code>, <code>find</code>, <code>file</code>, <code>grep</code> і <code>less</code>. Цей посібник показує, куди дивитися на macOS і Linux, і де ручної перевірки вже замало.</p>
+
+  <div class="panel warn">
+    <p><strong>Ніколи не запускайте git, редактор, менеджер пакетів чи будь-який скрипт проєкту всередині папки, яку перевіряєте.</strong> <code>git status</code>, <code>git log</code> і навіть <code>git config</code> читають власні налаштування репозиторію, а деякі з цих налаштувань запускають програми. Редактори запускають git і завдання, щойно відкривається папка. <code>npm</code>, <code>yarn</code>, <code>pnpm</code>, <code>pip</code>, <code>make</code> і <code>direnv</code> запускають усе, що їм накаже проєкт.</p>
+  </div>
+
+  <h2>Перш ніж почати</h2>
+  <ul>
+    <li><strong>Залишайтеся поза папкою.</strong> Багато запрошень оболонки (теми Oh My Zsh, Starship, Powerlevel10k та інші) запускають <code>git status</code> щоразу, як ви заходите в репозиторій, а інструменти на кшталт direnv і mise реагують на перехід у папку. Запускайте кожну команду з батьківської папки й вказуйте шлях, як у прикладах нижче.</li>
+    <li><strong>Читайте файли через <code>less</code> або <code>cat -v</code>.</strong> Файл може містити керівні символи терміналу; обидві команди показують їх, а не виконують. На Linux використовуйте <code>less -L</code>, щоб <code>less</code> ігнорував препроцесор <code>LESSOPEN</code>, якщо його налаштовано у вашій системі.</li>
+    <li><strong>Якщо вам надіслали посилання, не клонуйте його.</strong> Завантажте потрібну гілку як zip із вебсайту хостингу. У такому zip немає папки <code>.git</code>, а отже й хуків. У ньому також немає інших гілок; про них див. <a href="/uk/guides/the-other-branch-trick/">трюк з іншою гілкою</a>.</li>
+  </ul>
+
+  <h2>1. Перегляньте вміст архіву, не розпаковуючи його</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>На Linux <code>bsdtar</code> входить до пакета <code>libarchive-tools</code>. Шукайте у списку <code>.git/</code> будь-де, приховані папки на кшталт <code>.vscode/</code>, <code>.idea/</code> і <code>.devcontainer/</code>, <code>node_modules/</code>, архіви всередині архіву та файли, позначені як виконувані.</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>Розпакування саме по собі нічого не запускає. Якщо хочете скористатися <code>find</code> і <code>file</code>, розпакуйте в нову порожню папку командою <code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code>, яка відкидає записи, що намагаються писати за межі цієї папки. Далі працюйте з <code>~/inspect</code>.</p>
+
+  <h2>2. Знайдіть усі папки git і хуки</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p>Будь-який файл у <code>hooks</code>, назва якого не закінчується на <code>.sample</code>, — це робочий хук: git запускає його під час commit, checkout, merge, pull та інших операцій. <code>.git</code>, що є файлом, а не папкою, вказує кудись в інше місце (<code>gitdir: …</code>); прочитайте його через <code>cat</code>. Підмодулі зберігають власні хуки в <code>.git/modules/*/hooks</code>. Чому кожне з цього важливо, див. у <a href="/uk/guides/git-hooks-in-a-zip/">git-хуках у zip</a>, а також правила для <a href="/rules/git-hook/">файлів хуків</a>, <a href="/rules/git-hooks-symlink/">папок хуків-посилань</a> і <a href="/rules/git-link-outside/">файлів .git, що вказують деінде</a>.</p>
+
+  <h2>3. Прочитайте конфігурацію git</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>Конфігурація щойно клонованого репозиторію містить <code>[core]</code>, <code>[remote "origin"]</code> і <code>[branch "main"]</code> і мало що іще. Такі налаштування, як <code>core.hooksPath</code>, <code>core.fsmonitor</code>, <code>core.pager</code>, аліаси, що починаються з <code>!</code>, і <code>include.path</code>, змушують git запускати програми чи читати додаткові налаштування (<a href="/rules/git-config/">налаштування git, що запускають команди</a>, <a href="/rules/git-config-include/">підключені файли конфігурації</a>). Папка <code>rebase-merge</code> означає, що репозиторій надійшов посеред rebase, і його список дій може містити команди (<a href="/rules/git-sequencer-state/">перерваний rebase</a>).</p>
+
+  <h2>4. Налаштування редакторів, інструментів і асистентів</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p>Завдання VS Code з <code>"runOn": "folderOpen"</code> запускається, щойно папку відкрито й позначено як довірену. Прочитайте також <code>.vscode/settings.json</code> (він може спрямувати VS Code на інший git чи іншу оболонку), будь-який файл <code>*.code-workspace</code>, <code>.idea/</code>, <code>.devcontainer/</code> і папки асистентів, як-от <code>.claude</code>, <code>.cursor</code> та <code>.github/hooks</code>. Інструменти, прив’язані до папок, теж запускають код: <code>.envrc</code> (direnv), <code>mise.toml</code> і <code>.tool-versions</code>, а також <code>.Rprofile</code>. Див. <a href="/rules/vscode/">VS Code</a>, <a href="/rules/other-editors/">інші редактори</a>, <a href="/rules/shell-env/">інструменти середовища папки</a> і <a href="/rules/editor-auto-build/">проєкти, які редактори збирають під час відкриття</a>.</p>
+
+  <h2>5. Скрипти й налаштування пакетів</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>Читайте файл, який запускає кожен скрипт, а не лише рядок скрипта. <a href="/uk/guides/npm-install-scripts/">Що насправді запускає npm install</a> пояснює, на що звертати увагу. Для інших екосистем прочитайте скрипти в <code>composer.json</code>, <code>Makefile</code>, <code>.cargo/config.toml</code> і <code>gradle/wrapper/gradle-wrapper.properties</code> (<a href="/rules/composer-scripts/">скрипти Composer</a>, <a href="/rules/cargo-config/">налаштування Cargo</a>, <a href="/rules/gradle-wrapper-url/">Gradle wrapper</a>).</p>
+
+  <h2>6. Файли, які не є тим, за що себе видають</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> читає перші байти, а не назву. «Шрифт» чи «зображення», яке <code>file</code> визначає як виконуваний файл Mach-O чи ELF, zip або скрипт оболонки, заслуговує на уважніший погляд. У <code>xxd</code> програми починаються з <code>cffa edfe</code> або <code>cafe babe</code> (macOS), <code>7f45 4c46</code> (Linux) чи <code>4d5a</code> (Windows), а zip — з <code>504b</code>. Посилання на <code>~/.ssh</code> чи за межі проєкту дає власному коду проєкту змогу читати ваші файли. Див. <a href="/rules/disguised-file/">замасковані файли</a>, <a href="/rules/embedded-executable/">скомпільовані програми</a> і <a href="/rules/symlink-outside/">посилання за межі проєкту</a>.</p>
+
+  <h2>7. Код, захований з поля зору</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>Поширений трюк — рядок звичайного коду, за яким ідуть сотні пробілів і корисне навантаження далеко праворуч, де редактор без перенесення рядків його ніколи не покаже. Довгі рядки base64 у файлах конфігурації чи даних і код, який щось декодує й передає в <code>eval</code> чи <code>Function</code>, варто читати повільно. Файли запуску (<code>server.js</code>, <code>index.js</code>, <code>app.js</code>, файли конфігурації, які завантажує сервер) — звичне місце для схованок (<a href="/rules/encoded-payload/">закодовані навантаження</a>, <a href="/rules/suspicious-source/">підозрілий код</a>).</p>
+
+  <h2>Де ручної перевірки замало</h2>
+  <ul>
+    <li><strong>Інші гілки, теги й stash</strong> зберігаються стиснутими в <code>.git/objects</code>. Їх не прочитати без git, а запуску git у папці ви саме й намагаєтеся уникнути. Див. <a href="/rules/git-history/">ризикований вміст в інших гілках</a>.</li>
+    <li><strong>Архіви, створені, щоб обдурити інструменти.</strong> Zip записує назву кожного файлу двічі, і підготовлений архів може показати <code>unzip -l</code> безпечну назву, тоді як Archive Utility у Finder запише хук (<a href="/rules/archive-differential/">zip, що розпаковуються по-різному</a>). Пошкоджені архіви можуть відкриватися в одному інструменті й не відкриватися в іншому (<a href="/rules/archive-unreadable/">архіви, створені, щоб зламати сканери</a>).</li>
+    <li><strong>Незвична конфігурація git.</strong> Git приймає налаштування в тому самому рядку, що й заголовок секції, і значення, перенесені на кілька рядків, а швидкий <code>grep</code> може їх пропустити (<a href="/rules/git-config-formatting/">конфігурація, записана незвичним способом</a>).</li>
+    <li><strong>Обфускація.</strong> Закодовані, перевернуті чи розбиті рядки, архіви в архівах і дані, сховані після кінця зображення, важко помітити на око.</li>
+    <li><strong>Час і увага.</strong> Місць, куди треба зазирнути, десятки, а рекрутер чекає.</li>
+  </ul>
+  <p>GitStrip виконує всі перевірки з цієї сторінки й не лише їх: читає обидва списки файлів zip, відкриває архіви в архівах, читає інші гілки, не використовуючи налаштувань репозиторію, і ніколи нічого не запускає з проєкту. Див. <a href="/docs/how-it-works/">як він працює</a> і <a href="/rules/">повний список правил</a>. Навіть тоді власний код проєкту може бути шкідливим: прочитайте його й запускайте лише в <a href="/docs/sandbox/">пісочниці</a>.</p>
+</article>

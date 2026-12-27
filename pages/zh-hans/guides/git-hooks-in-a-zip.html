@@ -1,0 +1,67 @@
+title: zip 中的 git 钩子：项目如何在你的第一条 git 命令上运行代码
+description: 克隆时 git 从不复制钩子，但打包成 zip 的仓库会带着它们。钩子、core.hooksPath、core.fsmonitor 和裸仓库如何运行代码。
+---
+<article class="prose">
+  <h1>zip 中的 git 钩子：项目如何在你的第一条 git 命令上运行代码</h1>
+  <p class="lede">克隆一个仓库，你不会得到它的任何钩子。解压同一个仓库，你会得到它的全部钩子，只等下一次你、你的编辑器或你的 shell 提示符运行 git 时就会执行。</p>
+
+  <h2>什么是钩子</h2>
+  <p>git 钩子是 <code>.git/hooks</code> 中的脚本，git 会在特定时刻以你的身份自行运行它，不会询问你。开发者用它们在提交前运行代码检查，或在推送前运行测试。几个值得注意的时刻：</p>
+  <table>
+    <thead><tr><th>钩子</th><th>运行时机</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> 和 <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>、<code>commit-msg</code>、<code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> 和 <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>、<code>post-rewrite</code></td><td><code>git rebase</code> 和 <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>许多命令都会触发的自动维护</td></tr>
+    </tbody>
+  </table>
+  <p>只要钩子文件位于 hooks 文件夹中、名字正确并且可执行，它就会运行。以 <code>.sample</code> 结尾的文件永远不会运行；git 会在每个新仓库中创建它们作为示例。</p>
+
+  <h2>为什么克隆和解压不一样</h2>
+  <p>克隆时 git 从不复制钩子。新克隆的仓库从你自己安装的 git 中获取 hooks 文件夹，其中只有 <code>.sample</code> 文件，所以远程仓库没有办法给你一个会生效的钩子。下载内容中的钩子是有人故意放进去的（<a href="/rules/git-hook/">git 文件夹中的钩子文件</a>）。</p>
+  <p>zip 不是克隆。如果有人把项目文件夹打成 zip，zip 中就包含整个 <code>.git</code> 文件夹：钩子、配置，一应俱全。<code>unzip</code> 和访达的“归档实用工具”会恢复钩子所需的可执行权限。解压时什么都不会运行。它会在你于该文件夹中执行第一条 git 命令时运行，而“检出 <code>docs</code> 分支”或“提交你的答案”恰恰就是这样的命令。</p>
+
+  <h2>不在 <code>.git/hooks</code> 中的钩子</h2>
+  <p>只看 <code>.git/hooks</code> 是不够的，因为可以让 git 去别处找：</p>
+  <ul>
+    <li><strong><code>.git/config</code> 中的 <code>core.hooksPath</code></strong> 会让 git 从另一个文件夹运行钩子，比如一个看起来很普通的 <code>docs/assets</code>。真正的 hooks 文件夹则保持为空（<a href="/rules/git-config/">会运行命令的 git 配置设置</a>）。</li>
+    <li><strong>链接的 hooks 文件夹。</strong><code>.git/hooks</code> 可以是指向项目中某个文件夹的符号链接，于是 git 会运行那里的任何东西（<a href="/rules/git-hooks-symlink/">链接的 hooks 文件夹</a>）。</li>
+    <li><strong>指向另一个 git 文件夹的 <code>.git</code> 文件或链接</strong>，会带来那个文件夹的钩子和配置（<a href="/rules/git-folder-symlink/">作为链接的 .git</a>、<a href="/rules/git-link-outside/">指向别处的 .git 文件</a>）。</li>
+    <li><strong>子模块和工作树</strong>有它们自己的 git 文件夹，例如在 <code>.git/modules</code> 下，每个都有自己的钩子和配置。</li>
+    <li><strong>项目中的钩子文件夹</strong>，例如 <code>.husky</code> 或 <code>.githooks</code>。只有当有东西把 <code>core.hooksPath</code> 设为它们时才会运行，而安装脚本就能做到这一点（<a href="/rules/project-hook-folder/">项目钩子文件夹</a>、<a href="/zh-hans/guides/npm-install-scripts/">npm install 会运行什么</a>）。</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>：在 <code>git status</code> 时运行代码</h2>
+  <p>钩子需要你提交、检出或拉取。有些 git 设置需要的少得多。<code>core.fsmonitor</code> 指定一个程序，git 会运行它来询问哪些文件发生了变化，而 git 会在把文件与索引进行比较的命令上发出询问，包括 <code>git status</code>、<code>git diff</code> 和 <code>git add</code>。</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>你可能从来不会自己输入 <code>git status</code>。但编辑器在你打开并信任一个文件夹后，会运行它来显示更改过的文件，很多 shell 提示符主题也会在你每次切换到仓库时运行它。还有一些设置会在其他日常命令上运行程序：<code>git log</code> 和 <code>git diff</code> 上的 <code>core.pager</code>、<code>git pull</code> 上的 <code>core.sshCommand</code>、以 <code>!</code> 开头的别名，以及 <code>.gitattributes</code> 中指定的过滤器驱动。<code>include.path</code> 会从另一个文件引入更多设置，<code>config.worktree</code> 中也可以存放设置（<a href="/rules/git-config-include/">被包含的配置文件</a>、<a href="/rules/git-config-worktree/">config.worktree 文件</a>、<a href="/rules/git-attributes-filter/">.gitattributes 驱动</a>）。</p>
+
+  <h2>裸仓库</h2>
+  <p>裸仓库是一个没有工作文件的 git 文件夹：<code>HEAD</code>、<code>config</code>、<code>hooks/</code>、<code>objects/</code> 和 <code>refs/</code> 并排放在一起。如果压缩包是在裸仓库内部打包的，这些文件就会位于解压后文件夹的顶层，在那里运行 git 时，git 会把整个文件夹当作仓库，连同它的配置和钩子。裸仓库也可以藏在项目里，伪装成一个普通的文件夹，等着有人在其中运行 git。</p>
+  <p>在你自己的全局 git 配置中把 <code>safe.bareRepository</code> 设为 <code>explicit</code>（git 2.38 或更高版本），git 就会拒绝使用它偶然碰到的裸仓库，除非你用 <code>--git-dir</code> 明确指定。对于经常处理别人项目的人来说，这是一个合理的默认设置。</p>
+
+  <h2>其他途径</h2>
+  <ul>
+    <li>仓库到你手上时可能正处于变基的中途。<code>git status</code> 会提示你运行 <code>git rebase --continue</code>，而它会执行一份保存好的待办列表，其中的 <code>exec</code> 行会运行 shell 命令（<a href="/rules/git-sequencer-state/">中断的变基</a>）。</li>
+    <li>旧版本的 git 曾有漏洞，能让仓库在克隆或检出时运行代码。请保持 git 为最新版本（<a href="/rules/residual-git-version/">git 自身的漏洞</a>）。</li>
+  </ul>
+
+  <h2>如何发现它们</h2>
+  <p>不运行 git，也不切换到该文件夹中：</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p>查找任何大小写（<code>.GIT</code> 在 Mac 上同样有效）、任何层级的 <code>.git</code>。<a href="/zh-hans/guides/check-a-project-by-hand/">手动检查项目</a>介绍了其余的检查，也说明了手动检查的局限：精心构造的 zip 可以让 <code>unzip -l</code> 显示一份文件名列表，而“归档实用工具”写出的却是另一份（<a href="/rules/archive-differential/">解压结果不一致的 zip</a>）。</p>
+
+  <h2>GitStrip 会做什么</h2>
+  <p>GitStrip 会找出每一个 git 文件夹（不论大小写），包括裸仓库、子模块和工作树。在清理后的副本中，它会清空每个 hooks 文件夹（包括示例文件），把链接的 hooks 文件夹替换为一个空的真实文件夹，并根据一份不会运行任何东西的简短设置列表重建每个 git 配置，因此它从未见过的设置也会被丢弃。如果发现会生效的钩子，它会先把原件移到隔离区，然后再向你显示结果。参见<a href="/docs/how-it-works/">工作原理</a>。</p>
+
+  <div class="panel safe">
+    <p><strong>如果你需要历史记录，请索要链接而不是 zip。</strong>新克隆的仓库不带任何钩子。但它仍可能带有编辑器任务、安装脚本和<a href="/zh-hans/guides/the-other-branch-trick/">其他分支</a>，所以在打开之前请先用 GitStrip 检查。</p>
+  </div>
+</article>

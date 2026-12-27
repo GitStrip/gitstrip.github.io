@@ -1,0 +1,78 @@
+title: किसी प्रोजेक्ट को चलाए बिना हाथ से कैसे जाँचें
+description: macOS या Linux पर सिर्फ़ पढ़ने वाले कमांड से zip या repository के अंदर देखें: git hooks, एडिटर tasks, install scripts और भेस बदली फ़ाइलें ढूँढें।
+---
+<article class="prose">
+  <h1>किसी प्रोजेक्ट को चलाए बिना हाथ से कैसे जाँचें</h1>
+  <p class="lede">कुछ सिर्फ़ पढ़ने वाले कमांड से आप किसी प्रोजेक्ट के बारे में काफ़ी कुछ जान सकते हैं: <code>unzip -l</code>, <code>ls</code>, <code>find</code>, <code>file</code>, <code>grep</code> और <code>less</code>। यह गाइड बताती है कि macOS और Linux पर कहाँ देखें, और हाथ से देखना कहाँ काफ़ी नहीं रहता।</p>
+
+  <div class="panel warn">
+    <p><strong>जिस फ़ोल्डर को आप जाँच रहे हैं, उसके अंदर कभी git, कोई एडिटर, package manager या प्रोजेक्ट की कोई script न चलाएँ।</strong> <code>git status</code>, <code>git log</code> और यहाँ तक कि <code>git config</code> भी repository की अपनी सेटिंग्ज़ पढ़ते हैं, और इनमें से कुछ सेटिंग्ज़ प्रोग्राम चलाती हैं। फ़ोल्डर खुलते ही एडिटर git और tasks चला देते हैं। <code>npm</code>, <code>yarn</code>, <code>pnpm</code>, <code>pip</code>, <code>make</code> और <code>direnv</code> वही चलाते हैं जो प्रोजेक्ट उन्हें कहता है।</p>
+  </div>
+
+  <h2>शुरू करने से पहले</h2>
+  <ul>
+    <li><strong>फ़ोल्डर के बाहर रहें।</strong> कई shell prompts (Oh My Zsh themes, Starship, Powerlevel10k और दूसरे) हर बार repository में जाने पर <code>git status</code> चलाते हैं, और direnv और mise जैसे टूल फ़ोल्डर में जाते ही प्रतिक्रिया करते हैं। हर कमांड parent फ़ोल्डर से चलाएँ और path दें, जैसा नीचे के उदाहरणों में है।</li>
+    <li><strong>फ़ाइलें <code>less</code> या <code>cat -v</code> से पढ़ें।</strong> किसी फ़ाइल में terminal control characters हो सकते हैं; ये दोनों उन पर अमल करने के बजाय उन्हें दिखा देते हैं। Linux पर <code>less -L</code> इस्तेमाल करें ताकि <code>less</code> आपके सिस्टम पर सेट किसी भी <code>LESSOPEN</code> preprocessor को नज़रअंदाज़ करे।</li>
+    <li><strong>अगर आपको लिंक भेजा गया है, तो उसे clone न करें।</strong> जिस branch का इस्तेमाल करने को कहा गया है, उसे host की वेबसाइट से zip के रूप में डाउनलोड करें। उस zip में <code>.git</code> फ़ोल्डर नहीं होता, इसलिए उसमें hooks नहीं होते। उसमें दूसरी branches भी नहीं होतीं; उनके लिए <a href="/hi/guides/the-other-branch-trick/">दूसरी branch वाली चाल</a> देखें।</li>
+  </ul>
+
+  <h2>1. आर्काइव को extract किए बिना उसकी सूची देखें</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>Linux पर <code>bsdtar</code> <code>libarchive-tools</code> package में आता है। सूची में कहीं भी <code>.git/</code>, <code>.vscode/</code>, <code>.idea/</code> और <code>.devcontainer/</code> जैसे छिपे फ़ोल्डर, <code>node_modules/</code>, आर्काइव के अंदर आर्काइव, और executable चिह्नित फ़ाइलें देखें।</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>Extract करने से अपने-आप कुछ नहीं चलता। अगर आप <code>find</code> और <code>file</code> इस्तेमाल करना चाहते हैं, तो <code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code> से एक नए, ख़ाली फ़ोल्डर में extract करें; यह उस फ़ोल्डर के बाहर लिखने की कोशिश करने वाली entries को मना कर देता है। काम <code>~/inspect</code> से ही करते रहें।</p>
+
+  <h2>2. हर git फ़ोल्डर और hook ढूँढें</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p><code>hooks</code> में कोई भी फ़ाइल जो <code>.sample</code> पर ख़त्म नहीं होती, एक live hook है: git उसे commit, checkout, merge, pull और कई दूसरे मौक़ों पर चलाता है। अगर <code>.git</code> फ़ोल्डर के बजाय एक फ़ाइल है, तो वह कहीं और इशारा करती है (<code>gitdir: …</code>); उसे <code>cat</code> से पढ़ें। Submodules अपने hooks <code>.git/modules/*/hooks</code> में अलग रखते हैं। इनमें से हर एक क्यों मायने रखता है, यह <a href="/hi/guides/git-hooks-in-a-zip/">zip में git hooks</a> में देखें, साथ ही <a href="/rules/git-hook/">hook फ़ाइलों</a>, <a href="/rules/git-hooks-symlink/">लिंक किए गए hooks फ़ोल्डरों</a> और <a href="/rules/git-link-outside/">कहीं और इशारा करने वाली .git फ़ाइलों</a> के नियम।</p>
+
+  <h2>3. Git config पढ़ें</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>नए clone के config में <code>[core]</code>, <code>[remote "origin"]</code> और <code>[branch "main"]</code> होते हैं, और इसके अलावा बहुत कम। <code>core.hooksPath</code>, <code>core.fsmonitor</code>, <code>core.pager</code>, <code>!</code> से शुरू होने वाले aliases और <code>include.path</code> जैसी सेटिंग्ज़ git से प्रोग्राम चलवाती हैं या और सेटिंग्ज़ पढ़वाती हैं (<a href="/rules/git-config/">कमांड चलाने वाली git config सेटिंग्ज़</a>, <a href="/rules/git-config-include/">शामिल की गई config फ़ाइलें</a>)। <code>rebase-merge</code> फ़ोल्डर का मतलब है कि repository आधे rebase की हालत में आई है, और उसकी to-do सूची में कमांड हो सकते हैं (<a href="/rules/git-sequencer-state/">अधूरा rebase</a>)।</p>
+
+  <h2>4. एडिटर, टूल और असिस्टेंट की सेटिंग्ज़</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p><code>"runOn": "folderOpen"</code> वाला VS Code task फ़ोल्डर खुलते और trust होते ही चल जाता है। <code>.vscode/settings.json</code> भी पढ़ें (यह VS Code को कोई दूसरा git या shell इस्तेमाल करने को कह सकती है), साथ ही कोई भी <code>*.code-workspace</code> फ़ाइल, <code>.idea/</code>, <code>.devcontainer/</code>, और <code>.claude</code>, <code>.cursor</code> और <code>.github/hooks</code> जैसे असिस्टेंट फ़ोल्डर। फ़ोल्डर टूल भी कोड चलाते हैं: <code>.envrc</code> (direnv), <code>mise.toml</code> और <code>.tool-versions</code>, और <code>.Rprofile</code>। देखें <a href="/rules/vscode/">VS Code</a>, <a href="/rules/other-editors/">दूसरे एडिटर</a>, <a href="/rules/shell-env/">फ़ोल्डर एनवायरनमेंट टूल</a> और <a href="/rules/editor-auto-build/">वे प्रोजेक्ट जिन्हें एडिटर खुलते ही build करते हैं</a>।</p>
+
+  <h2>5. Package scripts और सेटिंग्ज़</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>सिर्फ़ script वाली लाइन नहीं, हर script जो फ़ाइल चलाती है उसे पढ़ें। क्या देखना है, यह <a href="/hi/guides/npm-install-scripts/">npm install असल में क्या चलाता है</a> में बताया गया है। दूसरे ecosystems के लिए <code>composer.json</code> की scripts, <code>Makefile</code>, <code>.cargo/config.toml</code> और <code>gradle/wrapper/gradle-wrapper.properties</code> पढ़ें (<a href="/rules/composer-scripts/">Composer scripts</a>, <a href="/rules/cargo-config/">Cargo सेटिंग्ज़</a>, <a href="/rules/gradle-wrapper-url/">Gradle wrapper</a>)।</p>
+
+  <h2>6. ऐसी फ़ाइलें जो वह नहीं हैं जो होने का दावा करती हैं</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> नाम नहीं, शुरुआती bytes पढ़ता है। कोई “फ़ॉन्ट” या “इमेज” जिसे <code>file</code> Mach-O या ELF executable, zip, या shell script बताता है, ध्यान से देखने लायक है। <code>xxd</code> में प्रोग्राम <code>cffa edfe</code> या <code>cafe babe</code> (macOS), <code>7f45 4c46</code> (Linux) या <code>4d5a</code> (Windows) से शुरू होते हैं, और zip <code>504b</code> से। <code>~/.ssh</code> या प्रोजेक्ट के बाहर इशारा करने वाला लिंक प्रोजेक्ट के अपने कोड को आपकी फ़ाइलें पढ़ने देता है। देखें <a href="/rules/disguised-file/">भेस बदली फ़ाइलें</a>, <a href="/rules/embedded-executable/">compiled प्रोग्राम</a> और <a href="/rules/symlink-outside/">प्रोजेक्ट के बाहर के लिंक</a>।</p>
+
+  <h2>7. नज़रों से दूर धकेला गया कोड</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>एक आम चाल है सामान्य कोड की एक लाइन, उसके बाद सैकड़ों spaces, और बहुत दाईं ओर एक payload, जहाँ word wrap के बिना एडिटर उसे कभी नहीं दिखाता। config या डेटा फ़ाइलों में लंबी base64 strings, और ऐसा कोड जो कुछ decode करके <code>eval</code> या <code>Function</code> को देता है, धीरे-धीरे पढ़ने लायक हैं। Start-up फ़ाइलें (<code>server.js</code>, <code>index.js</code>, <code>app.js</code>, सर्वर द्वारा लोड की जाने वाली config फ़ाइलें) छिपने की आम जगह हैं (<a href="/rules/encoded-payload/">encoded payloads</a>, <a href="/rules/suspicious-source/">संदिग्ध source</a>)।</p>
+
+  <h2>हाथ से जाँच कहाँ कम पड़ती है</h2>
+  <ul>
+    <li><strong>दूसरी branches, tags और stashes</strong> <code>.git/objects</code> में compressed रूप में रखे होते हैं। आप उन्हें git के बिना नहीं पढ़ सकते, और फ़ोल्डर में git चलाना ही वह चीज़ है जिससे आप बचना चाहते हैं। देखें <a href="/rules/git-history/">दूसरी branches पर जोखिम भरी सामग्री</a>।</li>
+    <li><strong>टूल्स को धोखा देने के लिए बनाए गए आर्काइव।</strong> zip हर फ़ाइल का नाम दो बार दर्ज करता है, और ख़ास तौर पर बनाया गया zip <code>unzip -l</code> को एक हानिरहित नाम दिखा सकता है जबकि Finder का Archive Utility एक hook लिख देता है (<a href="/rules/archive-differential/">अलग-अलग तरह से खुलने वाले zip</a>)। ख़राब किए गए आर्काइव एक टूल में खुल सकते हैं और दूसरे में नहीं (<a href="/rules/archive-unreadable/">scanners को तोड़ने के लिए बनाए गए आर्काइव</a>)।</li>
+    <li><strong>असामान्य git config।</strong> Git section header वाली लाइन पर ही सेटिंग्ज़ और कई लाइनों में फैली values स्वीकार करता है, जो एक जल्दी के <code>grep</code> से छूट सकती हैं (<a href="/rules/git-config-formatting/">असामान्य तरीक़े से लिखा config</a>)।</li>
+    <li><strong>Obfuscation।</strong> Encoded, उलटी या टुकड़ों में बँटी strings, आर्काइव के अंदर आर्काइव, और इमेज के अंत के बाद छिपा डेटा आँख से पकड़ना मुश्किल है।</li>
+    <li><strong>समय और ध्यान।</strong> देखने की दर्जनों जगहें हैं, और recruiter इंतज़ार कर रहा है।</li>
+  </ul>
+  <p>GitStrip इस पेज की हर जाँच और उससे ज़्यादा करता है, zip की दोनों फ़ाइल सूचियाँ पढ़ता है, आर्काइव के अंदर के आर्काइव खोलता है, repository की सेटिंग्ज़ इस्तेमाल किए बिना दूसरी branches पढ़ता है, और प्रोजेक्ट से कभी कुछ नहीं चलाता। देखें <a href="/docs/how-it-works/">यह कैसे काम करता है</a> और <a href="/rules/">नियमों की पूरी सूची</a>। फिर भी, प्रोजेक्ट का अपना कोड ख़तरनाक हो सकता है: उसे पढ़ें, और उसे सिर्फ़ <a href="/docs/sandbox/">सैंडबॉक्स</a> में चलाएँ।</p>
+</article>

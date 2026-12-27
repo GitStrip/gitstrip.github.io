@@ -1,0 +1,67 @@
+title: Hooks do git em um zip: como um projeto executa código no seu primeiro comando git
+description: O git nunca copia hooks quando você clona, mas um repositório em zip os traz. Como hooks, core.hooksPath, core.fsmonitor e repositórios bare executam código.
+---
+<article class="prose">
+  <h1>Hooks do git em um zip: como um projeto executa código no seu primeiro comando git</h1>
+  <p class="lede">Clone um repositório e você não recebe nenhum hook dele. Extraia o mesmo repositório de um zip e você recebe todos, prontos para serem executados na próxima vez que você, seu editor ou o prompt do seu shell rodar o git.</p>
+
+  <h2>O que é um hook</h2>
+  <p>Um hook do git é um script em <code>.git/hooks</code> que o git executa sozinho em certos momentos, como se fosse você, sem perguntar. Desenvolvedores os usam para rodar linters antes de um commit ou testes antes de um push. Alguns dos momentos que importam:</p>
+  <table>
+    <thead><tr><th>Hook</th><th>É executado em</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> e <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>, <code>commit-msg</code>, <code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> e <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>, <code>post-rewrite</code></td><td><code>git rebase</code> e <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>a manutenção automática que muitos comandos disparam</td></tr>
+    </tbody>
+  </table>
+  <p>Um hook é executado se o arquivo estiver na pasta de hooks, tiver o nome certo e for executável. Arquivos que terminam em <code>.sample</code> nunca são executados; o git os cria em todo repositório novo como exemplos.</p>
+
+  <h2>Por que clonar é diferente de extrair um zip</h2>
+  <p>O git nunca copia hooks quando você clona. Um clone novo recebe a pasta de hooks da sua própria instalação do git, que só tem os arquivos <code>.sample</code>, então um repositório remoto não tem como entregar um hook ativo a você. Um hook dentro de um download foi colocado ali de propósito (<a href="/rules/git-hook/">arquivos de hook em uma pasta git</a>).</p>
+  <p>Um zip não é um clone. Se alguém compacta a pasta de um projeto, o zip contém a pasta <code>.git</code> inteira: hooks, configuração e tudo mais. O <code>unzip</code> e o Utilitário de Compressão do Finder restauram a permissão de execução de que os hooks precisam. Nada é executado ao extrair. A execução acontece no primeiro comando git naquela pasta, e “faça checkout do branch <code>docs</code>” ou “faça commit da sua resposta” é exatamente esse comando.</p>
+
+  <h2>Hooks que não estão em <code>.git/hooks</code></h2>
+  <p>Olhar em <code>.git/hooks</code> não basta, porque o git pode ser instruído a procurar em outro lugar:</p>
+  <ul>
+    <li><strong><code>core.hooksPath</code></strong> no <code>.git/config</code> faz o git executar hooks de outra pasta, como uma <code>docs/assets</code> de aparência comum. A pasta de hooks verdadeira fica vazia (<a href="/rules/git-config/">configurações do git que executam comandos</a>).</li>
+    <li><strong>Uma pasta de hooks que é um link.</strong> <code>.git/hooks</code> pode ser um link simbólico para uma pasta do projeto, então o git executa o que estiver lá (<a href="/rules/git-hooks-symlink/">pastas de hooks que são links</a>).</li>
+    <li><strong>Um arquivo ou link <code>.git</code></strong> que aponta para outra pasta git, o que traz os hooks e a configuração daquela pasta (<a href="/rules/git-folder-symlink/">.git como link</a>, <a href="/rules/git-link-outside/">arquivos .git que apontam para outro lugar</a>).</li>
+    <li><strong>Submódulos e worktrees</strong> têm suas próprias pastas git, por exemplo em <code>.git/modules</code>, cada uma com hooks e configuração próprios.</li>
+    <li><strong>Pastas de hooks no projeto</strong>, como <code>.husky</code> ou <code>.githooks</code>. Elas só são executadas depois que algo aponta <code>core.hooksPath</code> para elas, o que um script de instalação pode fazer (<a href="/rules/project-hook-folder/">pastas de hooks no projeto</a>, <a href="/pt-br/guides/npm-install-scripts/">o que o npm install executa</a>).</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>: código no <code>git status</code></h2>
+  <p>Hooks precisam que você faça commit, checkout ou pull. Algumas configurações do git precisam de muito menos. <code>core.fsmonitor</code> indica um programa que o git executa para perguntar quais arquivos mudaram, e o git pergunta em comandos que comparam os arquivos com o índice, incluindo <code>git status</code>, <code>git diff</code> e <code>git add</code>.</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>Talvez você nunca digite <code>git status</code>. Os editores o rodam para mostrar os arquivos alterados assim que você abre uma pasta e confia nela, e muitos temas de prompt do shell o rodam toda vez que você entra em um repositório. Outras configurações executam programas em outros comandos do dia a dia: <code>core.pager</code> no <code>git log</code> e no <code>git diff</code>, <code>core.sshCommand</code> no <code>git pull</code>, aliases que começam com <code>!</code> e drivers de filtro indicados no <code>.gitattributes</code>. <code>include.path</code> puxa mais configurações de outro arquivo, e o <code>config.worktree</code> também pode guardá-las (<a href="/rules/git-config-include/">arquivos de configuração incluídos</a>, <a href="/rules/git-config-worktree/">arquivos config.worktree</a>, <a href="/rules/git-attributes-filter/">drivers do .gitattributes</a>).</p>
+
+  <h2>Repositórios bare</h2>
+  <p>Um repositório bare é uma pasta git sem arquivos de trabalho: <code>HEAD</code>, <code>config</code>, <code>hooks/</code>, <code>objects/</code> e <code>refs/</code> lado a lado. Se um arquivo compactado for criado a partir de dentro de um deles, esses arquivos ficam no topo da pasta extraída, e o git, rodado ali, trata a pasta inteira como o repositório, com a configuração e os hooks dele. Um repositório bare também pode ficar escondido dentro do projeto como uma pasta de aparência comum, esperando que o git seja executado nela.</p>
+  <p>Definir <code>safe.bareRepository</code> como <code>explicit</code> na sua configuração global do git (git 2.38 ou posterior) faz o git se recusar a usar um repositório bare que encontrar por acaso, a menos que você o indique com <code>--git-dir</code>. É um padrão sensato para quem lida com projetos de outras pessoas.</p>
+
+  <h2>Outras portas de entrada</h2>
+  <ul>
+    <li>Um repositório pode chegar no meio de um rebase. O <code>git status</code> sugere <code>git rebase --continue</code>, que executa uma lista de tarefas salva cujas linhas <code>exec</code> rodam comandos de shell (<a href="/rules/git-sequencer-state/">rebase interrompido</a>).</li>
+    <li>Versões antigas do git já tiveram bugs que permitiam a um repositório executar código no clone ou no checkout. Mantenha o git atualizado (<a href="/rules/residual-git-version/">bugs no próprio git</a>).</li>
+  </ul>
+
+  <h2>Como identificá-los</h2>
+  <p>Sem rodar o git e sem entrar na pasta:</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p>Procure <code>.git</code> em maiúsculas ou minúsculas (<code>.GIT</code> funciona no Mac) e em qualquer profundidade. <a href="/pt-br/guides/check-a-project-by-hand/">Verificar um projeto manualmente</a> cobre o resto e diz onde a verificação manual não basta: um zip manipulado pode mostrar ao <code>unzip -l</code> uma lista de nomes enquanto o Utilitário de Compressão grava outra (<a href="/rules/archive-differential/">zips que se extraem de formas diferentes</a>).</p>
+
+  <h2>O que o GitStrip faz</h2>
+  <p>O GitStrip encontra todas as pastas git, em maiúsculas ou minúsculas, incluindo repositórios bare, submódulos e worktrees. Na cópia limpa, ele esvazia todas as pastas de hooks (arquivos de exemplo incluídos), substitui uma pasta de hooks que é link por uma pasta real vazia e reconstrói cada configuração do git a partir de uma lista curta de configurações que não conseguem executar nada, então configurações que ele não conhece também são descartadas. Se encontrar um hook ativo, ele move o original para a área de retenção antes de mostrar os resultados. Veja <a href="/docs/how-it-works/">como ele funciona</a>.</p>
+
+  <div class="panel safe">
+    <p><strong>Se você quiser o histórico, peça um link em vez de um zip.</strong> Um clone novo não traz hooks. Ele ainda pode trazer tarefas de editor, scripts de instalação e <a href="/pt-br/guides/the-other-branch-trick/">outros branches</a>, então verifique-o com o GitStrip antes de abri-lo.</p>
+  </div>
+</article>

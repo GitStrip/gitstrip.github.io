@@ -1,0 +1,69 @@
+title: ¿Es segura esta prueba técnica? Lista de comprobación antes de abrirla
+description: Lista de comprobación práctica para desarrolladores que reciben una prueba para hacer en casa: qué revisar del reclutador, los archivos y las instrucciones.
+---
+<article class="prose">
+  <h1>¿Es segura esta prueba técnica? Lista de comprobación antes de abrirla</h1>
+  <p class="lede">Repasa esta lista antes de extraer, clonar, abrir o ejecutar un proyecto que te hayan enviado. Lleva diez minutos. Ninguna comprobación te obliga a ejecutar nada, y cada punto que marques es un motivo para ir más despacio, no una prueba de que sea una estafa.</p>
+
+  <p>Las empresas de verdad sí envían pruebas para hacer en casa, y la mayoría son inofensivas. La <a href="/es/fake-job-interview-scam/">estafa de la entrevista de trabajo falsa</a> funciona porque las imita muy bien. Las preguntas que siguen tratan de los detalles en los que se diferencian.</p>
+
+  <h2>El reclutador y la empresa</h2>
+  <ul>
+    <li>El primer contacto llegó de la nada, por LinkedIn, Telegram, Discord, Slack, X o una dirección de correo personal.</li>
+    <li>El puesto es en remoto, sénior y con un sueldo muy por encima del mercado, y nadie te ha preguntado gran cosa sobre tu experiencia.</li>
+    <li>El proceso se salta pasos: ninguna conversación con un ingeniero, ninguna descripción del equipo, directamente a la prueba.</li>
+    <li>El perfil del reclutador es nuevo, tiene pocos contactos reales o usa una foto que aparece con otros nombres.</li>
+    <li>La web de la empresa es reciente, su personal no aparece en ningún otro sitio o su dominio no coincide con la dirección de correo desde la que te escribieron.</li>
+    <li>Cuando haces una pregunta sencilla sobre el puesto, la respuesta es vaga o la conversación vuelve a la prueba.</li>
+  </ul>
+  <p class="quiet">Comprueba la empresa por una vía que hayas encontrado tú: su web oficial, un empleado conocido o un registro mercantil. No te fíes de los enlaces que te haya enviado el reclutador.</p>
+
+  <h2>El proyecto</h2>
+  <p>Puedes responder a la mayoría de estas preguntas solo con la lista de archivos. <a href="/es/guides/check-a-project-by-hand/">Comprobar un proyecto a mano</a> explica cómo listar un archivo comprimido sin extraerlo.</p>
+  <ul>
+    <li>Es un zip que contiene una carpeta <code>.git</code>. Un repositorio descargado como zip lleva sus hooks y ajustes, algo que un clon nunca hace. Consulta <a href="/es/guides/git-hooks-in-a-zip/">por qué los hooks de git en un zip son peligrosos</a>.</li>
+    <li>Incluye <code>node_modules</code>, un <code>.venv</code> o resultados de compilación como <code>.next</code> o <code>dist</code>. Una prueba real no tiene motivo para incluirlos, y pueden contener cualquier cosa (<a href="/rules/node-modules/">node_modules incluidos</a>, <a href="/rules/python-venv/">entornos de Python incluidos</a>, <a href="/rules/build-output/">resultados de compilación</a>).</li>
+    <li>Contiene una carpeta <code>.vscode</code> o <code>.idea</code>, un <code>.devcontainer</code> o ajustes para un asistente de programación con IA. Pueden ejecutar comandos al abrir la carpeta (<a href="/rules/vscode/">VS Code</a>, <a href="/rules/jetbrains/">JetBrains</a>, <a href="/rules/devcontainer/">contenedores de desarrollo</a>, <a href="/rules/ai-assistant/">asistentes de IA</a>).</li>
+    <li><code>package.json</code> tiene un script <code>preinstall</code>, <code>postinstall</code> o <code>prepare</code>, o el proyecto tiene un <code>.npmrc</code>, <code>.yarnrc.yml</code> o <code>.pnpmfile.cjs</code>. Consulta <a href="/es/guides/npm-install-scripts/">lo que ejecuta de verdad npm install</a>.</li>
+    <li>Hay archivos sin un propósito evidente: una fuente, una imagen o un archivo de datos en un sitio raro, un binario grande o un archivo comprimido dentro del archivo comprimido.</li>
+    <li>El archivo comprimido está protegido con contraseña, o llega como imagen de disco (<code>.dmg</code>) o instalador (<code>.pkg</code>). Una revisión de código nunca necesita ninguno de los dos.</li>
+    <li>El proyecto es un enlace a un repositorio cuya rama predeterminada está casi vacía, con el trabajo “de verdad” en otra rama.</li>
+  </ul>
+
+  <h2>Las instrucciones</h2>
+  <ul>
+    <li>Tienes que ejecutar el proyecto antes de cualquier conversación técnica, a menudo “solo para comprobar que funciona”.</li>
+    <li>Te dicen que cambies de rama, por ejemplo <code>git checkout docs</code> “para ver las notas de configuración”. Es <a href="/es/guides/the-other-branch-trick/">el truco de la otra rama</a>.</li>
+    <li>Te dicen que lo abras en un editor concreto y que confíes en la carpeta o en los autores cuando te lo pregunte.</li>
+    <li>Te piden que ejecutes un script de configuración, un comando <code>curl … | sh</code> o un comando que no puedes leer antes.</li>
+    <li>Te piden que desactives el antivirus, Gatekeeper u otra comprobación de seguridad porque el proyecto “da un falso positivo”.</li>
+    <li>El proyecto necesita un archivo <code>.env</code> o una clave de API que el reclutador te enviará por separado.</li>
+    <li>Se espera que hagas todo esto compartiendo pantalla, con alguien mirando y el reloj corriendo.</li>
+    <li>La tarea es corregir un fallo o añadir una funcionalidad, pero las instrucciones dedican más espacio a cómo ejecutar el proyecto que al problema.</li>
+  </ul>
+
+  <h2>Preguntas que vale la pena hacerle al reclutador</h2>
+  <p>A una empresa de verdad no le cuesta nada que hagas preguntas. Un estafador a menudo deja de responder.</p>
+  <ul>
+    <li>¿Quién ha escrito la prueba y quién la revisará conmigo?</li>
+    <li>¿Puedo leer el código y enviar mi respuesta sin ejecutarlo en mi ordenador?</li>
+    <li>¿Pueden ir las notas de configuración en el README de la rama principal?</li>
+    <li>¿Puedo ejecutarlo en una máquina virtual o en un entorno en la nube?</li>
+  </ul>
+
+  <h2>Si has marcado alguno de estos puntos</h2>
+  <ol class="steps">
+    <li><strong>No extraigas, abras ni ejecutes nada todavía.</strong> Deja el zip sin descomprimir y el repositorio sin clonar.</li>
+    <li><strong>Compruébalo con GitStrip.</strong> Suelta el zip, la carpeta o el enlace en la app, o ejecuta <code>gitstrip-scan task.zip</code> en Linux. Te muestra cada hook, ajuste y script que se ejecutaría, como texto sin formato, comprueba las demás ramas y crea una copia limpia. Consulta <a href="/docs/using-the-app/">cómo usar la app</a> y <a href="/docs/command-line/">la línea de comandos</a>.</li>
+    <li><strong>Lee el código que vas a ejecutar.</strong> Una copia limpia no tiene nada que se ejecute por sí solo, pero el propio código del proyecto aún puede ser malicioso (<a href="/rules/residual-project-code/">lo que GitStrip no puede cubrir</a>). Mira los archivos de arranque y cualquier cosa que descargue, decodifique o ejecute algo.</li>
+    <li><strong>Ejecútalo solo en un sandbox.</strong> El <a href="/docs/sandbox/">sandbox</a> de GitStrip ejecuta el proyecto en una máquina virtual Linux que ve una copia del proyecto y nada más de tu ordenador.</li>
+    <li><strong>Guarda los mensajes.</strong> Si resulta ser una estafa, los mensajes, el perfil del reclutador y el archivo son pruebas. GitStrip guarda un registro cifrado que puedes exportar como PDF (<a href="/docs/evidence-and-reporting/">pruebas y denuncias</a>).</li>
+    <li><strong>Abandona el proceso si las respuestas no cuadran.</strong> Perder una entrevista cuesta mucho menos que perder tus claves, tus cuentas o tu cartera.</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>¿Ya lo has ejecutado?</strong> Para aquí y sigue <a href="/es/if-you-ran-it/">qué hacer si ejecutaste la prueba técnica</a>. Empieza desde otro dispositivo.</p>
+  </div>
+
+  <p class="quiet">Que esta lista no detecte nada tampoco es una garantía. Los estafadores se adaptan, y algunas pruebas parecen totalmente normales. Comprobar cada proyecto antes de abrirlo sale más barato que juzgar cuáles parecen sospechosos.</p>
+</article>

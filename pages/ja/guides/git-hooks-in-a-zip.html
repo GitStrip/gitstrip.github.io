@@ -1,0 +1,67 @@
+title: zip 内の git フック：最初の git コマンドでプロジェクトがコードを実行する仕組み
+description: クローンでは git フックはコピーされませんが、zip にしたリポジトリには含まれます。フック、core.hooksPath、core.fsmonitor、ベアリポジトリがコードを実行する仕組み。
+---
+<article class="prose">
+  <h1>zip 内の git フック：最初の git コマンドでプロジェクトがコードを実行する仕組み</h1>
+  <p class="lede">リポジトリをクローンしても、フックは 1 つも付いてきません。同じリポジトリを zip から展開すると、すべてのフックが付いてきて、次にあなた、エディタ、シェルプロンプトが git を実行したときにいつでも動ける状態になっています。</p>
+
+  <h2>フックとは</h2>
+  <p>git フックは <code>.git/hooks</code> にあるスクリプトで、特定のタイミングで git が自動的に、あなたの権限で、確認なしに実行します。開発者はコミット前にリンターを、プッシュ前にテストを実行するのに使います。重要なタイミングのいくつかを挙げます：</p>
+  <table>
+    <thead><tr><th>フック</th><th>実行されるとき</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> と <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>、<code>commit-msg</code>、<code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> と <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>、<code>post-rewrite</code></td><td><code>git rebase</code> と <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>多くのコマンドが開始する自動メンテナンス</td></tr>
+    </tbody>
+  </table>
+  <p>フックは、そのファイルがフックフォルダにあり、正しい名前で、実行可能であれば実行されます。<code>.sample</code> で終わるファイルは決して実行されません。git が新しいリポジトリごとにサンプルとして作成するものです。</p>
+
+  <h2>クローンと zip の展開が違う理由</h2>
+  <p>git はクローン時にフックを決してコピーしません。新しいクローンのフックフォルダは、あなた自身の git のインストールから作られ、そこには <code>.sample</code> ファイルしかありません。そのため、リモートリポジトリが有効なフックを送り込む方法はありません。ダウンロードしたものにフックが入っていれば、それは意図的に置かれたものです（<a href="/rules/git-hook/">git フォルダ内のフックファイル</a>）。</p>
+  <p>zip はクローンではありません。誰かがプロジェクトのフォルダを zip にすれば、その zip には <code>.git</code> フォルダ全体が入ります：フックも設定もすべてです。<code>unzip</code> や Finder のアーカイブユーティリティは、フックに必要な実行権限も復元します。展開した時点では何も実行されません。実行されるのはそのフォルダでの最初の git コマンドのときで、「<code>docs</code> ブランチをチェックアウトして」や「回答をコミットして」はまさにそのコマンドです。</p>
+
+  <h2><code>.git/hooks</code> 以外にあるフック</h2>
+  <p>git には別の場所を見るよう指示できるため、<code>.git/hooks</code> を確認するだけでは不十分です：</p>
+  <ul>
+    <li><strong><code>core.hooksPath</code></strong> が <code>.git/config</code> にあると、git は別のフォルダ（一見普通の <code>docs/assets</code> など）のフックを実行します。本来のフックフォルダは空のままです（<a href="/rules/git-config/">コマンドを実行する git 設定</a>）。</li>
+    <li><strong>リンクされたフックフォルダ。</strong><code>.git/hooks</code> をプロジェクト内のフォルダへのシンボリックリンクにでき、git はそこにあるものを何でも実行します（<a href="/rules/git-hooks-symlink/">リンクされたフックフォルダ</a>）。</li>
+    <li><strong><code>.git</code> ファイルやリンク</strong>が別の git フォルダを指していると、そのフォルダのフックと設定が使われます（<a href="/rules/git-folder-symlink/">リンクになっている .git</a>、<a href="/rules/git-link-outside/">別の場所を指す .git ファイル</a>）。</li>
+    <li><strong>サブモジュールとワークツリー</strong>は、たとえば <code>.git/modules</code> の下に独自の git フォルダを持ち、それぞれに独自のフックと設定があります。</li>
+    <li><strong>プロジェクト内のフックフォルダ</strong>（<code>.husky</code> や <code>.githooks</code> など）。これらは何かが <code>core.hooksPath</code> をそこに設定して初めて実行されますが、インストールスクリプトにはそれができます（<a href="/rules/project-hook-folder/">プロジェクトのフックフォルダ</a>、<a href="/ja/guides/npm-install-scripts/">npm install が実行するもの</a>）。</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>：<code>git status</code> で実行されるコード</h2>
+  <p>フックが動くには、コミット、チェックアウト、プルが必要です。git の設定の中には、もっと少ない操作で済むものがあります。<code>core.fsmonitor</code> は、どのファイルが変更されたかを問い合わせるために git が実行するプログラムを指定するもので、git はファイルとインデックスを比較するコマンド、つまり <code>git status</code>、<code>git diff</code>、<code>git add</code> などでこの問い合わせを行います。</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>あなた自身が <code>git status</code> を入力することはないかもしれません。エディタはフォルダを開いて信頼した時点で、変更されたファイルを表示するためにこれを実行しますし、多くのシェルプロンプトのテーマはリポジトリに移動するたびに実行します。ほかの設定も、日常的なコマンドでプログラムを実行します：<code>git log</code> と <code>git diff</code> での <code>core.pager</code>、<code>git pull</code> での <code>core.sshCommand</code>、<code>!</code> で始まるエイリアス、<code>.gitattributes</code> で指定されたフィルタドライバです。<code>include.path</code> は別のファイルからさらに設定を読み込み、<code>config.worktree</code> にも設定を置けます（<a href="/rules/git-config-include/">インクルードされる設定ファイル</a>、<a href="/rules/git-config-worktree/">config.worktree ファイル</a>、<a href="/rules/git-attributes-filter/">.gitattributes のドライバ</a>）。</p>
+
+  <h2>ベアリポジトリ</h2>
+  <p>ベアリポジトリは作業ファイルを持たない git フォルダで、<code>HEAD</code>、<code>config</code>、<code>hooks/</code>、<code>objects/</code>、<code>refs/</code> が並んでいます。ベアリポジトリの中から zip が作られると、これらのファイルは展開したフォルダの最上位に置かれ、そこで git を実行すると、フォルダ全体がその設定とフックごとリポジトリとして扱われます。ベアリポジトリを一見普通のフォルダとしてプロジェクト内に紛れ込ませ、その中で git が実行されるのを待つこともできます。</p>
+  <p>自分のグローバルな git 設定で <code>safe.bareRepository</code> を <code>explicit</code> に設定すると（git 2.38 以降）、<code>--git-dir</code> で明示しない限り、git はたまたま見つけたベアリポジトリを使わなくなります。他人のプロジェクトを扱う人にとって妥当なデフォルトです。</p>
+
+  <h2>ほかの侵入経路</h2>
+  <ul>
+    <li>リポジトリがリベースの途中の状態で届くことがあります。<code>git status</code> は <code>git rebase --continue</code> を勧めますが、これは保存された to-do リストを実行し、その <code>exec</code> 行はシェルコマンドを実行します（<a href="/rules/git-sequencer-state/">中断されたリベース</a>）。</li>
+    <li>古いバージョンの git には、クローンやチェックアウトでリポジトリがコードを実行できてしまうバグがありました。git は最新に保ってください（<a href="/rules/residual-git-version/">git 自体のバグ</a>）。</li>
+  </ul>
+
+  <h2>見つけ方</h2>
+  <p>git を実行せず、フォルダに移動もせずに確認します：</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p><code>.git</code> は大文字・小文字を問わず（Mac では <code>.GIT</code> でも機能します）、どの階層でも探してください。残りの確認は<a href="/ja/guides/check-a-project-by-hand/">プロジェクトを手作業で確認する</a>で説明しており、手作業での確認の限界にも触れています：細工された zip は、<code>unzip -l</code> にはある名前の一覧を見せながら、アーカイブユーティリティには別のものを書き込ませることができます（<a href="/rules/archive-differential/">展開結果が異なる zip</a>）。</p>
+
+  <h2>GitStrip がすること</h2>
+  <p>GitStrip は、大文字・小文字を問わず、ベアリポジトリ、サブモジュール、ワークツリーも含めて、すべての git フォルダを見つけます。クリーンなコピーでは、すべてのフックフォルダを（サンプルファイルも含めて）空にし、リンクされたフックフォルダを空の実フォルダに置き換え、すべての git 設定を何も実行できない設定の短いリストから作り直すので、GitStrip が知らない設定も取り除かれます。有効なフックを見つけた場合は、結果を表示する前に元のファイルを保留領域に移動します。<a href="/docs/how-it-works/">仕組み</a>を参照してください。</p>
+
+  <div class="panel safe">
+    <p><strong>履歴が必要なら、zip ではなくリンクを求めてください。</strong>新しいクローンにはフックが含まれません。ただし、エディタのタスク、インストールスクリプト、<a href="/ja/guides/the-other-branch-trick/">ほかのブランチ</a>は含まれうるので、開く前に GitStrip で確認してください。</p>
+  </div>
+</article>

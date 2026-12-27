@@ -1,0 +1,28 @@
+title: 가이드: 코딩 테스트를 실행하기 전에 확인하는 방법
+description: 과제를 받은 개발자를 위한 실용 가이드: 체크리스트, 직접 확인하는 방법, zip 속 git 훅, 다른 브랜치 수법, npm 설치 스크립트.
+---
+<article class="prose">
+  <h1>가이드</h1>
+  <p class="lede">모르는 사람에게서 프로젝트를 받은 개발자를 위한 실용 가이드입니다. 각 가이드는 가짜 채용 면접에서 쓰이는 수법 하나를 설명하고, 아무것도 실행하지 않고 알아보는 방법과 대신 해야 할 일을 알려 줍니다.</p>
+
+  <h2>무엇이든 열기 전에</h2>
+  <ul>
+    <li><a href="/ko/guides/is-this-coding-test-safe/">이 코딩 테스트는 안전합니까? 열기 전에 확인할 체크리스트</a>: 채용 담당자, 파일, 지시 사항에서 무엇을 살펴볼지, 그리고 앞뒤가 맞지 않을 때 무엇을 해야 할지.</li>
+    <li><a href="/ko/guides/check-a-project-by-hand/">실행하지 않고 프로젝트를 직접 확인하는 방법</a>: 훅, 편집기 작업, 설치 스크립트, 위장된 파일을 찾는 macOS 및 Linux용 읽기 전용 명령과 그 한계.</li>
+  </ul>
+
+  <h2>수법의 작동 방식</h2>
+  <ul>
+    <li><a href="/ko/guides/git-hooks-in-a-zip/">zip 속 git 훅</a>: 복제한 저장소와 달리 zip으로 받은 저장소는 왜 첫 번째 git 명령에서 코드를 실행할 수 있는지. <code>core.hooksPath</code>, <code>core.fsmonitor</code>, bare 저장소 포함.</li>
+    <li><a href="/ko/guides/the-other-branch-trick/">다른 브랜치 수법</a>: 보여 준 브랜치가 왜 깨끗한지, <code>git checkout</code>, <code>git stash</code>, <code>git reset --hard</code>가 디스크에 무엇을 되돌려 놓는지, 그리고 어떻게 대처할지.</li>
+    <li><a href="/ko/guides/npm-install-scripts/">npm install이 실제로 실행하는 것</a>: npm, Yarn, pnpm, bun의 설치 스크립트, 의존성, 패키지 관리자 설정, 잠금 파일, 그리고 <code>--ignore-scripts</code>가 막지 못하는 것.</li>
+  </ul>
+
+  <h2>더 보기</h2>
+  <ul>
+    <li><a href="/ko/fake-job-interview-scam/">가짜 채용 면접 사기의 진행 방식</a>: 첫 메시지부터 탈취까지.</li>
+    <li><a href="/ko/if-you-ran-it/">이미 실행했다면 해야 할 일</a>: 단계별 안내.</li>
+    <li><a href="/docs/">GitStrip 문서</a>: <a href="/docs/how-it-works/">작동 방식</a>과 <a href="/docs/sandbox/">샌드박스</a> 포함.</li>
+    <li><a href="/rules/">GitStrip이 확인하는 모든 규칙</a>: 각 규칙이 무엇을 찾고 GitStrip이 어떻게 처리하는지.</li>
+  </ul>
+</article>
