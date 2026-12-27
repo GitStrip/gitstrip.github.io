@@ -1,0 +1,78 @@
+title: How to check a project by hand without running it
+description: Look inside a zip or repository on macOS or Linux using only read-only commands: find git hooks, editor tasks, install scripts and disguised files.
+---
+<article class="prose">
+  <h1>How to check a project by hand without running it</h1>
+  <p class="lede">You can learn a lot about a project with a handful of read-only commands: <code>unzip -l</code>, <code>ls</code>, <code>find</code>, <code>file</code>, <code>grep</code> and <code>less</code>. This guide shows where to look on macOS and Linux, and where looking by hand stops being enough.</p>
+
+  <div class="panel warn">
+    <p><strong>Never run git, an editor, a package manager or any project script inside the folder you are checking.</strong> <code>git status</code>, <code>git log</code> and even <code>git config</code> read the repository's own settings, and some of those settings run programs. Editors run git and tasks as soon as a folder opens. <code>npm</code>, <code>yarn</code>, <code>pnpm</code>, <code>pip</code>, <code>make</code> and <code>direnv</code> run whatever the project tells them to.</p>
+  </div>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li><strong>Stay outside the folder.</strong> Many shell prompts (Oh My Zsh themes, Starship, Powerlevel10k and others) run <code>git status</code> each time you enter a repository, and tools such as direnv and mise react when you change into a folder. Run every command from the parent folder and give the path, as in the examples below.</li>
+    <li><strong>Read files with <code>less</code> or <code>cat -v</code>.</strong> A file can contain terminal control characters; both show them instead of acting on them. On Linux, use <code>less -L</code> so <code>less</code> ignores any <code>LESSOPEN</code> preprocessor your system has set up.</li>
+    <li><strong>If you were sent a link, do not clone it.</strong> Download the branch you were told to use as a zip from the host's website. The zip has no <code>.git</code> folder, so it has no hooks. It also has no other branches; see <a href="/guides/the-other-branch-trick/">the other-branch trick</a> for those.</li>
+  </ul>
+
+  <h2>1. List the archive without extracting it</h2>
+  <pre><code>unzip -l task.zip          # names and sizes
+zipinfo task.zip           # also permissions: look for x bits and links (lrwx…)
+bsdtar -tvf task.zip       # zip, tar, 7z and more (bsdtar is tar on macOS)
+tar -tvf task.tar.gz       # tar archives on Linux</code></pre>
+  <p>On Linux, <code>bsdtar</code> comes in the <code>libarchive-tools</code> package. Look for <code>.git/</code> anywhere in the list, hidden folders such as <code>.vscode/</code>, <code>.idea/</code> and <code>.devcontainer/</code>, <code>node_modules/</code>, archives inside the archive, and files marked executable.</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'
+unzip -l task.zip | grep -E '/hooks/' | grep -v '\.sample$'</code></pre>
+  <p>Extracting does not run anything by itself. If you want to use <code>find</code> and <code>file</code>, extract into a new, empty folder with <code>mkdir -p ~/inspect/task &amp;&amp; bsdtar -xf task.zip -C ~/inspect/task</code>, which refuses entries that try to write outside that folder. Keep working from <code>~/inspect</code>.</p>
+
+  <h2>2. Find every git folder and hook</h2>
+  <pre><code>find task -iname .git                      # any case: .GIT works on a Mac
+find task -name HEAD -o -name packed-refs  # bare repositories hidden as folders
+ls -la task/.git                           # is hooks a link (hooks -> …)?
+ls -la task/.git/hooks</code></pre>
+  <p>Any file in <code>hooks</code> that does not end in <code>.sample</code> is a live hook: git runs it on commit, checkout, merge, pull and more. A <code>.git</code> that is a file rather than a folder points somewhere else (<code>gitdir: …</code>); read it with <code>cat</code>. Submodules keep their own hooks under <code>.git/modules/*/hooks</code>. See <a href="/guides/git-hooks-in-a-zip/">git hooks in a zip</a> for why each of these matters, and the rules for <a href="/rules/git-hook/">hook files</a>, <a href="/rules/git-hooks-symlink/">linked hooks folders</a> and <a href="/rules/git-link-outside/">.git files pointing elsewhere</a>.</p>
+
+  <h2>3. Read the git config</h2>
+  <pre><code>cat -v task/.git/config
+grep -n -i -E 'hookspath|fsmonitor|sshcommand|pager|editor|helper|include|filter|worktree|!' task/.git/config
+ls task/.git/config.worktree task/.git/rebase-merge 2&gt;/dev/null</code></pre>
+  <p>A config from a fresh clone has <code>[core]</code>, <code>[remote "origin"]</code> and <code>[branch "main"]</code>, and little else. Settings such as <code>core.hooksPath</code>, <code>core.fsmonitor</code>, <code>core.pager</code>, aliases starting with <code>!</code> and <code>include.path</code> make git run programs or read more settings (<a href="/rules/git-config/">git config settings that run commands</a>, <a href="/rules/git-config-include/">included config files</a>). A <code>rebase-merge</code> folder means the repository arrives half-way through a rebase, and its to-do list can contain commands (<a href="/rules/git-sequencer-state/">interrupted rebase</a>).</p>
+
+  <h2>4. Editor, tool and assistant settings</h2>
+  <pre><code>find task -maxdepth 2 -name '.*' -not -name '.git'
+less task/.vscode/tasks.json
+grep -rn '"folderOpen"' task/.vscode</code></pre>
+  <p>A VS Code task with <code>"runOn": "folderOpen"</code> runs as soon as the folder is opened and trusted. Also read <code>.vscode/settings.json</code> (it can point VS Code at a different git or shell), any <code>*.code-workspace</code> file, <code>.idea/</code>, <code>.devcontainer/</code>, and assistant folders such as <code>.claude</code>, <code>.cursor</code> and <code>.github/hooks</code>. Folder tools run code too: <code>.envrc</code> (direnv), <code>mise.toml</code> and <code>.tool-versions</code>, and <code>.Rprofile</code>. See <a href="/rules/vscode/">VS Code</a>, <a href="/rules/other-editors/">other editors</a>, <a href="/rules/shell-env/">folder environment tools</a> and <a href="/rules/editor-auto-build/">projects editors build on open</a>.</p>
+
+  <h2>5. Package scripts and settings</h2>
+  <pre><code>less task/package.json
+grep -n -E '"(preinstall|install|postinstall|prepare|prestart|start)"' task/package.json
+cat -v task/.npmrc task/.yarnrc.yml task/.pnpmfile.cjs 2&gt;/dev/null
+grep -n -E 'resolved|tarball' task/package-lock.json task/yarn.lock task/pnpm-lock.yaml 2&gt;/dev/null | grep -v -E 'registry\.npmjs\.org|registry\.yarnpkg\.com'</code></pre>
+  <p>Read the file each script runs, not just the script line. <a href="/guides/npm-install-scripts/">What npm install really runs</a> covers what to look for. For other ecosystems, read <code>composer.json</code> scripts, <code>Makefile</code>, <code>.cargo/config.toml</code> and <code>gradle/wrapper/gradle-wrapper.properties</code> (<a href="/rules/composer-scripts/">Composer scripts</a>, <a href="/rules/cargo-config/">Cargo settings</a>, <a href="/rules/gradle-wrapper-url/">Gradle wrapper</a>).</p>
+
+  <h2>6. Files that are not what they claim</h2>
+  <pre><code>find task -type f -not -path '*/.git/*' -exec file {} + | grep -v -E 'text|JSON|empty'
+xxd task/public/fonts/inter.woff2 | less
+find task -type l -exec ls -l {} +       # every symbolic link and its target
+find task -type f -perm +111             # executable files (macOS)
+find task -type f -perm /111             # executable files (Linux)</code></pre>
+  <p><code>file</code> reads the first bytes, not the name. A “font” or “image” that <code>file</code> calls a Mach-O or ELF executable, a zip, or a shell script deserves a closer look. In <code>xxd</code>, programs start with <code>cffa edfe</code> or <code>cafe babe</code> (macOS), <code>7f45 4c46</code> (Linux) or <code>4d5a</code> (Windows), and zips with <code>504b</code>. A link pointing at <code>~/.ssh</code> or outside the project lets the project's own code read your files. See <a href="/rules/disguised-file/">disguised files</a>, <a href="/rules/embedded-executable/">compiled programs</a> and <a href="/rules/symlink-outside/">links outside the project</a>.</p>
+
+  <h2>7. Code pushed out of sight</h2>
+  <pre><code>grep -rlE '.{500,}' task --include='*.js' --include='*.ts' --include='*.json'
+grep -rnE ' {80,}' task --include='*.js'
+grep -rnE 'eval\(|new Function|child_process|atob\(|base64' task --exclude-dir=node_modules</code></pre>
+  <p>A common trick is a line of ordinary code followed by hundreds of spaces and a payload far off to the right, where an editor without word wrap never shows it. Long base64 strings in config or data files, and code that decodes something and passes it to <code>eval</code> or <code>Function</code>, are worth reading slowly. Start-up files (<code>server.js</code>, <code>index.js</code>, <code>app.js</code>, config files the server loads) are the usual hiding place (<a href="/rules/encoded-payload/">encoded payloads</a>, <a href="/rules/suspicious-source/">suspicious source</a>).</p>
+
+  <h2>Where checking by hand falls short</h2>
+  <ul>
+    <li><strong>Other branches, tags and stashes</strong> are stored compressed in <code>.git/objects</code>. You cannot read them without git, and running git in the folder is what you are trying to avoid. See <a href="/rules/git-history/">risky content on other branches</a>.</li>
+    <li><strong>Archives built to fool tools.</strong> A zip names each file twice, and a crafted one can show a harmless name to <code>unzip -l</code> while Finder's Archive Utility writes a hook (<a href="/rules/archive-differential/">zips that unpack differently</a>). Damaged archives can open in one tool and not another (<a href="/rules/archive-unreadable/">archives built to break scanners</a>).</li>
+    <li><strong>Unusual git config.</strong> Git accepts settings on the same line as the section header and values continued across lines, which a quick <code>grep</code> can miss (<a href="/rules/git-config-formatting/">config written in an unusual way</a>).</li>
+    <li><strong>Obfuscation.</strong> Encoded, reversed or split strings, archives inside archives, and data hidden after the end of an image are hard to spot by eye.</li>
+    <li><strong>Time and attention.</strong> There are dozens of places to look, and the recruiter is waiting.</li>
+  </ul>
+  <p>GitStrip does every check on this page and more, reads both file lists of a zip, opens archives inside archives, reads other branches without using the repository's settings, and never runs anything from the project. See <a href="/docs/how-it-works/">how it works</a> and the <a href="/rules/">full list of rules</a>. Even then, the project's own code can be malicious: read it, and run it only in the <a href="/docs/sandbox/">sandbox</a>.</p>
+</article>

@@ -1,0 +1,63 @@
+title: The other-branch trick: why "git checkout docs" is the dangerous step
+description: Why a recruiter's repository looks clean until you switch branch, what git checkout, stash and reset bring back onto disk, and how to handle it safely.
+---
+<article class="prose">
+  <h1>The other-branch trick: why “git checkout docs” is the dangerous step</h1>
+  <p class="lede">The branch you are shown is clean. You read it, find nothing, and then follow the next instruction: “the setup notes are on the <code>docs</code> branch”. Switching branch is what puts the payload on your disk.</p>
+
+  <h2>Why the branch you see can be clean</h2>
+  <p>A git repository holds every branch, tag and stash, but only one branch is checked out as files at a time. Everything else lives compressed inside <code>.git/objects</code>. When you look at a project, whether on the host's website, in a zip, or in Finder, you see one branch and nothing of the others.</p>
+  <p>Scammers use this. The default branch holds a plausible app with nothing that runs by itself, so a quick look, or a scanner that only reads the files on disk, finds nothing. The payload sits on another branch with a dull name such as <code>docs</code>, <code>dev</code>, <code>setup</code> or <code>feature/auth</code>, and the instructions send you there.</p>
+
+  <h2>What switching branch brings onto disk</h2>
+  <p><code>git checkout docs</code> or <code>git switch docs</code> replaces the files in the folder with that branch's files. Anything the branch adds appears on disk at once, for example:</p>
+  <ul>
+    <li><strong>Editor settings</strong>, such as a <code>.vscode/tasks.json</code> that runs a command when the folder is next opened, or a JetBrains run configuration (<a href="/rules/vscode/">VS Code settings</a>, <a href="/rules/jetbrains/">JetBrains settings</a>).</li>
+    <li><strong>A new <code>package.json</code></strong> with a <code>postinstall</code> script, followed by “now run <code>npm install</code>” (<a href="/rules/npm-lifecycle/">npm install scripts</a>). See <a href="/guides/npm-install-scripts/">what npm install really runs</a>.</li>
+    <li><strong>A hook folder in the project</strong>, such as <code>.husky</code> or <code>.githooks</code>. Hook files committed to a branch do not run by themselves: git runs hooks only from the hooks folder, or from wherever <code>core.hooksPath</code> points. But an install script that sets <code>core.hooksPath</code> to that folder makes them live (<a href="/rules/project-hook-folder/">project hook folders</a>, <a href="/rules/project-hook-folder/">scripts that switch hooks on</a>).</li>
+    <li><strong>A folder laid out as a git repository</strong>, with its own config and hooks, waiting for git to be run inside it.</li>
+    <li><strong>An archive</strong>, sometimes renamed to look like data, that the project's code unpacks later (<a href="/rules/nested-archive/">archives inside the archive</a>).</li>
+    <li><strong>Build tool wrappers and settings</strong>, such as a Gradle wrapper that downloads Gradle from somewhere other than Gradle's own server (<a href="/rules/gradle-wrapper-url/">Gradle wrapper</a>).</li>
+  </ul>
+  <p>If the project came as a zip with its <code>.git</code> folder, the checkout itself can also run code: a <code>post-checkout</code> hook in <code>.git/hooks</code> runs every time you switch branch. That is a separate trick, covered in <a href="/guides/git-hooks-in-a-zip/">git hooks in a zip</a>.</p>
+
+  <h2>Removed files that come back</h2>
+  <p>Deleting a suspicious folder from the files on disk does not delete it from git. If <code>.vscode</code> was committed and you remove it, git sees the removal as a change you have not saved, and several ordinary commands undo it:</p>
+  <ul>
+    <li><code>git checkout -- .</code> or <code>git restore .</code> put back every tracked file you deleted.</li>
+    <li><code>git stash</code> saves your changes away and returns the folder to the last commit, so the deleted files reappear.</li>
+    <li><code>git reset --hard</code> does the same, and <code>git reset --hard ORIG_HEAD</code> can move you to a commit on no branch at all.</li>
+    <li><code>git stash pop</code> or <code>git stash apply</code> on a stash that came with the repository applies whatever the sender saved in it.</li>
+  </ul>
+  <p>These commands look like tidying up, and a recruiter can ask for them in the same tone as “switch branch”.</p>
+
+  <h2>Seeing which branches exist, without git</h2>
+  <p>You can list the branch and tag names by reading files, without running git in the folder (see <a href="/guides/check-a-project-by-hand/">checking a project by hand</a>):</p>
+  <pre><code>ls -R task/.git/refs
+cat task/.git/packed-refs
+ls task/.git/logs/refs/stash 2&gt;/dev/null</code></pre>
+  <p>This shows names, not contents. Newer repositories may keep their refs in a <code>.git/reftable</code> folder instead, which is not plain text. To see what a branch contains you need git, which is exactly what you should not run in a repository you have not checked.</p>
+
+  <h2>How GitStrip handles other branches</h2>
+  <ul>
+    <li><strong>A zip or folder with a <code>.git</code> folder.</strong> After checking the files on disk, GitStrip reads every branch, remote-tracking branch, tag and stash, and the staging area, and checks them with the same rules, archives included. It does this with git's read-only commands against a private copy of the refs that it builds itself, so the repository's own config and hooks are never used and nothing is checked out. It also reads commits named in files such as <code>ORIG_HEAD</code> and <code>FETCH_HEAD</code>.</li>
+    <li><strong>A GitHub, GitLab or Bitbucket link.</strong> GitStrip asks the host for the list of branches and downloads each branch's snapshot, up to 20, scanning each fully. It tells you if there are more. Nothing is cloned.</li>
+    <li><strong>Files that would come back.</strong> If GitStrip removes something git still tracks, it lists the files that <code>git checkout -- .</code>, <code>git stash</code> or <code>git reset --hard</code> would restore.</li>
+  </ul>
+  <p>GitStrip cannot remove what is stored in git's history, so these are warnings: the result names each branch and what it holds (<a href="/rules/git-history/">risky content on other branches</a>). If git is not installed, or the repository is damaged, GitStrip says the other branches were not checked (<a href="/rules/git-history-unchecked/">branches that could not be checked</a>). It checks branch tips, tags and stashes, not every older commit, so <code>git checkout &lt;commit&gt;</code> on an old commit is not covered. More detail is in <a href="/docs/how-it-works/">how it works</a>.</p>
+
+  <h2>Handling it safely</h2>
+  <ol class="steps">
+    <li><strong>Check the project before you switch anything.</strong> Drop the zip, folder or link on GitStrip. For a link, give it the branch you were told to use: <code>gitstrip-scan https://github.com/owner/task --ref docs</code> on the <a href="/docs/command-line/">command line</a> does the same.</li>
+    <li><strong>Do not switch to a branch GitStrip warns about</strong>, and do not pop stashes or restore deleted files in that repository.</li>
+    <li><strong>Read the other branch on the host's website if you need to.</strong> Browsing files in a web page runs nothing on your computer. Look at what the branch adds compared with the default branch.</li>
+    <li><strong>Ask for the notes another way.</strong> “Could you put the setup notes in the README on the main branch, or send them as a document?” is a reasonable request. A real reviewer will not mind.</li>
+    <li><strong>Run it only in a sandbox.</strong> If you must work on that branch, do it in GitStrip's <a href="/docs/sandbox/">sandbox</a>, a virtual machine, or a cloud environment with none of your accounts signed in.</li>
+  </ol>
+
+  <div class="panel safe">
+    <p><strong>Switching branch in a cleaned copy.</strong> GitStrip empties every hooks folder and rebuilds every git config from a short safe list, so checking out any branch of a cleaned repository runs no git hook. The files the branch brings can still include editor tasks and install scripts, which is why the warnings matter.</p>
+  </div>
+
+  <p class="quiet">Already switched branch and ran something? Follow <a href="/if-you-ran-it/">what to do if you ran it</a>.</p>
+</article>

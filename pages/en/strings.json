@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "The scam"], ["if-you-ran-it", "If you ran it"], ["download", "Download"], ["for-teams", "For teams"]],
+  "nav": [["fake-job-interview-scam", "The scam"], ["if-you-ran-it", "If you ran it"], ["guides", "Guides"], ["docs", "Docs"], ["download", "Download"], ["for-teams", "For teams"]],
   "nav_label": "Main",
   "language": "Language",
   "skip": "Skip to content",

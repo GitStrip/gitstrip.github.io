@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "Шахрайство"], ["if-you-ran-it", "Якщо ви запустили"], ["download", "Завантажити"], ["for-teams", "Для команд"]],
+  "nav": [["fake-job-interview-scam", "Шахрайство"], ["if-you-ran-it", "Якщо ви запустили"], ["guides", "Посібники"], ["docs", "Документація"], ["download", "Завантажити"], ["for-teams", "Для команд"]],
   "nav_label": "Головне",
   "language": "Мова",
   "skip": "Перейти до вмісту",

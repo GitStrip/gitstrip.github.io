@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "स्कैम"], ["if-you-ran-it", "अगर आपने चला दिया"], ["download", "डाउनलोड"], ["for-teams", "टीमों के लिए"]],
+  "nav": [["fake-job-interview-scam", "स्कैम"], ["if-you-ran-it", "अगर आपने चला दिया"], ["guides", "गाइड"], ["docs", "दस्तावेज़"], ["download", "डाउनलोड"], ["for-teams", "टीमों के लिए"]],
   "nav_label": "मुख्य",
   "language": "भाषा",
   "skip": "सामग्री पर जाएँ",

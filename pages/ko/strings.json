@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "사기 수법"], ["if-you-ran-it", "이미 실행했다면"], ["download", "다운로드"], ["for-teams", "팀용"]],
+  "nav": [["fake-job-interview-scam", "사기 수법"], ["if-you-ran-it", "이미 실행했다면"], ["guides", "가이드"], ["docs", "문서"], ["download", "다운로드"], ["for-teams", "팀용"]],
   "nav_label": "주 메뉴",
   "language": "언어",
   "skip": "본문으로 건너뛰기",

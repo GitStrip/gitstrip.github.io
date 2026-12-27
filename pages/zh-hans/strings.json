@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "这种骗局"], ["if-you-ran-it", "如果你已经运行了"], ["download", "下载"], ["for-teams", "团队使用"]],
+  "nav": [["fake-job-interview-scam", "这种骗局"], ["if-you-ran-it", "如果你已经运行了"], ["guides", "指南"], ["docs", "文档"], ["download", "下载"], ["for-teams", "团队使用"]],
   "nav_label": "主导航",
   "language": "语言",
   "skip": "跳到正文",

@@ -1,0 +1,67 @@
+title: Git hooks in a zip: how a project runs code on your first git command
+description: Git never copies hooks when you clone, but a zipped repository carries them. How hooks, core.hooksPath, core.fsmonitor and bare repositories run code.
+---
+<article class="prose">
+  <h1>Git hooks in a zip: how a project runs code on your first git command</h1>
+  <p class="lede">Clone a repository and you get no hooks from it. Unzip the same repository and you get all of them, ready to run the next time you, your editor or your shell prompt runs git.</p>
+
+  <h2>What a hook is</h2>
+  <p>A git hook is a script in <code>.git/hooks</code> that git runs by itself at certain moments, as you, without asking. Developers use them to run linters before a commit or tests before a push. A few of the moments that matter:</p>
+  <table>
+    <thead><tr><th>Hook</th><th>Runs on</th></tr></thead>
+    <tbody>
+      <tr><td><code>post-checkout</code></td><td><code>git checkout</code> and <code>git switch</code></td></tr>
+      <tr><td><code>pre-commit</code>, <code>commit-msg</code>, <code>post-commit</code></td><td><code>git commit</code></td></tr>
+      <tr><td><code>post-merge</code></td><td><code>git pull</code> and <code>git merge</code></td></tr>
+      <tr><td><code>pre-rebase</code>, <code>post-rewrite</code></td><td><code>git rebase</code> and <code>git commit --amend</code></td></tr>
+      <tr><td><code>pre-push</code></td><td><code>git push</code></td></tr>
+      <tr><td><code>pre-auto-gc</code></td><td>the automatic housekeeping that many commands start</td></tr>
+    </tbody>
+  </table>
+  <p>A hook runs if its file is in the hooks folder, has the right name, and is executable. Files ending in <code>.sample</code> never run; git creates them in every new repository as examples.</p>
+
+  <h2>Why cloning is different from unzipping</h2>
+  <p>Git never copies hooks when you clone. A new clone gets its hooks folder from your own git installation, which holds only the <code>.sample</code> files, so a remote repository has no way to give you a live hook. A hook inside a download was put there on purpose (<a href="/rules/git-hook/">hook files in a git folder</a>).</p>
+  <p>A zip is not a clone. If someone zips a project folder, the zip contains the whole <code>.git</code> folder: hooks, config and all. <code>unzip</code> and Finder's Archive Utility restore the executable permission the hooks need. Nothing runs when you extract. It runs on the first git command in that folder, and “check out the <code>docs</code> branch” or “commit your answer” is exactly that command.</p>
+
+  <h2>Hooks that are not in <code>.git/hooks</code></h2>
+  <p>Looking in <code>.git/hooks</code> is not enough, because git can be told to look elsewhere:</p>
+  <ul>
+    <li><strong><code>core.hooksPath</code></strong> in <code>.git/config</code> makes git run hooks from another folder, such as an ordinary-looking <code>docs/assets</code>. The real hooks folder stays empty (<a href="/rules/git-config/">git config settings that run commands</a>).</li>
+    <li><strong>A linked hooks folder.</strong> <code>.git/hooks</code> can be a symbolic link to a project folder, so git runs whatever is there (<a href="/rules/git-hooks-symlink/">linked hooks folders</a>).</li>
+    <li><strong>A <code>.git</code> file or link</strong> that points at another git folder, which brings that folder's hooks and config (<a href="/rules/git-folder-symlink/">.git as a link</a>, <a href="/rules/git-link-outside/">.git files pointing elsewhere</a>).</li>
+    <li><strong>Submodules and worktrees</strong> keep their own git folders, for example under <code>.git/modules</code>, each with its own hooks and config.</li>
+    <li><strong>Hook folders in the project</strong> such as <code>.husky</code> or <code>.githooks</code>. These run only once something sets <code>core.hooksPath</code> to them, which an install script can do (<a href="/rules/project-hook-folder/">project hook folders</a>, <a href="/guides/npm-install-scripts/">what npm install runs</a>).</li>
+  </ul>
+
+  <h2><code>core.fsmonitor</code>: code on <code>git status</code></h2>
+  <p>Hooks need you to commit, check out or pull. Some git settings need much less. <code>core.fsmonitor</code> names a program that git runs to ask which files have changed, and git asks on commands that compare the files with the index, including <code>git status</code>, <code>git diff</code> and <code>git add</code>.</p>
+  <pre><code>[core]
+	fsmonitor = "docs/build/watch.sh"</code></pre>
+  <p>You may never type <code>git status</code> yourself. Editors run it to show changed files once you open and trust a folder, and many shell prompt themes run it every time you change into a repository. Other settings run programs on other everyday commands: <code>core.pager</code> on <code>git log</code> and <code>git diff</code>, <code>core.sshCommand</code> on <code>git pull</code>, aliases that start with <code>!</code>, and filter drivers named in <code>.gitattributes</code>. <code>include.path</code> pulls in more settings from another file, and <code>config.worktree</code> can hold them too (<a href="/rules/git-config-include/">included config files</a>, <a href="/rules/git-config-worktree/">config.worktree files</a>, <a href="/rules/git-attributes-filter/">.gitattributes drivers</a>).</p>
+
+  <h2>Bare repositories</h2>
+  <p>A bare repository is a git folder with no working files: <code>HEAD</code>, <code>config</code>, <code>hooks/</code>, <code>objects/</code> and <code>refs/</code> side by side. If an archive is zipped from inside one, those files sit at the top of the unpacked folder, and git run there treats the whole folder as the repository, with its config and hooks. A bare repository can also be tucked inside the project as an ordinary-looking folder, waiting for git to be run in it.</p>
+  <p>Setting <code>safe.bareRepository</code> to <code>explicit</code> in your own global git config (git 2.38 or later) makes git refuse to use a bare repository it stumbles on, unless you name it with <code>--git-dir</code>. It is a sensible default for anyone who handles other people's projects.</p>
+
+  <h2>Other ways in</h2>
+  <ul>
+    <li>A repository can arrive half-way through a rebase. <code>git status</code> suggests <code>git rebase --continue</code>, which carries out a saved to-do list whose <code>exec</code> lines run shell commands (<a href="/rules/git-sequencer-state/">interrupted rebase</a>).</li>
+    <li>Old versions of git have had bugs that let a repository run code on clone or checkout. Keep git up to date (<a href="/rules/residual-git-version/">bugs in git itself</a>).</li>
+  </ul>
+
+  <h2>How to spot them</h2>
+  <p>Without running git, and without changing into the folder:</p>
+  <pre><code>unzip -l task.zip | grep -i -E '(^|/)\.git/'           # is there a git folder at all?
+unzip -l task.zip | grep '/hooks/' | grep -v '\.sample$'  # live hooks
+ls -la task/.git                                         # hooks -&gt; somewhere?
+cat -v task/.git/config                                  # hooksPath, fsmonitor, pager…</code></pre>
+  <p>Look for <code>.git</code> in any case (<code>.GIT</code> works on a Mac) and at any depth. <a href="/guides/check-a-project-by-hand/">Checking a project by hand</a> goes through the rest, and says where hand checks fall short: a crafted zip can show <code>unzip -l</code> one list of names while Archive Utility writes another (<a href="/rules/archive-differential/">zips that unpack differently</a>).</p>
+
+  <h2>What GitStrip does</h2>
+  <p>GitStrip finds every git folder, in any case, including bare repositories, submodules and worktrees. In the cleaned copy it empties every hooks folder (sample files included), replaces a linked hooks folder with an empty real one, and rebuilds every git config from a short list of settings that cannot run anything, so settings it has never heard of are dropped too. If it finds a live hook, it moves the original to its holding area before showing you the results. See <a href="/docs/how-it-works/">how it works</a>.</p>
+
+  <div class="panel safe">
+    <p><strong>If you want the history, ask for a link instead of a zip.</strong> A fresh clone carries no hooks. It can still carry editor tasks, install scripts and <a href="/guides/the-other-branch-trick/">other branches</a>, so check it with GitStrip before you open it.</p>
+  </div>
+</article>

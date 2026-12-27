@@ -1,2 +1,4 @@
 site/
 .DS_Store
+_app/
+__pycache__/

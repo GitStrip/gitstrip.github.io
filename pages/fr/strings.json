@@ -1,5 +1,5 @@
 {
-  "nav": [["fake-job-interview-scam", "L’arnaque"], ["if-you-ran-it", "Si vous l’avez exécuté"], ["download", "Télécharger"], ["for-teams", "Pour les équipes"]],
+  "nav": [["fake-job-interview-scam", "L’arnaque"], ["if-you-ran-it", "Si vous l’avez exécuté"], ["guides", "Guides"], ["docs", "Documentation"], ["download", "Télécharger"], ["for-teams", "Pour les équipes"]],
   "nav_label": "Principal",
   "language": "Langue",
   "skip": "Aller au contenu",

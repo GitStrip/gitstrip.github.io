@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"  # picks up documentation changes in the app repository
 permissions:
   contents: read
   pages: write
@@ -16,6 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: GitStrip/gitstrip
+          path: _app
           persist-credentials: false
       - run: python3 build.py
       - uses: actions/upload-pages-artifact@v3

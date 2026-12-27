@@ -1,0 +1,69 @@
+title: Is this coding test safe? A checklist before you open it
+description: A practical checklist for developers sent a take-home task or interview project: what to check about the recruiter, the files and the instructions.
+---
+<article class="prose">
+  <h1>Is this coding test safe? A checklist before you open it</h1>
+  <p class="lede">Go through this list before you extract, clone, open or run a project someone sent you. It takes ten minutes. None of the checks needs you to run anything, and each item you tick is a reason to slow down, not proof of a scam.</p>
+
+  <p>Real employers do send take-home tasks, and most are harmless. The <a href="/fake-job-interview-scam/">fake job interview scam</a> works because it copies them closely. The questions below are about the details that differ.</p>
+
+  <h2>The recruiter and the company</h2>
+  <ul>
+    <li>The first contact came out of nowhere, on LinkedIn, Telegram, Discord, Slack, X or a personal email address.</li>
+    <li>The role is remote, senior and paid well above the market, and nobody has asked much about your experience.</li>
+    <li>The process skips steps: no conversation with an engineer, no description of the team, straight to a test.</li>
+    <li>The recruiter's profile is new, has few real connections, or uses a photo that appears under other names.</li>
+    <li>The company's website is recent, its staff cannot be found anywhere else, or its domain does not match the email address you were contacted from.</li>
+    <li>When you ask a simple question about the role, the answer is vague or the subject changes back to the test.</li>
+  </ul>
+  <p class="quiet">Check the company through a route you found yourself: its official website, a known employee, or a company register. Do not rely on links the recruiter sent.</p>
+
+  <h2>The project</h2>
+  <p>You can answer most of these from the file list alone. <a href="/guides/check-a-project-by-hand/">Checking a project by hand</a> shows how to list an archive without extracting it.</p>
+  <ul>
+    <li>It is a zip that contains a <code>.git</code> folder. A repository downloaded as a zip carries its hooks and settings, which a clone never does. See <a href="/guides/git-hooks-in-a-zip/">why git hooks in a zip are dangerous</a>.</li>
+    <li>It includes <code>node_modules</code>, a <code>.venv</code>, or build output such as <code>.next</code> or <code>dist</code>. A real task has no reason to ship them, and they can hold anything (<a href="/rules/node-modules/">bundled node_modules</a>, <a href="/rules/python-venv/">bundled Python environments</a>, <a href="/rules/build-output/">build output</a>).</li>
+    <li>It contains a <code>.vscode</code> or <code>.idea</code> folder, a <code>.devcontainer</code>, or settings for an AI coding assistant. These can run commands when the folder opens (<a href="/rules/vscode/">VS Code</a>, <a href="/rules/jetbrains/">JetBrains</a>, <a href="/rules/devcontainer/">dev containers</a>, <a href="/rules/ai-assistant/">AI assistants</a>).</li>
+    <li><code>package.json</code> has a <code>preinstall</code>, <code>postinstall</code> or <code>prepare</code> script, or the project has an <code>.npmrc</code>, <code>.yarnrc.yml</code> or <code>.pnpmfile.cjs</code>. See <a href="/guides/npm-install-scripts/">what npm install really runs</a>.</li>
+    <li>There are files with no obvious purpose: a font, image or data file in an odd place, a large binary, or an archive inside the archive.</li>
+    <li>The archive is password-protected, or comes as a disk image (<code>.dmg</code>) or installer (<code>.pkg</code>). A code review never needs either.</li>
+    <li>The project is a link to a repository whose default branch is nearly empty, with the “real” work on another branch.</li>
+  </ul>
+
+  <h2>The instructions</h2>
+  <ul>
+    <li>You must run the project before any technical conversation, often “just to check it works”.</li>
+    <li>You are told to switch branch, for example <code>git checkout docs</code> “for the setup notes”. This is <a href="/guides/the-other-branch-trick/">the other-branch trick</a>.</li>
+    <li>You are told to open it in a particular editor and to trust the folder or the authors when asked.</li>
+    <li>You are asked to run a setup script, a <code>curl … | sh</code> command, or a command you cannot read first.</li>
+    <li>You are asked to switch off antivirus, Gatekeeper or another security check because the project “gets flagged by mistake”.</li>
+    <li>The project needs an <code>.env</code> file or an API key that the recruiter will send separately.</li>
+    <li>You are expected to do all this on a screen-share, with someone watching and the clock running.</li>
+    <li>The task is to fix a bug or add a feature, but the instructions spend more time on how to run the project than on the problem.</li>
+  </ul>
+
+  <h2>Questions worth asking the recruiter</h2>
+  <p>Asking questions costs a real employer nothing. A scammer often stops replying.</p>
+  <ul>
+    <li>Who wrote the task, and who will review it with me?</li>
+    <li>Can I read the code and send my answer without running it on my own computer?</li>
+    <li>Can the setup notes go in the README on the main branch?</li>
+    <li>Can I run it in a virtual machine or a cloud environment instead?</li>
+  </ul>
+
+  <h2>If you ticked any of these</h2>
+  <ol class="steps">
+    <li><strong>Do not extract, open or run anything yet.</strong> Leave the zip zipped and the repository uncloned.</li>
+    <li><strong>Check it with GitStrip.</strong> Drop the zip, folder or link on the app, or run <code>gitstrip-scan task.zip</code> on Linux. It shows every hook, setting and script that would run, as plain text, checks the other branches, and makes a clean copy. See <a href="/docs/using-the-app/">using the app</a> and <a href="/docs/command-line/">the command line</a>.</li>
+    <li><strong>Read the code you would run.</strong> A clean copy has nothing that runs by itself, but the project's own code can still be malicious (<a href="/rules/residual-project-code/">what GitStrip cannot cover</a>). Look at the start-up files and anything that downloads, decodes or runs something.</li>
+    <li><strong>Run it only in a sandbox.</strong> GitStrip's <a href="/docs/sandbox/">sandbox</a> runs the project in a Linux virtual machine that sees a copy of the project and nothing else of your computer.</li>
+    <li><strong>Keep the messages.</strong> If it turns out to be a scam, the messages, the recruiter's profile and the file are evidence. GitStrip keeps an encrypted record you can export as a PDF (<a href="/docs/evidence-and-reporting/">evidence and reporting</a>).</li>
+    <li><strong>Walk away if the answers do not add up.</strong> Losing one interview costs far less than losing your keys, accounts or wallet.</li>
+  </ol>
+
+  <div class="panel warn">
+    <p><strong>Already ran it?</strong> Stop here and follow <a href="/if-you-ran-it/">what to do if you ran the coding test</a>. Start on another device.</p>
+  </div>
+
+  <p class="quiet">A clean result on this checklist is not a guarantee either. Scammers adapt, and some tasks look entirely normal. Checking every project before you open it is cheaper than judging which ones look suspicious.</p>
+</article>
