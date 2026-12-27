@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>लाइन में फ़ाइल की सामग्री का fingerprint होता है। अगर बाद में कोई फ़ाइल बदलता है, तो GitStrip उसे फिर से चिह्नित करता है, इसलिए अनुमति वाली फ़ाइल किसी बाद की pull request में किया गया बदलाव छिपा नहीं सकती। अनुमति वाली findings job summary में फिर भी दिखती हैं। <code>skip</code> का उपयोग केवल उन पूरे फ़ोल्डरों के लिए करें जिन्हें आप कभी जाँचना नहीं चाहते, जैसे जानबूझकर रखे गए test samples। <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">अनुमति सूची के बारे में और</a>.</p>
   <p>किनके लिए उपयोगी: open source प्रोजेक्ट, जहाँ कोई pull request ऐसा VS Code task या git सेटिंग जोड़ सकता है जो हर contributor की मशीन पर चले; जॉब साइटें और coding-test प्लेटफ़ॉर्म, जो recruiters के अपलोड किए प्रोजेक्ट जाँचते हैं; और security टीमें, जो किसी को भेजी गई repository जाँचती हैं।</p>
+  <h3>Badge दिखाएँ</h3>
+  <p>Workflow के लिए GitHub जो status badge बनाता है, उससे अपने README में नया नतीजा दिखाएँ। <code>OWNER/REPO</code> की जगह अपनी repository लिखें:</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>यह passing या failing दिखाता है और runs से जुड़ता है। एक स्थायी “checked by GitStrip” badge, और असली repository में यह कैसा दिखता है: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">Action के outputs हैं <code>findings</code> (गिनती) और <code>report</code> (JSON नतीजे का path)। दूसरे CI सिस्टम में ख़ुद <code>gitstrip-scan --json</code> चलाने पर वही नतीजा मिलता है।</p>
   <p>स्कैनर ख़ुद नहीं चलाना चाहते? <a href="/hi/for-business/">होस्ट किए गए स्कैनिंग API</a> के बारे में पूछें।</p>
 

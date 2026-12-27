@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>この行にはファイル内容のフィンガープリントが含まれます。後で誰かがファイルを変更すると GitStrip は再び検出するため、許可したファイルに後のプルリクエストでの変更を隠すことはできません。許可された検出項目もジョブの概要に引き続き表示されます。<code>skip</code> は、意図的なテストサンプルなど、決してチェックしたくないフォルダー全体にだけ使ってください。 <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">許可リストの詳細</a>.</p>
   <p>次のような場面で役立ちます：プルリクエストによって、すべてのコントリビュータのマシンで実行される VS Code タスクや git 設定が追加されうるオープンソースプロジェクト。リクルーターがアップロードしたプロジェクトを確認する求人サイトやコーディングテストのプラットフォーム。誰かに送られてきたリポジトリを確認するセキュリティチーム。</p>
+  <h3>バッジを表示する</h3>
+  <p>GitHub がワークフローごとに作るステータスバッジで、最新の結果を README に表示できます。<code>OWNER/REPO</code> をご自分のリポジトリに置き換えてください。</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>passing か failing かを示し、実行結果にリンクします。固定の「checked by GitStrip」バッジと、実際のリポジトリでの表示例： <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">Action の出力は <code>findings</code>（件数）と <code>report</code>（JSON 形式の結果へのパス）です。ほかの CI システムでは、<code>gitstrip-scan --json</code> を自分で実行すれば同じ結果が得られます。</p>
   <p>スキャナーを自社で動かしたくない場合は、<a href="/ja/for-business/">ホスト型スキャン API</a> についてお問い合わせください。</p>
 

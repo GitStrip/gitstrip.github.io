@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>The line holds a fingerprint of the file's contents. If anyone changes the file later, GitStrip flags it again, so an allowed file can't hide a change made in a later pull request. Allowed findings are still listed in the job summary. Use <code>skip</code> only for whole folders you never want checked, such as deliberate test samples. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">More about the allow list</a>.</p>
   <p>Useful for: open source projects, where a pull request could add a VS Code task or git setting that runs on every contributor's machine; job sites and coding-test platforms checking projects that recruiters upload; and security teams checking a repository someone was sent.</p>
+  <h3>Show a badge</h3>
+  <p>Show the latest result in your README with GitHub's status badge for the workflow. Replace <code>OWNER/REPO</code> with your repository:</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>It says passing or failing and links to the runs. A fixed “checked by GitStrip” badge, and how it looks on a real repository: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">The Action's outputs are <code>findings</code> (the count) and <code>report</code> (the path to the JSON result). Running <code>gitstrip-scan --json</code> yourself gives the same result in other CI systems.</p>
   <p>Would you rather not run the scanner yourself? Ask about the <a href="/for-business/">hosted scanning API</a>.</p>
 

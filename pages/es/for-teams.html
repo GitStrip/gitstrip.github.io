@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>La línea contiene una huella del contenido del archivo. Si alguien cambia el archivo más adelante, GitStrip vuelve a señalarlo, así que un archivo permitido no puede ocultar un cambio hecho en un pull request posterior. Los hallazgos permitidos siguen apareciendo en el resumen del job. Usa <code>skip</code> solo para carpetas enteras que nunca quieras comprobar, como muestras de prueba deliberadas. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Más sobre la lista de permitidos</a>.</p>
   <p>Útil para: proyectos de código abierto, donde una pull request podría añadir una tarea de VS Code o un ajuste de git que se ejecute en el equipo de cada colaborador; portales de empleo y plataformas de pruebas técnicas que comprueban los proyectos que suben los reclutadores; y equipos de seguridad que comprueban un repositorio que alguien ha recibido.</p>
+  <h3>Muestra una insignia</h3>
+  <p>Muestra el último resultado en tu README con la insignia de estado que GitHub crea para el flujo de trabajo. Sustituye <code>OWNER/REPO</code> por tu repositorio:</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>Indica si pasa o falla y enlaza con las ejecuciones. Una insignia fija «checked by GitStrip», y cómo se ve en un repositorio real: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">Las salidas de la Action son <code>findings</code> (el número de hallazgos) y <code>report</code> (la ruta al resultado en JSON). Ejecutar tú mismo <code>gitstrip-scan --json</code> da el mismo resultado en otros sistemas de CI.</p>
   <p>¿Prefieres no ejecutar el escáner tú mismo? Pregunta por la <a href="/es/for-business/">API de análisis alojada</a>.</p>
 

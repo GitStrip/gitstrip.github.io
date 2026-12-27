@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>A linha contém uma impressão digital do conteúdo do arquivo. Se alguém alterar o arquivo depois, o GitStrip volta a apontá-lo, então um arquivo permitido não pode esconder uma mudança feita em um pull request posterior. Os achados permitidos continuam listados no resumo do job. Use <code>skip</code> apenas para pastas inteiras que você nunca quer verificar, como amostras de teste intencionais. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Mais sobre a lista de permitidos</a>.</p>
   <p>Útil para: projetos de código aberto, em que um pull request poderia adicionar uma tarefa do VS Code ou uma configuração do git que roda na máquina de cada contribuidor; sites de vagas e plataformas de testes de programação que verificam projetos enviados por recrutadores; e equipes de segurança que verificam um repositório que alguém recebeu.</p>
+  <h3>Mostre um selo</h3>
+  <p>Mostre o resultado mais recente no seu README com o selo de status que o GitHub cria para o workflow. Troque <code>OWNER/REPO</code> pelo seu repositório:</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>Ele mostra se passou ou falhou e leva às execuções. Um selo fixo “checked by GitStrip” e como fica em um repositório real: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">As saídas da Action são <code>findings</code> (a contagem) e <code>report</code> (o caminho para o resultado em JSON). Executar <code>gitstrip-scan --json</code> por conta própria dá o mesmo resultado em outros sistemas de CI.</p>
   <p>Prefere não rodar o verificador você mesmo? Pergunte sobre a <a href="/pt-br/for-business/">API de verificação hospedada</a>.</p>
 

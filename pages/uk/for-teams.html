@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>Рядок містить відбиток вмісту файлу. Якщо згодом хтось змінить файл, GitStrip знову його позначить, тож дозволений файл не може приховати зміну з пізнішого pull request. Дозволені знахідки й далі показуються в підсумку завдання. Використовуйте <code>skip</code> лише для цілих тек, які ніколи не треба перевіряти, наприклад навмисних тестових зразків. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">Докладніше про список дозволених</a>.</p>
   <p>Корисно для: проєктів з відкритим кодом, де pull request може додати завдання VS Code чи налаштування git, що запускатиметься на машині кожного учасника; сайтів вакансій і платформ для тестових завдань, які перевіряють проєкти, що їх завантажують рекрутери; служб безпеки, які перевіряють репозиторій, надісланий комусь.</p>
+  <h3>Показати значок</h3>
+  <p>Показуйте останній результат у README за допомогою значка статусу, який GitHub створює для workflow. Замініть <code>OWNER/REPO</code> на свій репозиторій:</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>Він показує passing або failing і веде до запусків. Постійний значок «checked by GitStrip» і як він виглядає в справжньому репозиторії: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">Вихідні дані Action — <code>findings</code> (кількість) і <code>report</code> (шлях до результату JSON). Якщо самостійно запустити <code>gitstrip-scan --json</code>, ви отримаєте той самий результат в інших системах CI.</p>
   <p>Не хочете запускати сканер самостійно? Дізнайтеся про <a href="/uk/for-business/">хмарний API для перевірки</a>.</p>
 

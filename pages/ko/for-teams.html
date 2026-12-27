@@ -35,6 +35,10 @@ jobs:
   <pre><code>scripts/postinstall.sh  sha256:3f9a1c0e…  # npm install scripts</code></pre>
   <p>이 줄에는 파일 내용의 지문이 들어 있습니다. 나중에 누군가 파일을 바꾸면 GitStrip이 다시 표시하므로, 허용된 파일이 이후 풀 리퀘스트의 변경을 숨길 수 없습니다. 허용된 발견 항목도 작업 요약에 계속 나열됩니다. <code>skip</code>은 의도적인 테스트 샘플처럼 절대 검사하지 않을 폴더 전체에만 쓰세요. <a href="https://github.com/GitStrip/gitstrip/blob/main/docs/ci.md#trusting-a-file-the-allow-list">허용 목록 자세히 보기</a>.</p>
   <p>다음과 같은 경우에 유용합니다: 풀 리퀘스트가 모든 기여자의 컴퓨터에서 실행되는 VS Code 작업이나 git 설정을 추가할 수 있는 오픈 소스 프로젝트, 채용 담당자가 업로드하는 프로젝트를 확인하는 구인 사이트와 코딩 테스트 플랫폼, 그리고 누군가 받은 저장소를 확인하는 보안팀.</p>
+  <h3>배지 표시하기</h3>
+  <p>GitHub가 워크플로마다 만드는 상태 배지로 README에 최신 결과를 표시할 수 있습니다. <code>OWNER/REPO</code>를 사용하는 저장소로 바꾸십시오.</p>
+  <pre><code>[![GitStrip](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml/badge.svg?branch=main)](https://github.com/OWNER/REPO/actions/workflows/gitstrip.yml)</code></pre>
+  <p>passing 또는 failing을 보여 주고 실행 기록으로 연결됩니다. 고정된 “checked by GitStrip” 배지와 실제 저장소에서 보이는 모습: <a href="https://gitstrip.github.io"><img src="/assets/checked-by-gitstrip.svg" alt="Checked by GitStrip" height="20"></a> · <a href="https://github.com/GitStrip/gitstrip-demo">GitStrip/gitstrip-demo</a> · <a href="/docs/ci/#showing-a-badge">docs</a></p>
   <p class="quiet">Action의 출력은 <code>findings</code>(개수)와 <code>report</code>(JSON 결과 경로)입니다. 다른 CI 시스템에서는 <code>gitstrip-scan --json</code>을 직접 실행하면 같은 결과를 얻습니다.</p>
   <p>스캐너를 직접 운영하고 싶지 않다면 <a href="/ko/for-business/">호스팅 스캔 API</a>에 대해 문의하세요.</p>
 
